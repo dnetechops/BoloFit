@@ -235,4 +235,60 @@ void main() {
     expect(find.text('Hi Asha 👋'), findsOneWidget);
     expect(api.calls('PATCH /me'), isEmpty);
   });
+
+  testWidgets('after a failed login the user can fix the password and retry', (
+    tester,
+  ) async {
+    var attempts = 0;
+    api.routes['POST /auth/login'] = (req) {
+      attempts++;
+      final ok = (req.data as Map)['password'] == 'secret-pass-1';
+      return ok
+          ? (
+              200,
+              {
+                'data': {
+                  'token': '1|abc',
+                  'token_type': 'Bearer',
+                  'user': userJson(),
+                },
+              },
+            )
+          : (
+              422,
+              {
+                'message': 'These credentials do not match our records.',
+                'errors': {
+                  'email': ['These credentials do not match our records.'],
+                },
+              },
+            );
+    };
+    await pumpApp(tester, api: api, storage: storage);
+
+    await tester.enterText(
+      find.byKey(const Key('login-email')),
+      'asha@example.com',
+    );
+    await tester.enterText(
+      find.byKey(const Key('login-password')),
+      'wrong-pass',
+    );
+    await tester.tap(find.byKey(const Key('login-submit')));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('These credentials do not match our records.'),
+      findsOneWidget,
+    );
+
+    await tester.enterText(
+      find.byKey(const Key('login-password')),
+      'secret-pass-1',
+    );
+    await tester.tap(find.byKey(const Key('login-submit')));
+    await tester.pumpAndSettle();
+
+    expect(attempts, 2);
+    expect(find.text('Hi Asha 👋'), findsOneWidget);
+  });
 }

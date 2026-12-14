@@ -66,23 +66,27 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   TextFormField(
                     key: const Key('login-email'),
                     controller: _email,
-                    decoration: const InputDecoration(labelText: 'Email'),
+                    decoration: InputDecoration(
+                      labelText: 'Email',
+                      errorText: serverFieldError(error, 'email'),
+                    ),
                     keyboardType: TextInputType.emailAddress,
                     autofillHints: const [AutofillHints.email],
                     textInputAction: TextInputAction.next,
                     validator: AuthValidators.email,
-                    forceErrorText: serverFieldError(error, 'email'),
                   ),
                   const SizedBox(height: 16),
                   TextFormField(
                     key: const Key('login-password'),
                     controller: _password,
-                    decoration: const InputDecoration(labelText: 'Password'),
+                    decoration: InputDecoration(
+                      labelText: 'Password',
+                      errorText: serverFieldError(error, 'password'),
+                    ),
                     obscureText: true,
                     autofillHints: const [AutofillHints.password],
                     onFieldSubmitted: (_) => _submit(),
                     validator: AuthValidators.password,
-                    forceErrorText: serverFieldError(error, 'password'),
                   ),
                   const SizedBox(height: 24),
                   FilledButton(

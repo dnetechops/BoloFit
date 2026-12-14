@@ -109,11 +109,13 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
             TextFormField(
               key: const Key('profile-name'),
               controller: _name,
-              decoration: const InputDecoration(labelText: 'Name'),
+              decoration: InputDecoration(
+                labelText: 'Name',
+                errorText: server('name'),
+              ),
               textCapitalization: TextCapitalization.words,
               validator: (v) =>
                   (v?.trim().isEmpty ?? true) ? 'Enter your name' : null,
-              forceErrorText: server('name'),
             ),
             gap,
           ],
@@ -130,12 +132,12 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
                 key: const Key('profile-timezone'),
                 controller: controller,
                 focusNode: focusNode,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: 'Timezone',
                   helperText: 'Detected from your phone. Reminders use this.',
+                  errorText: server('timezone'),
                 ),
                 validator: ProfileValidators.timezone(zones.toSet()),
-                forceErrorText: server('timezone'),
               );
             },
           ),
@@ -146,15 +148,15 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
                 child: TextFormField(
                   key: const Key('profile-height'),
                   controller: _height,
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     labelText: 'Height',
                     suffixText: 'cm',
+                    errorText: server('height_cm'),
                   ),
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
                   ),
                   validator: ProfileValidators.height,
-                  forceErrorText: server('height_cm'),
                 ),
               ),
               const SizedBox(width: 16),
@@ -162,15 +164,15 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
                 child: TextFormField(
                   key: const Key('profile-weight'),
                   controller: _weight,
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     labelText: 'Weight',
                     suffixText: 'kg',
+                    errorText: server('weight_kg'),
                   ),
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
                   ),
                   validator: ProfileValidators.weight,
-                  forceErrorText: server('weight_kg'),
                 ),
               ),
             ],
@@ -217,13 +219,13 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
                 child: TextFormField(
                   key: const Key('profile-water'),
                   controller: _water,
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     labelText: 'Water goal',
                     suffixText: 'ml',
+                    errorText: server('daily_water_goal_ml'),
                   ),
                   keyboardType: TextInputType.number,
                   validator: ProfileValidators.waterGoal,
-                  forceErrorText: server('daily_water_goal_ml'),
                 ),
               ),
               const SizedBox(width: 16),
@@ -231,10 +233,12 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
                 child: TextFormField(
                   key: const Key('profile-steps'),
                   controller: _steps,
-                  decoration: const InputDecoration(labelText: 'Step goal'),
+                  decoration: InputDecoration(
+                    labelText: 'Step goal',
+                    errorText: server('daily_step_goal'),
+                  ),
                   keyboardType: TextInputType.number,
                   validator: ProfileValidators.stepGoal,
-                  forceErrorText: server('daily_step_goal'),
                 ),
               ),
             ],

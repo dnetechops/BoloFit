@@ -59,37 +59,41 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 TextFormField(
                   key: const Key('register-name'),
                   controller: _name,
-                  decoration: const InputDecoration(labelText: 'Name'),
+                  decoration: InputDecoration(
+                    labelText: 'Name',
+                    errorText: serverFieldError(error, 'name'),
+                  ),
                   textCapitalization: TextCapitalization.words,
                   autofillHints: const [AutofillHints.name],
                   textInputAction: TextInputAction.next,
                   validator: AuthValidators.name,
-                  forceErrorText: serverFieldError(error, 'name'),
                 ),
                 const SizedBox(height: 16),
                 TextFormField(
                   key: const Key('register-email'),
                   controller: _email,
-                  decoration: const InputDecoration(labelText: 'Email'),
+                  decoration: InputDecoration(
+                    labelText: 'Email',
+                    errorText: serverFieldError(error, 'email'),
+                  ),
                   keyboardType: TextInputType.emailAddress,
                   autofillHints: const [AutofillHints.email],
                   textInputAction: TextInputAction.next,
                   validator: AuthValidators.email,
-                  forceErrorText: serverFieldError(error, 'email'),
                 ),
                 const SizedBox(height: 16),
                 TextFormField(
                   key: const Key('register-password'),
                   controller: _password,
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     labelText: 'Password',
                     helperText: 'At least 8 characters',
+                    errorText: serverFieldError(error, 'password'),
                   ),
                   obscureText: true,
                   autofillHints: const [AutofillHints.newPassword],
                   onFieldSubmitted: (_) => _submit(),
                   validator: AuthValidators.newPassword,
-                  forceErrorText: serverFieldError(error, 'password'),
                 ),
                 const SizedBox(height: 24),
                 FilledButton(

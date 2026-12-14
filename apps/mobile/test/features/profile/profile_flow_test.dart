@@ -115,4 +115,44 @@ void main() {
     expect(find.byKey(const Key('login-submit')), findsOneWidget);
     expect(storage.token, isNull);
   });
+
+  testWidgets('a server 422 is shown and a corrected form can be resubmitted', (
+    tester,
+  ) async {
+    var calls = 0;
+    api.routes['PATCH /me'] = (req) {
+      calls++;
+      return calls == 1
+          ? (
+              422,
+              {
+                'message': 'The weight kg field must be between 20 and 400.',
+                'errors': {
+                  'weight_kg': [
+                    'The weight kg field must be between 20 and 400.',
+                  ],
+                },
+              },
+            )
+          : (200, {'data': userJson()});
+    };
+    await openProfile(tester);
+    await tester.tap(find.byKey(const Key('profile-edit')));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.byKey(const Key('profile-submit')));
+    await tester.tap(find.byKey(const Key('profile-submit')));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('The weight kg field must be between 20 and 400.'),
+      findsOneWidget,
+    );
+
+    await tester.ensureVisible(find.byKey(const Key('profile-submit')));
+    await tester.tap(find.byKey(const Key('profile-submit')));
+    await tester.pumpAndSettle();
+
+    expect(calls, 2);
+    expect(find.text('Profile saved'), findsOneWidget);
+  });
 }
