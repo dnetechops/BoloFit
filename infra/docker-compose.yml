@@ -1,0 +1,16 @@
+# Local dev dependencies. API runs on host: cd apps/api && php artisan serve
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: health
+      MYSQL_ROOT_PASSWORD: secret
+    ports: ["3306:3306"]
+    volumes: [mysql:/var/lib/mysql]
+
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+
+volumes:
+  mysql:

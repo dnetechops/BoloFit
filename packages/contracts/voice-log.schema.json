@@ -1,0 +1,79 @@
+{
+  "$comment": "v1 contract for voice/text logging. Used as Groq Structured Outputs schema (strict: true). Strict mode rules: every property listed in required, additionalProperties false, optional = nullable.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["entries", "schedule_changes", "unclear"],
+  "properties": {
+    "entries": {
+      "type": "array",
+      "description": "One element per thing the user logged. A single utterance can contain several.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type", "logged_at", "meal_slot", "food_items",
+          "exercise_name", "duration_min", "distance_km", "sets", "reps", "weight_kg",
+          "water_ml", "sleep_hours", "note"
+        ],
+        "properties": {
+          "type": { "type": "string", "enum": ["meal", "exercise", "water", "sleep"] },
+          "logged_at": {
+            "type": ["string", "null"],
+            "description": "Local ISO-8601 datetime (YYYY-MM-DDTHH:MM) resolved from context. null if no time can be inferred."
+          },
+          "meal_slot": {
+            "type": ["string", "null"],
+            "enum": ["breakfast", "lunch", "dinner", "snack", null]
+          },
+          "food_items": {
+            "type": "array",
+            "description": "Empty unless type = meal.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["name", "qty", "unit"],
+              "properties": {
+                "name": { "type": "string", "description": "Canonical lowercase food name, e.g. 'roti', 'dal', 'masala chai'." },
+                "qty": { "type": ["number", "null"] },
+                "unit": { "type": ["string", "null"], "description": "piece, plate, bowl, cup, glass, g, ml, slice, tbsp, serving" }
+              }
+            }
+          },
+          "exercise_name": { "type": ["string", "null"], "description": "Canonical exercise name, e.g. 'running', 'push-up', 'bench press', 'yoga'." },
+          "duration_min": { "type": ["number", "null"] },
+          "distance_km": { "type": ["number", "null"] },
+          "sets": { "type": ["integer", "null"] },
+          "reps": { "type": ["integer", "null"] },
+          "weight_kg": { "type": ["number", "null"] },
+          "water_ml": { "type": ["number", "null"] },
+          "sleep_hours": { "type": ["number", "null"] },
+          "note": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "schedule_changes": {
+      "type": "array",
+      "description": "Only when the user asks to set, change or remove a recurring reminder.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["action", "type", "label", "time", "days"],
+        "properties": {
+          "action": { "type": "string", "enum": ["add", "update", "remove"] },
+          "type": { "type": "string", "enum": ["meal", "gym", "exercise", "water", "sleep", "custom"] },
+          "label": { "type": "string" },
+          "time": { "type": ["string", "null"], "description": "24h HH:MM local time" },
+          "days": {
+            "type": "array",
+            "items": { "type": "string", "enum": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] }
+          }
+        }
+      }
+    },
+    "unclear": {
+      "type": "array",
+      "description": "Short follow-up questions for missing details. Never guess instead of asking.",
+      "items": { "type": "string" }
+    }
+  }
+}

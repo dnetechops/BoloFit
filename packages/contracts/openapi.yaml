@@ -1,0 +1,39 @@
+openapi: 3.1.0
+info:
+  title: Health App API
+  version: 0.1.0
+servers:
+  - url: http://localhost:8000/api/v1
+security:
+  - bearer: []
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+paths:
+  /voice-logs:
+    post:
+      summary: Parse a voice or text log into a draft
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [timezone]
+              properties:
+                audio: { type: string, format: binary }
+                text: { type: string, maxLength: 2000 }
+                timezone: { type: string, example: Asia/Kolkata }
+                language: { type: string, example: hi }
+      responses:
+        "200": { description: Draft for the confirmation card }
+        "422": { description: Could not parse }
+  /voice-logs/{id}/confirm:
+    post:
+      summary: Save a user-confirmed draft
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "201": { description: Saved }
+  # TODO: /auth, /schedules, /health-sync, /dashboard, /meals, /exercises, /profile

@@ -1,0 +1,85 @@
+version: 2.1
+
+parameters:
+  run-api:
+    type: boolean
+    default: false
+  run-mobile:
+    type: boolean
+    default: false
+
+jobs:
+  api-test:
+    docker:
+      - image: cimg/php:8.3
+      - image: cimg/mysql:8.0
+        environment:
+          MYSQL_DATABASE: health_test
+          MYSQL_ROOT_PASSWORD: secret
+    working_directory: ~/repo
+    steps:
+      - checkout
+      - restore_cache:
+          keys:
+            - composer-{{ checksum "apps/api/composer.lock" }}
+      - run:
+          name: Install
+          working_directory: apps/api
+          command: composer install --no-interaction --prefer-dist
+      - save_cache:
+          key: composer-{{ checksum "apps/api/composer.lock" }}
+          paths:
+            - apps/api/vendor
+      - run:
+          name: Test
+          working_directory: apps/api
+          command: |
+            cp .env.example .env && php artisan key:generate
+            dockerize -wait tcp://127.0.0.1:3306 -timeout 60s
+            DB_HOST=127.0.0.1 DB_DATABASE=health_test DB_USERNAME=root DB_PASSWORD=secret php artisan test
+
+  # Hits the real Groq API. Main branch only (costs tokens). Set GROQ_API_KEY in a CircleCI context.
+  api-parser-eval:
+    docker:
+      - image: cimg/php:8.3
+    working_directory: ~/repo
+    steps:
+      - checkout
+      - run:
+          working_directory: apps/api
+          command: |
+            composer install --no-interaction --prefer-dist
+            cp .env.example .env && php artisan key:generate
+            php artisan voicelog:eval --min=90
+
+  mobile-test:
+    docker:
+      - image: ghcr.io/cirruslabs/flutter:stable
+    working_directory: ~/repo/apps/mobile
+    steps:
+      - checkout:
+          path: ~/repo
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+
+  # ---- Paste your EXISTING Play Store / App Store deploy jobs here ----
+  # Change their working_directory to ~/repo/apps/mobile. No other changes needed.
+
+workflows:
+  api:
+    when: << pipeline.parameters.run-api >>
+    jobs:
+      - api-test
+      - api-parser-eval:
+          context: groq
+          filters:
+            branches:
+              only: main
+
+  mobile:
+    when: << pipeline.parameters.run-mobile >>
+    jobs:
+      - mobile-test
+      # - android-deploy: { requires: [mobile-test], filters: { branches: { only: main } } }
+      # - ios-deploy:     { requires: [mobile-test], filters: { branches: { only: main } } }

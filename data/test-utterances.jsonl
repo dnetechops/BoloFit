@@ -1,0 +1,50 @@
+{"id":1,"input":"I had two rotis with dal and a bowl of curd for lunch","expect":{"types":["meal"],"meal_slots":["lunch"],"schedule_changes":0}}
+{"id":2,"input":"Breakfast was poha and one cup of chai","expect":{"types":["meal"],"meal_slots":["breakfast"],"schedule_changes":0}}
+{"id":3,"input":"For dinner I ate paneer butter masala with 2 naan","expect":{"types":["meal"],"meal_slots":["dinner"],"schedule_changes":0}}
+{"id":4,"input":"Ran 5 km in 32 minutes this morning","expect":{"types":["exercise"],"schedule_changes":0}}
+{"id":5,"input":"Did 3 sets of 12 push-ups","expect":{"types":["exercise"],"schedule_changes":0}}
+{"id":6,"input":"Bench press 4 sets of 8 reps at 60 kg","expect":{"types":["exercise"],"schedule_changes":0}}
+{"id":7,"input":"Had poha and chai for breakfast, then ran 5k and did 3 sets of pushups","expect":{"types":["meal","exercise","exercise"],"meal_slots":["breakfast"],"schedule_changes":0}}
+{"id":8,"input":"Aaj lunch mein rajma chawal khaya","expect":{"types":["meal"],"meal_slots":["lunch"],"schedule_changes":0}}
+{"id":9,"input":"Subah 2 aloo paratha aur ek glass lassi","expect":{"types":["meal"],"meal_slots":["breakfast"],"schedule_changes":0}}
+{"id":10,"input":"Raat ko khichdi khayi","expect":{"types":["meal"],"meal_slots":["dinner"],"schedule_changes":0}}
+{"id":11,"input":"45 minute yoga kiya","expect":{"types":["exercise"],"schedule_changes":0}}
+{"id":12,"input":"Drank 2 glasses of water","expect":{"types":["water"],"schedule_changes":0}}
+{"id":13,"input":"I drank one litre of water so far","expect":{"types":["water"],"schedule_changes":0}}
+{"id":14,"input":"Slept 7 hours last night","expect":{"types":["sleep"],"schedule_changes":0}}
+{"id":15,"input":"Went to bed at 11:30 and woke up at 6","expect":{"types":["sleep"],"schedule_changes":0}}
+{"id":16,"input":"Yesterday's dinner was chicken biryani and raita","expect":{"types":["meal"],"meal_slots":["dinner"],"schedule_changes":0}}
+{"id":17,"input":"Snack: a handful of almonds and an apple","expect":{"types":["meal"],"meal_slots":["snack"],"schedule_changes":0}}
+{"id":18,"input":"Had a coffee at 4 pm","expect":{"types":["meal"],"meal_slots":["snack"],"schedule_changes":0}}
+{"id":19,"input":"Ate 3 idli with sambar and coconut chutney","expect":{"types":["meal"],"schedule_changes":0}}
+{"id":20,"input":"Masala dosa for breakfast","expect":{"types":["meal"],"meal_slots":["breakfast"],"schedule_changes":0}}
+{"id":21,"input":"Remind me to go to the gym at 6 pm on weekdays","expect":{"types":[],"schedule_changes":1}}
+{"id":22,"input":"Set my lunch reminder for 1:30 every day","expect":{"types":[],"schedule_changes":1}}
+{"id":23,"input":"Remind me to drink water every 2 hours","expect":{"types":[],"schedule_changes":1,"has_unclear":true}}
+{"id":24,"input":"Change my gym time to 7 am","expect":{"types":[],"schedule_changes":1}}
+{"id":25,"input":"Stop the dinner reminder","expect":{"types":[],"schedule_changes":1}}
+{"id":26,"input":"Breakfast at 8, lunch at 1 and dinner at 8:30, remind me daily","expect":{"types":[],"schedule_changes":3}}
+{"id":27,"input":"Did some pushups","expect":{"types":["exercise"],"schedule_changes":0,"has_unclear":true}}
+{"id":28,"input":"I ate something light for dinner","expect":{"types":["meal"],"meal_slots":["dinner"],"schedule_changes":0,"has_unclear":true}}
+{"id":29,"input":"Walked for 30 minutes after dinner","expect":{"types":["exercise"],"schedule_changes":0}}
+{"id":30,"input":"Cycled 15 kilometres","expect":{"types":["exercise"],"schedule_changes":0}}
+{"id":31,"input":"Squats 3 by 15, lunges 3 by 10, plank 1 minute","expect":{"types":["exercise","exercise","exercise"],"schedule_changes":0}}
+{"id":32,"input":"Leg day: squats 5x5 at 80kg, leg press 3x12 at 120kg","expect":{"types":["exercise","exercise"],"schedule_changes":0}}
+{"id":33,"input":"Uh so like I had, um, eggs, two boiled eggs and toast for breakfast","expect":{"types":["meal"],"meal_slots":["breakfast"],"schedule_changes":0}}
+{"id":34,"input":"two eggs","expect":{"types":["meal"],"schedule_changes":0}}
+{"id":35,"input":"Had a protein shake after the gym","expect":{"types":["meal"],"schedule_changes":0}}
+{"id":36,"input":"Lunch was a Subway veggie sub, 6 inch","expect":{"types":["meal"],"meal_slots":["lunch"],"schedule_changes":0}}
+{"id":37,"input":"Had half plate of chole bhature","expect":{"types":["meal"],"schedule_changes":0}}
+{"id":38,"input":"Dinner: 1 bowl brown rice, 1 bowl dal, salad. Then walked 20 minutes. Remind me to sleep at 10:30 daily","expect":{"types":["meal","exercise"],"meal_slots":["dinner"],"schedule_changes":1}}
+{"id":39,"input":"Skipped breakfast today","expect":{"types":[],"schedule_changes":0}}
+{"id":40,"input":"Played badminton for an hour","expect":{"types":["exercise"],"schedule_changes":0}}
+{"id":41,"input":"Swam 20 laps","expect":{"types":["exercise"],"schedule_changes":0}}
+{"id":42,"input":"200 ml juice and a sandwich","expect":{"types":["meal"],"schedule_changes":0}}
+{"id":43,"input":"Shaam ko samosa aur chai","expect":{"types":["meal"],"meal_slots":["snack"],"schedule_changes":0}}
+{"id":44,"input":"Gym jaana hai roz subah 6 baje, remind kar dena","expect":{"types":[],"schedule_changes":1}}
+{"id":45,"input":"Paani 3 glass piya","expect":{"types":["water"],"schedule_changes":0}}
+{"id":46,"input":"Had a beer and pizza with friends at night","expect":{"types":["meal"],"meal_slots":["dinner"],"schedule_changes":0}}
+{"id":47,"input":"Deadlift 100 kilos, 3 sets","expect":{"types":["exercise"],"schedule_changes":0,"has_unclear":true}}
+{"id":48,"input":"Oats with milk and banana, around 9","expect":{"types":["meal"],"meal_slots":["breakfast"],"schedule_changes":0}}
+{"id":49,"input":"What should I eat for dinner?","expect":{"types":[],"schedule_changes":0}}
+{"id":50,"input":"Had a mango lassi and 10 minutes of skipping rope","expect":{"types":["meal","exercise"],"schedule_changes":0}}

@@ -1,0 +1,24 @@
+# Setup workflow: detects which part of the monorepo changed and continues
+# with only the relevant pipelines (continue_config.yml).
+# Requires: Project Settings > Advanced > "Enable dynamic config using setup workflows" = ON.
+version: 2.1
+
+setup: true
+
+orbs:
+  path-filtering: circleci/path-filtering@1.1.0   # pin to latest 1.x
+
+workflows:
+  route-changes:
+    jobs:
+      - path-filtering/filter:
+          base-revision: main
+          config-path: .circleci/continue_config.yml
+          mapping: |
+            apps/api/.*            run-api        true
+            apps/mobile/.*         run-mobile     true
+            packages/contracts/.*  run-api        true
+            packages/contracts/.*  run-mobile     true
+            data/.*                run-api        true
+            .circleci/.*           run-api        true
+            .circleci/.*           run-mobile     true

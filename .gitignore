@@ -1,0 +1,28 @@
+# Global
+.DS_Store
+.idea/
+.vscode/
+*.log
+.env
+.env.*
+!.env.example
+
+# API (Laravel)
+apps/api/vendor/
+apps/api/node_modules/
+apps/api/storage/*.key
+apps/api/storage/app/public/exercises/
+apps/api/bootstrap/cache/*.php
+
+# Mobile (Flutter)
+apps/mobile/.dart_tool/
+apps/mobile/build/
+apps/mobile/.flutter-plugins*
+apps/mobile/ios/Pods/
+apps/mobile/android/.gradle/
+apps/mobile/android/key.properties
+*.jks
+*.keystore
+
+# Third-party datasets (cloned, not committed)
+data/vendor/
