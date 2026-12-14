@@ -19,6 +19,7 @@ workflows:
             apps/mobile/.*         run-mobile     true
             packages/contracts/.*  run-api        true
             packages/contracts/.*  run-mobile     true
+            design/brand/.*        run-mobile     true
             data/.*                run-api        true
             .circleci/.*           run-api        true
             .circleci/.*           run-mobile     true

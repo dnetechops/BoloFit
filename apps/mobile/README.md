@@ -1,11 +1,15 @@
 # Mobile (Flutter, iOS + Android)
 
-## Create the project (one time)
+## Run
 
 ```bash
-cd apps/mobile
-flutter create --org com.dneco --project-name health_app --platforms ios,android .
+flutter pub get
+flutter run                                   # emulator/simulator defaults to the local API
+flutter run --dart-define=API_BASE_URL=http://192.168.1.20:8000/api/v1   # physical device
 ```
+
+Created by `infra/scripts/setup.sh` (org `com.dneco`, project `bolofit`). Rename the app in
+`config/app.xcconfig` only. Colours: `design/brand/colors/palette.json` → `dart run tool/gen_palette.dart`.
 
 ## Core packages
 
@@ -20,9 +24,7 @@ flutter create --org com.dneco --project-name health_app --platforms ios,android
 | Secure token storage | `flutter_secure_storage` |
 | Routing | `go_router` |
 
-```bash
-flutter pub add health record flutter_local_notifications timezone firebase_messaging dio flutter_riverpod flutter_secure_storage go_router
-```
+All installed. Also: `package_info_plus` (app name), dev: `flutter_launcher_icons`, `flutter_native_splash`.
 
 ## Platform setup checklist
 
@@ -31,17 +33,18 @@ flutter pub add health record flutter_local_notifications timezone firebase_mess
 - `Info.plist`: `NSHealthShareUsageDescription`, `NSHealthUpdateUsageDescription`, `NSMicrophoneUsageDescription`
 
 **Android**
-- `minSdkVersion 26`; `MainActivity` extends `FlutterFragmentActivity`
+- ✅ `minSdk 26`; `MainActivity` extends `FlutterFragmentActivity` (Milestone 1)
 - Manifest: Health Connect `<queries>` + only the `android.permission.health.READ_*` permissions you use (Play reviews each one)
 - `RECORD_AUDIO`, `POST_NOTIFICATIONS`, `SCHEDULE_EXACT_ALARM`
 - Play Console: Health Connect permissions declaration form
 
-## Suggested structure
+## Structure
 
 ```
 lib/
-  core/          api client, auth, config
-  features/
+  app/           app.dart (MaterialApp.router), router.dart, theme.dart, palette.g.dart
+  core/          api client, auth, config, widgets
+  features/      <feature>/{data,domain,presentation}
     voice_log/   mic button, recorder, confirmation card
     health_sync/ HealthKit/Health Connect read + batch upload
     schedule/    schedule CRUD + local notification scheduler
