@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Health App API
-  version: 0.3.0
+  version: 0.4.0
 servers:
   - url: http://localhost:8000/api/v1
 security:
@@ -303,7 +303,8 @@ paths:
       summary: Parse a voice or text log into a draft
       description: >
         Nothing is saved to the diary until confirm. Throttled (voice-log limiter: 10/min, 150/day per user).
-        Send `text` as JSON, or `audio` as multipart (Milestone 4). Timezone aliases (Asia/Calcutta) are accepted
+        Send `text` as JSON, or `audio` as multipart. Audio is transcribed by Whisper and discarded (never stored);
+        the transcript then goes through the same parser as text. Timezone aliases (Asia/Calcutta) are accepted
         and normalized.
       requestBody:
         content:
@@ -319,10 +320,15 @@ paths:
               type: object
               required: [timezone]
               properties:
-                audio: { type: string, format: binary }
+                audio:
+                  type: string
+                  format: binary
+                  description: >
+                    Max 10 MB. Type is sniffed from the bytes: m4a/mp4 (AAC), aac, mp3, wav, webm, ogg.
+                    The app records AAC m4a, mono 16 kHz, 64 kbps, at most 60 s.
                 text: { type: string, maxLength: 2000 }
                 timezone: { type: string, example: Asia/Kolkata }
-                language: { type: string, example: hi }
+                language: { type: string, example: hi, description: Optional ISO-639-1 hint for Whisper }
       responses:
         "200":
           description: Draft for the confirmation card
@@ -334,6 +340,8 @@ paths:
           description: >
             Validation failed (body has `errors`), or the text could not be parsed
             (body has `message`, `id`, `transcript` and no `errors`; the log is marked failed).
+            For audio, nothing heard (empty transcript, Whisper silence phrase or a transcription error)
+            is the same shape with `transcript: ""`.
           content:
             application/json:
               schema:
