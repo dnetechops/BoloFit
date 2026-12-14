@@ -37,7 +37,12 @@ plus steps/sleep from Apple Health / Health Connect and schedule reminders.
 - Groq key only in `.env`. Never commit secrets. Never log transcripts at info level or above.
 - Tests use SQLite `:memory:`. Code must be DB-agnostic or document a MySQL requirement. CI also runs `migrate:fresh` on MySQL.
 - Gotcha: Laravel treats "food" as uncountable → always name the `foods` table explicitly.
-- Rate limiter `voice-log` (10/min, 150/day per user) lives in `AppServiceProvider::boot()`.
+- Rate limiters live in `AppServiceProvider::boot()`: `voice-log` (10/min, 150/day per user),
+  `login` (5/min per email+IP, 20/min per IP), `register` (10/h per IP).
+- Responses: API Resources keep Laravel's `{"data": ...}` envelope (only `/health` is flat).
+- Users only ever see their own data: scope by `$request->user()`, never by an id from the request.
+- Timezones: run input through `TimezoneNormalizer` (legacy aliases → canonical) and validate with
+  `App\Rules\IanaTimezone`. Don't use Laravel's `timezone` rule: it rejects zones phones report.
 
 ## Mobile (apps/mobile)
 - `flutter_riverpod` state, `go_router` routing, `dio` HTTP, `flutter_secure_storage` token. Lints: `flutter_lints`, zero issues.
@@ -45,6 +50,11 @@ plus steps/sleep from Apple Health / Health Connect and schedule reminders.
 - Feature-first: `lib/features/<feature>/{data,domain,presentation}`; shared code in `lib/core/{api,auth,config,widgets}`; app shell in `lib/app/`.
 - No business logic in widgets. Repositories in `data/`, models in `domain/`, screens/widgets/controllers in `presentation/`.
 - All HTTP through `core/api/api_client.dart`; repositories throw only `ApiException` subtypes.
+  Tests swap the network via `dioProvider` + `FakeApi` (`test/helpers/`), and boot the real app with `pumpApp`.
+- Session: `core/auth/session_controller.dart` owns token + cached user (secure storage). Any 401 signs out.
+  The router redirects purely from `SessionState` (`sessionRedirect`, unit-tested).
+- Forms: show server 422s with `InputDecoration.errorText` + `serverFieldError()`. Never `forceErrorText`:
+  it fails `validate()` and blocks resubmitting.
 - Config via `--dart-define`: `API_BASE_URL` (defaults: Android emulator `http://10.0.2.2:8000/api/v1`,
   iOS simulator `http://localhost:8000/api/v1`) and `APP_NAME`.
 - Material 3, one theme file: `lib/app/theme.dart`, colours from the generated palette.
