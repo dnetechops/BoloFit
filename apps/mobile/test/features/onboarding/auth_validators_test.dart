@@ -1,5 +1,7 @@
+import 'package:bolofit/core/config/timezones.dart';
 import 'package:bolofit/features/onboarding/domain/auth_validators.dart';
 import 'package:bolofit/features/profile/domain/profile_validators.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -30,5 +32,22 @@ void main() {
       ProfileValidators.timezone({'Asia/Kolkata'})('Mars/Base'),
       isNotNull,
     );
+  });
+
+  test('timezone list accepts what devices report (UTC, legacy aliases)', () {
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    final validate = ProfileValidators.timezone(
+      container.read(timezoneNamesProvider).toSet(),
+    );
+
+    for (final zone in [
+      'UTC',
+      'Asia/Kolkata',
+      'Asia/Calcutta',
+      'America/New_York',
+    ]) {
+      expect(validate(zone), isNull, reason: zone);
+    }
   });
 }

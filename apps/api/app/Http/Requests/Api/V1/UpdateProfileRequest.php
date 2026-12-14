@@ -3,6 +3,8 @@
 namespace App\Http\Requests\Api\V1;
 
 use App\Enums\Sex;
+use App\Rules\IanaTimezone;
+use App\Services\Timezone\TimezoneNormalizer;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -14,12 +16,19 @@ class UpdateProfileRequest extends FormRequest
         return $this->user() !== null;
     }
 
+    protected function prepareForValidation(): void
+    {
+        if ($this->has('timezone')) {
+            $this->merge(['timezone' => app(TimezoneNormalizer::class)->normalize($this->input('timezone'))]);
+        }
+    }
+
     /** @return array<string, mixed> */
     public function rules(): array
     {
         return [
             'name' => ['sometimes', 'required', 'string', 'max:100'],
-            'timezone' => ['sometimes', 'required', 'string', 'timezone:all'],
+            'timezone' => ['sometimes', 'required', 'string', new IanaTimezone],
             'height_cm' => ['sometimes', 'nullable', 'numeric', 'between:50,272'],
             'weight_kg' => ['sometimes', 'nullable', 'numeric', 'between:20,400'],
             'date_of_birth' => ['sometimes', 'nullable', 'date_format:Y-m-d', 'after:1900-01-01', 'before:today'],

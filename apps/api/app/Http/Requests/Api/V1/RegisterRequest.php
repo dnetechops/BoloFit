@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests\Api\V1;
 
+use App\Rules\IanaTimezone;
+use App\Services\Timezone\TimezoneNormalizer;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rules\Password;
 
@@ -14,6 +16,9 @@ class RegisterRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
+        if ($this->has('timezone')) {
+            $this->merge(['timezone' => app(TimezoneNormalizer::class)->normalize($this->input('timezone'))]);
+        }
         if (is_string($this->input('email'))) {
             $this->merge(['email' => mb_strtolower(trim($this->input('email')))]);
         }
@@ -26,7 +31,7 @@ class RegisterRequest extends FormRequest
             'name' => ['required', 'string', 'max:100'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', Password::min(8)],
-            'timezone' => ['required', 'string', 'timezone:all'],
+            'timezone' => ['required', 'string', new IanaTimezone],
             'device_name' => ['nullable', 'string', 'max:100'],
         ];
     }
