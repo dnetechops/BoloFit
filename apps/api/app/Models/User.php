@@ -7,15 +7,17 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
 
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasApiTokens, HasFactory, Notifiable;
 
     /**
      * Get the attributes that should be cast.
@@ -28,5 +30,40 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    public function voiceLogs(): HasMany
+    {
+        return $this->hasMany(VoiceLog::class);
+    }
+
+    public function mealEntries(): HasMany
+    {
+        return $this->hasMany(MealEntry::class);
+    }
+
+    public function exerciseEntries(): HasMany
+    {
+        return $this->hasMany(ExerciseEntry::class);
+    }
+
+    public function waterEntries(): HasMany
+    {
+        return $this->hasMany(WaterEntry::class);
+    }
+
+    public function sleepEntries(): HasMany
+    {
+        return $this->hasMany(SleepEntry::class);
+    }
+
+    public function schedules(): HasMany
+    {
+        return $this->hasMany(Schedule::class);
+    }
+
+    public function dailyMetrics(): HasMany
+    {
+        return $this->hasMany(DailyMetric::class);
     }
 }

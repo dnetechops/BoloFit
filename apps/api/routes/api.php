@@ -1,7 +1,11 @@
 <?php
 
+use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\VoiceLogController;
 use Illuminate\Support\Facades\Route;
+
+// Public: liveness check used by the app's home screen and uptime monitors.
+Route::get('v1/health', HealthController::class);
 
 Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
     // Voice/text logging. Throttled: every call costs Groq tokens.
@@ -14,7 +18,7 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
 });
 
 /*
- * Register the limiter in AppServiceProvider::boot():
+ * The `voice-log` limiter is registered in AppServiceProvider::boot():
  *
  * RateLimiter::for('voice-log', fn (Request $r) => [
  *     Limit::perMinute(10)->by($r->user()->id),
