@@ -133,3 +133,28 @@ Map<String, dynamic> userJson({
   'daily_step_goal': 8000,
   'created_at': '2026-12-14T10:00:00+00:00',
 };
+
+/// GET /days/{date} body (`Day` in openapi.yaml). Empty day by default.
+Map<String, dynamic> dayJson({
+  num kcalIn = 0,
+  bool kcalIncomplete = false,
+  int waterMl = 0,
+  num exerciseMin = 0,
+  List<Map<String, dynamic>> meals = const [],
+  List<Map<String, dynamic>> exercises = const [],
+}) => {
+  'date': '2026-12-14',
+  'timezone': 'Asia/Kolkata',
+  'totals': {
+    'kcal_in': kcalIn,
+    'kcal_incomplete': kcalIncomplete,
+    'water_ml': waterMl,
+    'water_goal_ml': 2500,
+    'exercise_min': exerciseMin,
+    'sleep_hours': 0,
+  },
+  'meals': meals,
+  'exercises': exercises,
+  'water': <Object>[],
+  'sleep': <Object>[],
+};
