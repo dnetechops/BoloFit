@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\DayController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\MeController;
 use App\Http\Controllers\Api\V1\VoiceLogController;
@@ -25,6 +26,9 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
         Route::post('voice-logs', [VoiceLogController::class, 'store']);
     });
     Route::post('voice-logs/{voiceLog}/confirm', [VoiceLogController::class, 'confirm']);
+
+    // Diary: one local day of confirmed entries. {date} = YYYY-MM-DD or "today".
+    Route::get('days/{date}', [DayController::class, 'show']);
 
     // TODO next: schedules CRUD, health sync (HealthKit/Health Connect batches), dashboard, exercises.
 });
