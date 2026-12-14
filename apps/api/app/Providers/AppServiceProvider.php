@@ -25,5 +25,13 @@ class AppServiceProvider extends ServiceProvider
                 Limit::perDay(150)->by('voice-log:day:'.$key),
             ];
         });
+
+        // Login: 5/min per email+IP (brute force on one account) and 20/min per IP (spraying).
+        RateLimiter::for('login', fn (Request $request) => [
+            Limit::perMinute(5)->by('login:'.mb_strtolower((string) $request->input('email')).'|'.$request->ip()),
+            Limit::perMinute(20)->by('login-ip:'.$request->ip()),
+        ]);
+
+        RateLimiter::for('register', fn (Request $request) => Limit::perHour(10)->by('register:'.$request->ip()));
     }
 }

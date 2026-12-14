@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\Sex;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -12,7 +13,10 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
-#[Fillable(['name', 'email', 'password'])]
+#[Fillable([
+    'name', 'email', 'password', 'timezone', 'height_cm', 'weight_kg',
+    'date_of_birth', 'sex', 'daily_water_goal_ml', 'daily_step_goal',
+])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -29,6 +33,12 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'height_cm' => 'float',
+            'weight_kg' => 'float',
+            'date_of_birth' => 'date',
+            'sex' => Sex::class,
+            'daily_water_goal_ml' => 'integer',
+            'daily_step_goal' => 'integer',
         ];
     }
 
