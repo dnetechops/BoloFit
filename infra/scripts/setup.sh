@@ -22,7 +22,14 @@ if [ ! -f apps/api/artisan ]; then
   echo "▶ Installing latest Laravel…"
   composer create-project laravel/laravel "$TMP/api" --prefer-dist --no-interaction
 
-  OURS_ENV="$(cat apps/api/.env.example)"
+  # Drop files that must not land in our repo:
+  #  - .env / database.sqlite: generated for the temp project (wrong APP_NAME, stale key)
+  #  - .github, CHANGELOG.md, .styleci.yml: laravel/laravel's own repo files (export-ignore).
+  #    They leak in when Composer falls back to git clones (e.g. behind a proxy).
+  #  - CLAUDE.md / AGENTS.md: Laravel Boost agent notes; the repo-root CLAUDE.md is the source of truth.
+  rm -rf "$TMP/api/.env" "$TMP/api/database/database.sqlite" "$TMP/api/.github" \
+         "$TMP/api/CHANGELOG.md" "$TMP/api/.styleci.yml" "$TMP/api/CLAUDE.md" "$TMP/api/AGENTS.md"
+
   rm apps/api/.env.example
   cp -rn "$TMP/api/." apps/api/          # -n: never overwrite our files
   rm -rf "$TMP"
@@ -33,11 +40,17 @@ if [ ! -f apps/api/artisan ]; then
 
   cd apps/api
   cp -n .env.example .env
+  touch database/database.sqlite
   php artisan key:generate
-  # Sanctum + api route registration (keeps our routes/api.php)
+  # Sanctum. install:api refuses to run fully when routes/api.php exists (ours), so it
+  # skips registering the api routes; we register them ourselves below.
   php artisan install:api --without-migration-prompt --no-interaction || true
+  if ! grep -q "routes/api.php" bootstrap/app.php; then
+    perl -pi -e "s#^(\s*)web: __DIR__.'/../routes/web.php',#\$&\n\$1api: __DIR__.'/../routes/api.php',#" bootstrap/app.php
+  fi
+  grep -q "routes/api.php" bootstrap/app.php || { echo "✗ could not register routes/api.php in bootstrap/app.php"; exit 1; }
   cd "$ROOT"
-  echo "✓ Laravel $(cd apps/api && php artisan --version)"
+  echo "✓ $(cd apps/api && php artisan --version)"
 else
   echo "• apps/api already installed — skipped"
 fi
