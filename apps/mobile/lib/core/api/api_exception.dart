@@ -28,6 +28,7 @@ sealed class ApiException implements Exception {
       422 => ValidationException(
         serverMessage ?? 'Some fields are invalid.',
         _errors(body),
+        body: body is Map<String, dynamic> ? body : const {},
       ),
       429 => RateLimitedException(
         serverMessage ?? 'Too many requests. Try again shortly.',
@@ -60,9 +61,13 @@ class UnauthorizedException extends ApiException {
 }
 
 class ValidationException extends ApiException {
-  const ValidationException(super.message, this.errors);
+  const ValidationException(super.message, this.errors, {this.body = const {}});
 
   final Map<String, List<String>> errors;
+
+  /// The full 422 body, for endpoints that return more than field errors
+  /// (POST /voice-logs returns the `transcript` it could not parse).
+  final Map<String, dynamic> body;
 }
 
 class RateLimitedException extends ApiException {

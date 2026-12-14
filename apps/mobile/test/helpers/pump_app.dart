@@ -3,6 +3,7 @@ import 'package:bolofit/core/api/api_client.dart';
 import 'package:bolofit/core/auth/token_storage.dart';
 import 'package:bolofit/core/config/device_timezone.dart';
 import 'package:bolofit/core/config/env.dart';
+import 'package:bolofit/features/voice_log/data/voice_recorder.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -18,6 +19,7 @@ Future<void> pumpApp(
   required FakeApi api,
   required MemorySessionStorage storage,
   String deviceTimezone = 'Asia/Kolkata',
+  FakeVoiceRecorder? recorder,
 }) async {
   tester.view.physicalSize = const Size(1080, 2400);
   tester.view.devicePixelRatio = 2.5;
@@ -40,6 +42,10 @@ Future<void> pumpApp(
         sessionStorageProvider.overrideWithValue(storage),
         dioProvider.overrideWithValue(Dio()..httpClientAdapter = api),
         deviceTimezoneProvider.overrideWith((ref) async => deviceTimezone),
+        // Never touch the real microphone plugin in tests.
+        voiceRecorderProvider.overrideWithValue(
+          recorder ?? FakeVoiceRecorder(),
+        ),
       ],
       child: const App(),
     ),
