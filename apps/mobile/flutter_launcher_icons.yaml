@@ -1,0 +1,10 @@
+# Regenerate after replacing assets/branding/*.png:  dart run flutter_launcher_icons
+# Source masters live in design/brand/app-icon/.
+flutter_launcher_icons:
+  image_path: assets/branding/app_icon.png
+  android: true
+  ios: true
+  remove_alpha_ios: true
+  min_sdk_android: 26
+  adaptive_icon_background: "#0E9F6E"   # palette.json light.primary
+  adaptive_icon_foreground: assets/branding/app_icon_foreground.png
