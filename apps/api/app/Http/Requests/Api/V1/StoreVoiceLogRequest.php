@@ -9,6 +9,11 @@ use Illuminate\Foundation\Http\FormRequest;
 /** POST /voice-logs: audio (M4) or text, plus the device timezone used to resolve "this morning". */
 class StoreVoiceLogRequest extends FormRequest
 {
+    public const AUDIO_TYPES = [
+        'audio/mp4', 'audio/x-m4a', 'audio/m4a', 'video/mp4', 'audio/aac', 'audio/x-hx-aac-adts',
+        'audio/mpeg', 'audio/wav', 'audio/x-wav', 'audio/vnd.wave', 'audio/webm', 'video/webm', 'audio/ogg',
+    ];
+
     public function authorize(): bool
     {
         return $this->user() !== null;
@@ -28,7 +33,10 @@ class StoreVoiceLogRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'audio' => ['required_without:text', 'file', 'max:10240', 'mimetypes:audio/mp4,audio/x-m4a,audio/aac,audio/mpeg,audio/wav,audio/webm,audio/ogg'],
+            // Sniffed from the bytes, not the client's header. Android's AAC-in-MP4 (brand "isom")
+            // sniffs as video/mp4 and WAV as audio/x-wav, so both are listed. 10 MB covers ~20 min at 64 kbps;
+            // the app stops at 60 s.
+            'audio' => ['required_without:text', 'file', 'max:10240', 'mimetypes:'.implode(',', self::AUDIO_TYPES)],
             'text' => ['required_without:audio', 'string', 'min:2', 'max:2000'],
             // Laravel's `timezone` rule rejects aliases phones still report (Asia/Calcutta): normalize + IanaTimezone.
             'timezone' => ['required', 'string', new IanaTimezone],
