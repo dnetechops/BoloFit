@@ -92,5 +92,5 @@ fi
 echo
 echo "Next:"
 echo "  1. docker compose -f infra/docker-compose.yml up -d     (MySQL + Redis)"
-echo "  2. apps/api/.env → DB_* and GROQ_API_KEY, then: cd apps/api && php artisan migrate"
+echo "  2. apps/api/.env → DB_* and GROQ_API_KEY, then: cd apps/api && php artisan migrate --seed"
 echo "  3. Add User relations (docs/runbooks/setup.md)"

@@ -1,20 +1,113 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../features/dashboard/presentation/home_screen.dart';
+import '../core/auth/session_controller.dart';
+import '../features/dashboard/presentation/today_screen.dart';
+import '../features/onboarding/presentation/login_screen.dart';
+import '../features/onboarding/presentation/onboarding_screen.dart';
+import '../features/onboarding/presentation/register_screen.dart';
+import '../features/onboarding/presentation/splash_screen.dart';
+import '../features/profile/presentation/edit_profile_screen.dart';
+import '../features/profile/presentation/profile_screen.dart';
+import '../features/schedule/data/reminder_scheduler.dart';
+import '../features/schedule/presentation/schedule_screen.dart';
+import '../features/voice_log/presentation/log_screen.dart';
+import 'shell.dart';
 
 abstract final class Routes {
-  static const home = '/';
+  static const splash = '/splash';
+  static const login = '/login';
+  static const register = '/register';
+  static const onboarding = '/onboarding';
+  static const today = '/today';
+  static const log = '/log';
+  static const schedule = '/schedule';
+  static const profile = '/profile';
+  static const editProfile = '/profile/edit';
+}
+
+/// Where the session state allows [location] to go. Null = stay.
+String? sessionRedirect(SessionState session, String location) {
+  const publicRoutes = {Routes.login, Routes.register};
+  return switch (session) {
+    SessionRestoring() => location == Routes.splash ? null : Routes.splash,
+    SignedOut() => publicRoutes.contains(location) ? null : Routes.login,
+    SignedIn(needsOnboarding: true) =>
+      location == Routes.onboarding ? null : Routes.onboarding,
+    SignedIn() =>
+      location == Routes.splash ||
+              location == Routes.onboarding ||
+              publicRoutes.contains(location)
+          ? Routes.today
+          : null,
+  };
 }
 
 final routerProvider = Provider<GoRouter>((ref) {
-  return GoRouter(
-    initialLocation: Routes.home,
+  final refresh = ValueNotifier<int>(0);
+  ref.listen(sessionProvider, (_, _) => refresh.value++);
+  ref.onDispose(refresh.dispose);
+
+  final router = GoRouter(
+    initialLocation: Routes.splash,
+    refreshListenable: refresh,
+    redirect: (context, state) =>
+        sessionRedirect(ref.read(sessionProvider), state.matchedLocation),
     routes: [
+      GoRoute(path: Routes.splash, builder: (_, _) => const SplashScreen()),
+      GoRoute(path: Routes.login, builder: (_, _) => const LoginScreen()),
+      GoRoute(path: Routes.register, builder: (_, _) => const RegisterScreen()),
       GoRoute(
-        path: Routes.home,
-        builder: (context, state) => const HomeScreen(),
+        path: Routes.onboarding,
+        builder: (_, _) => const OnboardingScreen(),
+      ),
+      StatefulShellRoute.indexedStack(
+        builder: (_, _, shell) => AppShell(navigationShell: shell),
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.today,
+                builder: (_, _) => const TodayScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(path: Routes.log, builder: (_, _) => const LogScreen()),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.schedule,
+                builder: (_, _) => const ScheduleScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.profile,
+                builder: (_, _) => const ProfileScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'edit',
+                    builder: (_, _) => const EditProfileScreen(),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ],
       ),
     ],
   );
+
+  // A tapped reminder opens its route (the redirect still guards sign-in).
+  final taps = ref.read(reminderSchedulerProvider).taps.listen(router.go);
+  ref.onDispose(taps.cancel);
+  ref.onDispose(router.dispose);
+  return router;
 });

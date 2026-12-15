@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Health App API
-  version: 0.1.0
+  version: 0.5.0
 servers:
   - url: http://localhost:8000/api/v1
 security:
@@ -11,6 +11,210 @@ components:
     bearer:
       type: http
       scheme: bearer
+  schemas:
+    User:
+      type: object
+      required: [id, name, email, timezone, height_cm, weight_kg, date_of_birth, sex, daily_water_goal_ml, daily_step_goal, created_at]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        email: { type: string, format: email }
+        timezone: { type: string, example: Asia/Kolkata }
+        height_cm: { type: [number, "null"], minimum: 50, maximum: 272 }
+        weight_kg: { type: [number, "null"], minimum: 20, maximum: 400 }
+        date_of_birth: { type: [string, "null"], format: date }
+        sex: { type: [string, "null"], enum: [female, male, other, null] }
+        daily_water_goal_ml: { type: integer, minimum: 250, maximum: 10000, default: 2500 }
+        daily_step_goal: { type: integer, minimum: 500, maximum: 100000, default: 8000 }
+        created_at: { type: string, format: date-time }
+    AuthToken:
+      type: object
+      required: [token, token_type, user]
+      properties:
+        token: { type: string, description: "Sanctum token. Send as Authorization: Bearer <token>." }
+        token_type: { type: string, enum: [Bearer] }
+        user: { $ref: "#/components/schemas/User" }
+    ValidationError:
+      type: object
+      required: [message, errors]
+      properties:
+        message: { type: string }
+        errors:
+          type: object
+          additionalProperties: { type: array, items: { type: string } }
+    FoodItem:
+      type: object
+      required: [name, qty, unit]
+      properties:
+        name: { type: string, description: Canonical lowercase name }
+        qty: { type: [number, "null"] }
+        unit: { type: [string, "null"] }
+        food_id: { type: [integer, "null"], description: "Server-set. null = not in the food DB" }
+        kcal: { type: [number, "null"], description: "Server-set from the food DB. null = unknown (never guessed)" }
+        kcal_source: { type: string, enum: [db, unmatched], description: Server-set }
+    DraftEntry:
+      type: object
+      description: >
+        One entry of voice-log.schema.json. logged_at is LOCAL time (YYYY-MM-DDTHH:MM) in the log's timezone.
+        Meal entries also carry server-set kcal_total and kcal_incomplete.
+      required: [type]
+      properties:
+        type: { type: string, enum: [meal, exercise, water, sleep] }
+        logged_at: { type: [string, "null"] }
+        meal_slot: { type: [string, "null"], enum: [breakfast, lunch, dinner, snack, null] }
+        food_items: { type: array, items: { $ref: "#/components/schemas/FoodItem" } }
+        exercise_name: { type: [string, "null"] }
+        duration_min: { type: [number, "null"] }
+        distance_km: { type: [number, "null"] }
+        sets: { type: [integer, "null"] }
+        reps: { type: [integer, "null"] }
+        weight_kg: { type: [number, "null"] }
+        water_ml: { type: [number, "null"] }
+        sleep_hours: { type: [number, "null"] }
+        note: { type: [string, "null"] }
+        kcal_total: { type: number, description: Server-set (meals). Sum of known item kcal }
+        kcal_incomplete: { type: boolean, description: Server-set (meals). true if any item kcal is null }
+    ScheduleChange:
+      type: object
+      required: [action, type, label, time, days]
+      properties:
+        action: { type: string, enum: [add, update, remove] }
+        type: { type: string, enum: [meal, gym, exercise, water, sleep, custom] }
+        label: { type: string, maxLength: 50 }
+        time: { type: [string, "null"], description: "HH:MM local" }
+        days: { type: array, items: { type: string, enum: [mon, tue, wed, thu, fri, sat, sun] } }
+    Draft:
+      type: object
+      description: Groq output (packages/contracts/voice-log.schema.json) enriched with calories.
+      required: [entries, schedule_changes, unclear]
+      properties:
+        entries: { type: array, items: { $ref: "#/components/schemas/DraftEntry" } }
+        schedule_changes: { type: array, items: { $ref: "#/components/schemas/ScheduleChange" } }
+        unclear: { type: array, items: { type: string }, description: Follow-up questions to show on the card }
+    VoiceLog:
+      type: object
+      required: [id, source, status, transcript, timezone, draft, created_at]
+      properties:
+        id: { type: integer }
+        source: { type: string, enum: [voice, text] }
+        status: { type: string, enum: [parsing, draft, confirmed, failed, discarded] }
+        transcript: { type: string }
+        timezone: { type: [string, "null"], description: Canonical IANA zone the draft's local times are in }
+        draft: { oneOf: [{ $ref: "#/components/schemas/Draft" }, { type: "null" }] }
+        created_at: { type: string, format: date-time }
+    VoiceLogConfirmation:
+      type: object
+      required: [id, status, saved]
+      properties:
+        id: { type: integer }
+        status: { type: string, enum: [confirmed] }
+        saved:
+          type: object
+          description: Ids of the rows written
+          required: [meals, exercises, water, sleep, schedules]
+          properties:
+            meals: { type: array, items: { type: integer } }
+            exercises: { type: array, items: { type: integer } }
+            water: { type: array, items: { type: integer } }
+            sleep: { type: array, items: { type: integer } }
+            schedules: { type: array, items: { type: integer } }
+    Day:
+      type: object
+      description: Confirmed entries of one local day. Times are ISO-8601 with the user's offset.
+      required: [date, timezone, totals, meals, exercises, water, sleep]
+      properties:
+        date: { type: string, format: date }
+        timezone: { type: string }
+        totals:
+          type: object
+          required: [kcal_in, kcal_incomplete, water_ml, water_goal_ml, exercise_min, sleep_hours]
+          properties:
+            kcal_in: { type: number }
+            kcal_incomplete: { type: boolean, description: Some food had no calorie data }
+            water_ml: { type: integer }
+            water_goal_ml: { type: integer }
+            exercise_min: { type: number }
+            sleep_hours: { type: number }
+        meals:
+          type: array
+          items:
+            type: object
+            required: [id, meal_slot, logged_at, kcal_total, kcal_incomplete, items]
+            properties:
+              id: { type: integer }
+              meal_slot: { type: string, enum: [breakfast, lunch, dinner, snack] }
+              logged_at: { type: string, format: date-time }
+              kcal_total: { type: [number, "null"] }
+              kcal_incomplete: { type: boolean }
+              items:
+                type: array
+                items:
+                  type: object
+                  required: [id, name, qty, unit, kcal]
+                  properties:
+                    id: { type: integer }
+                    name: { type: string }
+                    qty: { type: [number, "null"] }
+                    unit: { type: [string, "null"] }
+                    kcal: { type: [number, "null"] }
+        exercises:
+          type: array
+          items:
+            type: object
+            required: [id, name, logged_at, duration_min, distance_km, sets, reps, weight_kg]
+            properties:
+              id: { type: integer }
+              name: { type: string }
+              logged_at: { type: string, format: date-time }
+              duration_min: { type: [number, "null"] }
+              distance_km: { type: [number, "null"] }
+              sets: { type: [integer, "null"] }
+              reps: { type: [integer, "null"] }
+              weight_kg: { type: [number, "null"] }
+        water:
+          type: array
+          items:
+            type: object
+            required: [id, ml, logged_at]
+            properties: { id: { type: integer }, ml: { type: integer }, logged_at: { type: string, format: date-time } }
+        sleep:
+          type: array
+          items:
+            type: object
+            required: [id, hours, logged_at]
+            properties: { id: { type: integer }, hours: { type: number }, logged_at: { type: string, format: date-time } }
+    Schedule:
+      type: object
+      description: >
+        A recurring reminder at a LOCAL wall-clock time on some weekdays. The phone schedules the local
+        notifications. Voice logs can create schedules without a time (time null, days []): no reminder fires
+        until the user sets one.
+      required: [id, type, label, time, days, active, updated_at]
+      properties:
+        id: { type: integer }
+        type: { type: string, enum: [meal, gym, exercise, water, sleep, custom] }
+        label: { type: string, maxLength: 50 }
+        time: { type: [string, "null"], example: "07:30", description: "HH:MM, 24h, local" }
+        days: { type: array, items: { type: string, enum: [mon, tue, wed, thu, fri, sat, sun] }, description: Always in mon..sun order }
+        active: { type: boolean }
+        updated_at: { type: string, format: date-time }
+    ScheduleInput:
+      type: object
+      properties:
+        type: { type: string, enum: [meal, gym, exercise, water, sleep, custom] }
+        label: { type: string, maxLength: 50 }
+        time: { type: string, example: "07:30", description: "HH:MM (H:MM and HH:MM:SS are accepted)" }
+        days: { type: array, minItems: 1, maxItems: 7, uniqueItems: true, items: { type: string, enum: [mon, tue, wed, thu, fri, sat, sun] } }
+        active: { type: boolean, default: true }
+  responses:
+    Unauthorized: { description: Missing or invalid token }
+    ValidationFailed:
+      description: Validation failed
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ValidationError" }
+    TooManyRequests: { description: Rate limited (see Retry-After header) }
+    NotFound: { description: Not found (or not yours) }
 paths:
   /health:
     get:
@@ -28,28 +232,248 @@ paths:
                   status: { type: string, example: ok }
                   app: { type: string, example: BoloFit }
                   version: { type: string, example: 0.1.0 }
+  /auth/register:
+    post:
+      summary: Create an account and get a token
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, password, timezone]
+              properties:
+                name: { type: string, maxLength: 100 }
+                email: { type: string, format: email }
+                password: { type: string, minLength: 8 }
+                timezone: { type: string, description: IANA zone from the device }
+                device_name: { type: string, description: Token label }
+      responses:
+        "201":
+          description: Registered
+          content:
+            application/json:
+              schema: { type: object, properties: { data: { $ref: "#/components/schemas/AuthToken" } } }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+  /auth/login:
+    post:
+      summary: Exchange email + password for a token
+      description: Throttled to 5/min per email+IP and 20/min per IP. Bad credentials return 422 on `email`.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string }
+                device_name: { type: string }
+      responses:
+        "200":
+          description: Logged in
+          content:
+            application/json:
+              schema: { type: object, properties: { data: { $ref: "#/components/schemas/AuthToken" } } }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+  /auth/logout:
+    post:
+      summary: Revoke the token used for this request
+      responses:
+        "204": { description: Logged out }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+  /me:
+    get:
+      summary: The signed-in user's profile
+      responses:
+        "200":
+          description: Profile
+          content:
+            application/json:
+              schema: { type: object, properties: { data: { $ref: "#/components/schemas/User" } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+    patch:
+      summary: Update profile fields (all optional; nullable ones accept null to clear)
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string, maxLength: 100 }
+                timezone: { type: string }
+                height_cm: { type: [number, "null"] }
+                weight_kg: { type: [number, "null"] }
+                date_of_birth: { type: [string, "null"], format: date }
+                sex: { type: [string, "null"], enum: [female, male, other, null] }
+                daily_water_goal_ml: { type: integer }
+                daily_step_goal: { type: integer }
+      responses:
+        "200":
+          description: Updated profile
+          content:
+            application/json:
+              schema: { type: object, properties: { data: { $ref: "#/components/schemas/User" } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
   /voice-logs:
     post:
       summary: Parse a voice or text log into a draft
+      description: >
+        Nothing is saved to the diary until confirm. Throttled (voice-log limiter: 10/min, 150/day per user).
+        Send `text` as JSON, or `audio` as multipart. Audio is transcribed by Whisper and discarded (never stored);
+        the transcript then goes through the same parser as text. Timezone aliases (Asia/Calcutta) are accepted
+        and normalized.
       requestBody:
         content:
+          application/json:
+            schema:
+              type: object
+              required: [text, timezone]
+              properties:
+                text: { type: string, minLength: 2, maxLength: 2000 }
+                timezone: { type: string, example: Asia/Kolkata }
           multipart/form-data:
             schema:
               type: object
               required: [timezone]
               properties:
-                audio: { type: string, format: binary }
+                audio:
+                  type: string
+                  format: binary
+                  description: >
+                    Max 10 MB. Type is sniffed from the bytes: m4a/mp4 (AAC), aac, mp3, wav, webm, ogg.
+                    The app records AAC m4a, mono 16 kHz, 64 kbps, at most 60 s.
                 text: { type: string, maxLength: 2000 }
                 timezone: { type: string, example: Asia/Kolkata }
-                language: { type: string, example: hi }
+                language: { type: string, example: hi, description: Optional ISO-639-1 hint for Whisper }
       responses:
-        "200": { description: Draft for the confirmation card }
-        "422": { description: Could not parse }
+        "200":
+          description: Draft for the confirmation card
+          content:
+            application/json:
+              schema: { type: object, properties: { data: { $ref: "#/components/schemas/VoiceLog" } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "422":
+          description: >
+            Validation failed (body has `errors`), or the text could not be parsed
+            (body has `message`, `id`, `transcript` and no `errors`; the log is marked failed).
+            For audio, nothing heard (empty transcript, Whisper silence phrase or a transcription error)
+            is the same shape with `transcript: ""`.
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - { $ref: "#/components/schemas/ValidationError" }
+                  - type: object
+                    required: [message, id, transcript]
+                    properties: { message: { type: string }, id: { type: integer }, transcript: { type: string } }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
   /voice-logs/{id}/confirm:
     post:
       summary: Save a user-confirmed draft
+      description: >
+        Send the (edited) draft back. The server ignores client kcal values and recomputes them from the
+        food DB; logged_at is read as local time in the log's timezone. Exactly-once: a second confirm returns 409.
       parameters:
         - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [draft]
+              properties:
+                draft:
+                  type: object
+                  required: [entries, schedule_changes]
+                  properties:
+                    entries: { type: array, maxItems: 20, items: { $ref: "#/components/schemas/DraftEntry" } }
+                    schedule_changes: { type: array, maxItems: 10, items: { $ref: "#/components/schemas/ScheduleChange" } }
       responses:
-        "201": { description: Saved }
-  # TODO: /auth, /schedules, /health-sync, /dashboard, /meals, /exercises, /profile
+        "201":
+          description: Saved
+          content:
+            application/json:
+              schema: { type: object, properties: { data: { $ref: "#/components/schemas/VoiceLogConfirmation" } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: Already confirmed (or the parse had failed) }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+  /days/{date}:
+    get:
+      summary: Confirmed entries for one local day
+      parameters:
+        - name: date
+          in: path
+          required: true
+          description: YYYY-MM-DD, or "today" in the user's profile timezone
+          schema: { type: string, example: today }
+      responses:
+        "200":
+          description: The day
+          content:
+            application/json:
+              schema: { type: object, properties: { data: { $ref: "#/components/schemas/Day" } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+  /schedules:
+    get:
+      summary: My reminders, active first, then by time
+      responses:
+        "200":
+          description: List
+          content:
+            application/json:
+              schema: { type: object, properties: { data: { type: array, items: { $ref: "#/components/schemas/Schedule" } } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+    post:
+      summary: Add a reminder (max 30 per user)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - { $ref: "#/components/schemas/ScheduleInput" }
+                - { required: [type, label, time, days] }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { type: object, properties: { data: { $ref: "#/components/schemas/Schedule" } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+  /schedules/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+    patch:
+      summary: Change any fields (e.g. just `active` for the on/off switch)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ScheduleInput" }
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema: { type: object, properties: { data: { $ref: "#/components/schemas/Schedule" } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+    delete:
+      summary: Delete a reminder
+      responses:
+        "204": { description: Deleted }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  # TODO: /health-sync, /dashboard, /meals, /exercises

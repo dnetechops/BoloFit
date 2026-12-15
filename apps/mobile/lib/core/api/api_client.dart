@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../auth/session_controller.dart';
 import '../auth/token_storage.dart';
 import '../config/env.dart';
 import 'api_exception.dart';
@@ -47,6 +48,24 @@ class ApiClient {
   Future<Map<String, dynamic>> postJson(String path, {Object? data}) =>
       _guard(() => dio.post<Map<String, dynamic>>(path, data: data));
 
+  /// Multipart upload (voice clips). Longer timeouts: upload + transcription + parse.
+  Future<Map<String, dynamic>> postForm(String path, FormData data) => _guard(
+    () => dio.post<Map<String, dynamic>>(
+      path,
+      data: data,
+      options: Options(
+        sendTimeout: const Duration(seconds: 30),
+        receiveTimeout: const Duration(seconds: 60),
+      ),
+    ),
+  );
+
+  Future<void> deleteJson(String path) =>
+      _guard(() => dio.delete<Map<String, dynamic>>(path));
+
+  Future<Map<String, dynamic>> patchJson(String path, {Object? data}) =>
+      _guard(() => dio.patch<Map<String, dynamic>>(path, data: data));
+
   Future<Map<String, dynamic>> _guard(
     Future<Response<Map<String, dynamic>>> Function() call,
   ) async {
@@ -59,11 +78,16 @@ class ApiClient {
   }
 }
 
+/// Raw Dio instance. Tests override this to plug in a fake adapter.
+final dioProvider = Provider<Dio>((ref) => Dio());
+
 final apiClientProvider = Provider<ApiClient>((ref) {
   return ApiClient(
+    dio: ref.watch(dioProvider),
     baseUrl: ref.watch(envProvider).apiBaseUrl,
     tokens: ref.watch(tokenStorageProvider),
-    // Milestone 2 wires this to logout.
-    onUnauthorized: null,
+    // Any 401 ends the session. Read lazily: the session depends on this client.
+    onUnauthorized: () =>
+        ref.read(sessionProvider.notifier).handleUnauthorized(),
   );
 });

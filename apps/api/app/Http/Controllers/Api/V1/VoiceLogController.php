@@ -3,12 +3,16 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\V1\ConfirmVoiceLogRequest;
+use App\Http\Requests\Api\V1\StoreVoiceLogRequest;
+use App\Http\Resources\Api\V1\VoiceLogConfirmationResource;
+use App\Http\Resources\Api\V1\VoiceLogResource;
 use App\Models\VoiceLog;
 use App\Services\Groq\GroqClient;
-use App\Services\VoiceLog\VoiceLogCommitter;
+use App\Services\VoiceLog\TranscriptFilter;
+use App\Services\VoiceLog\VoiceLogConfirmer;
 use App\Services\VoiceLog\VoiceLogParser;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
 /**
  * Flow: POST /voice-logs (audio or text) -> draft for the confirmation card
@@ -16,21 +20,37 @@ use Illuminate\Http\Request;
  */
 class VoiceLogController extends Controller
 {
-    public function store(Request $request, GroqClient $groq, VoiceLogParser $parser): JsonResponse
+    public function store(StoreVoiceLogRequest $request, GroqClient $groq, VoiceLogParser $parser, TranscriptFilter $silence): JsonResponse
     {
-        $data = $request->validate([
-            'audio' => ['required_without:text', 'file', 'max:10240', 'mimetypes:audio/mp4,audio/x-m4a,audio/aac,audio/mpeg,audio/wav,audio/webm,audio/ogg'],
-            'text' => ['required_without:audio', 'string', 'max:2000'],
-            'timezone' => ['required', 'timezone'],
-            'language' => ['nullable', 'string', 'size:2'],
-        ]);
+        // Validation lives in StoreVoiceLogRequest (timezone aliases normalized, not rejected).
+        $data = $request->validated();
 
         $user = $request->user();
 
-        // Audio is transcribed and discarded — never stored.
-        $transcript = isset($data['audio'])
-            ? $groq->transcribe($request->file('audio'), $data['language'] ?? null)
-            : $data['text'];
+        // Audio is transcribed and discarded — never stored (PHP deletes the temp upload after the request).
+        if (isset($data['audio'])) {
+            try {
+                $transcript = $groq->transcribe($request->file('audio'), $data['language'] ?? null);
+                if ($silence->heardNothing($transcript)) {
+                    throw new \RuntimeException('Transcript empty or a known silence phrase.');
+                }
+            } catch (\Throwable $e) {
+                // Recorded as a failed log (no transcript) so failure rates are measurable.
+                $log = VoiceLog::create([
+                    'user_id' => $user->id, 'source' => 'voice', 'timezone' => $data['timezone'],
+                    'transcript' => '', 'status' => 'failed', 'error' => $e->getMessage(),
+                ]);
+                report($e);
+
+                return response()->json([
+                    'id' => $log->id,
+                    'transcript' => '',
+                    'message' => "Couldn't hear that. Try again closer to the mic, or type it.",
+                ], 422);
+            }
+        } else {
+            $transcript = $data['text'];
+        }
 
         $schedule = $user->schedules()->where('active', true)
             ->get(['type', 'label', 'time', 'days'])->toArray();
@@ -38,6 +58,7 @@ class VoiceLogController extends Controller
         $log = VoiceLog::create([
             'user_id' => $user->id,
             'source' => isset($data['audio']) ? 'voice' : 'text',
+            'timezone' => $data['timezone'],
             'transcript' => $transcript,
             'status' => 'parsing',
         ]);
@@ -56,27 +77,17 @@ class VoiceLogController extends Controller
             ], 422);
         }
 
-        return response()->json([
-            'id' => $log->id,
-            'transcript' => $transcript,
-            'draft' => $draft,
-        ]);
+        return VoiceLogResource::make($log)->response()->setStatusCode(200); // a draft, nothing saved yet
     }
 
-    public function confirm(Request $request, VoiceLog $voiceLog, VoiceLogCommitter $committer): JsonResponse
+    public function confirm(ConfirmVoiceLogRequest $request, VoiceLog $voiceLog, VoiceLogConfirmer $confirmer): JsonResponse
     {
         abort_unless($voiceLog->user_id === $request->user()->id, 404);
-        abort_unless($voiceLog->status === 'draft', 409, 'Already processed.');
+        abort_unless($voiceLog->status === 'draft', 409, 'This log was already processed.');
 
-        $data = $request->validate([
-            'draft' => ['required', 'array'],
-            'draft.entries' => ['present', 'array'],
-            'draft.entries.*.type' => ['required', 'in:meal,exercise,water,sleep'],
-            'draft.schedule_changes' => ['present', 'array'],
-        ]);
+        // Recomputes kcal, converts logged_at to UTC, then commits under a row lock (double-tap safe).
+        $result = $confirmer->confirm($request->user(), $voiceLog, $request->draft());
 
-        $saved = $committer->commit($request->user(), $voiceLog, $data['draft']);
-
-        return response()->json($saved, 201);
+        return VoiceLogConfirmationResource::make($result)->response()->setStatusCode(201);
     }
 }
