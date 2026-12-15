@@ -84,10 +84,10 @@ plus steps/sleep from Apple Health / Health Connect and schedule reminders.
   Share sheet + browser sit behind `DeviceActions` (fake in `pumpApp`).
 - Log tab: card edits go through `LogController` (`voice_log/presentation`). After a confirm, invalidate
   `todayProvider` + history (and `scheduleControllerProvider` if schedule changes were saved).
-- Reminders are local: the API stores schedules, the phone fires them. `ScheduleController` re-plans ALL reminders
-  after every change (`planReminders`, pure, ≤60 pending for iOS's 64 cap) via `ReminderScheduler`
-  (`flutter_local_notifications`, inexact, no exact-alarm permission). Ask for notification permission only when a
-  reminder is turned on. Sign-out cancels all. Tests get `FakeReminderScheduler` from `pumpApp`.
+- Reminders are local (API stores schedules, phone fires them). `ScheduleController` re-plans ALL after every change or
+  `todayProvider` update (`planReminders`, pure, ≤60 for iOS's 64) via `ReminderScheduler` (inexact; ask permission only
+  when one is turned on; sign-out cancels all). Smart skip (`smart_skip.dart`): repeats start tomorrow, today's are
+  one-offs (id x8) dropped once done (meal slot/workout/water). Tests: `FakeReminderScheduler`, clock 23:59 (`pumpApp`).
 - Health: `HealthSource` (`health_sync/data`) wraps the `health` plugin, READ only (steps, active energy, sleep,
   workouts; Android permissions in the manifest must match). `HealthSyncController` syncs on open, resume (5-min
   throttle) and pull-to-refresh (forced); pure logic (`mergeSleep`, `syncWindow`) lives in `health_sync/domain`.

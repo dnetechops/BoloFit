@@ -135,18 +135,30 @@ class LocalNotificationsScheduler implements ReminderScheduler {
     tz.setLocalLocation(_location(timezone));
     await _plugin.cancelAll();
     for (final r in reminders) {
+      final at = nextInstance(r, tz.TZDateTime.now(tz.local));
+      // A one-off that slipped past its day (clock moved on) is dropped.
+      final day = r.startDay;
+      if (r.once &&
+          (day == null ||
+              at.year != day.year ||
+              at.month != day.month ||
+              at.day != day.day)) {
+        continue;
+      }
       await _plugin.zonedSchedule(
         id: r.id,
         title: r.title,
         body: r.body,
-        scheduledDate: nextInstance(r, tz.TZDateTime.now(tz.local)),
+        scheduledDate: at,
         notificationDetails: const NotificationDetails(
           android: _channel,
           iOS: DarwinNotificationDetails(),
         ),
         // Inexact: no SCHEDULE_EXACT_ALARM permission; may fire a few minutes late.
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-        matchDateTimeComponents: r.weekday == null
+        matchDateTimeComponents: r.once
+            ? null
+            : r.weekday == null
             ? DateTimeComponents.time
             : DateTimeComponents.dayOfWeekAndTime,
         payload: PlannedReminder.route,
@@ -169,11 +181,22 @@ class LocalNotificationsScheduler implements ReminderScheduler {
   }
 }
 
-/// First moment at or after [now] that matches [r]'s weekday (if any) and time.
+/// First moment at or after [now] (and on or after [r]'s startDay) that matches
+/// [r]'s weekday (if any) and time.
 tz.TZDateTime nextInstance(PlannedReminder r, tz.TZDateTime now) {
+  final start = r.startDay;
+  if (start != null) {
+    final from = tz.TZDateTime(
+      now.location,
+      start.year,
+      start.month,
+      start.day,
+    );
+    if (from.isAfter(now)) now = from;
+  }
   // Build each candidate from the calendar date (not +24h) so DST shifts
   // keep the wall-clock time.
-  for (var i = 0; i <= 7; i++) {
+  for (var i = 0; i <= 8; i++) {
     final t = tz.TZDateTime(
       now.location,
       now.year,
