@@ -73,9 +73,40 @@
         @media (max-width: 760px) { .nav nav a:not(.btn) { display: none; } .nav .btn { padding: 10px 16px; } }
 
         /* Store buttons (no store badges until the apps are live) */
-        .stores { display: flex; gap: 12px; flex-wrap: wrap; }
-        .store { display: inline-flex; align-items: center; gap: 10px; padding: 10px 18px 10px 14px; border-radius: 14px; background: var(--text); color: var(--bg); font-weight: 700; font-size: 17px; line-height: 1.1; }
-        .store small { display: block; font-size: 11px; font-weight: 500; opacity: .75; letter-spacing: .02em; }
+        .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+        /* Waitlist form (partials/waitlist-form) */
+        .waitlist { max-width: 520px; scroll-margin-top: 100px; }
+        .wl-platforms { border: 0; padding: 4px; margin: 0 0 12px; display: inline-flex; gap: 4px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); }
+        .wl-platforms label { cursor: pointer; }
+        .wl-platforms input { position: absolute; opacity: 0; pointer-events: none; }
+        .wl-platforms span { display: block; padding: 7px 16px; border-radius: 999px; font-weight: 700; font-size: 14px; color: var(--muted); transition: background .15s, color .15s; }
+        .wl-platforms input:checked + span { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+        .wl-platforms input:focus-visible + span { outline: 2px solid var(--primary); outline-offset: 2px; }
+        .wl-row { display: flex; gap: 8px; padding: 6px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
+        .wl-row:focus-within { border-color: var(--primary); box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 18%, transparent), var(--shadow); }
+        .wl-row input { flex: 1; min-width: 0; border: 0; background: transparent; padding: 12px 14px; font: inherit; font-size: 16px; color: var(--text); outline: none; }
+        .wl-row input::placeholder { color: var(--muted); opacity: .8; }
+        .wl-row input[aria-invalid="true"] { color: #DC2626; }
+        .wl-row button { border: 0; cursor: pointer; padding: 12px 22px; border-radius: 13px; font: inherit; font-weight: 700; font-size: 15px; color: #fff; white-space: nowrap; background: linear-gradient(135deg, var(--primary-2), var(--primary-deep)); box-shadow: 0 10px 24px -10px rgba(14,159,110,.8); transition: transform .15s; }
+        .wl-row button:hover { transform: translateY(-1px); }
+        .wl-hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+        .wl-msg { margin: 10px 4px 0; color: #DC2626; font-weight: 600; font-size: 14px; }
+        .wl-fine { margin: 10px 4px 0; font-size: 13px; color: var(--muted); }
+        .wl-fine a { color: inherit; }
+        .wl-done { display: flex; gap: 14px; align-items: center; padding: 16px 18px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
+        .wl-done b { display: block; font-size: 17px; } .wl-done div span { color: var(--muted); font-size: 14px; }
+        .wl-tick { width: 44px; height: 44px; flex: none; border-radius: 14px; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, var(--primary-2), var(--primary-deep)); }
+        @media (max-width: 480px) { .wl-row { flex-direction: column; } .wl-row button { padding: 14px; } }
+        /* On the green CTA band */
+        .on-dark .wl-platforms { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.2); }
+        .on-dark .wl-platforms span { color: rgba(255,255,255,.85); }
+        .on-dark .wl-platforms input:checked + span { background: #fff; color: #0B1B14; }
+        .on-dark .wl-row, .on-dark .wl-done { background: #fff; border-color: transparent; }
+        .on-dark .wl-row input { color: #0B1B14; } .on-dark .wl-row input::placeholder { color: #5B6B64; }
+        .on-dark .wl-row button { background: #0B1B14; box-shadow: none; }
+        .on-dark .wl-msg { color: #FFE4E4; } .on-dark .wl-fine { color: rgba(255,255,255,.8); }
+        .on-dark .wl-done b { color: #0B1B14; } .on-dark .wl-done div span { color: #5B6B64; }
 
         /* Footer */
         footer.site { border-top: 1px solid var(--line); padding: 40px 0 48px; color: var(--muted); font-size: 14px; }
@@ -98,7 +129,7 @@
             <a href="{{ route('home') }}#features">Features</a>
             <a href="{{ route('home') }}#how">How it works</a>
             <a href="{{ route('home') }}#faq">FAQ</a>
-            <a class="btn" href="{{ route('home') }}#download">Get the app</a>
+            <a class="btn" href="{{ route('home') }}#join">Join the waitlist</a>
         </nav>
     </div>
 </header>

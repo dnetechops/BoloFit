@@ -37,5 +37,11 @@ class AppServiceProvider extends ServiceProvider
             ->by('health-sync:'.($request->user()?->id ?? $request->ip())));
 
         RateLimiter::for('register', fn (Request $request) => Limit::perHour(10)->by('register:'.$request->ip()));
+
+        // Waitlist form on the landing page: 5/min and 30/day per IP.
+        RateLimiter::for('waitlist', fn (Request $request) => [
+            Limit::perMinute(5)->by('waitlist:min:'.$request->ip()),
+            Limit::perDay(30)->by('waitlist:day:'.$request->ip()),
+        ]);
     }
 }
