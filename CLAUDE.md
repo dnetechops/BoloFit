@@ -58,6 +58,9 @@ plus steps/sleep from Apple Health / Health Connect and schedule reminders.
   Keys: daily_metrics (user, day, source); workouts → exercise_entries and sleep → sleep_entries on (user, source,
   external_id). Bind `day` as a Carbon, not a string (SQLite stores text, MySQL DATE). A night counts on the day it ends.
 - Today = `GET /dashboard/today` (`DashboardService`): synced sleep wins over voice-logged sleep for the same day.
+- Edits: `PATCH`/`DELETE /{meals,exercises,water,sleep}/{id}` via `EntryEditor` (`app/Services/Diary`). Meal kcal is
+  recomputed by `FoodMatcher`; synced workouts/sleep are read-only (409 `synced_entry_read_only`). Entry JSON shapes
+  live in `{Meal,Exercise,Water,Sleep}EntryResource::shape()`, shared by Day and Dashboard.
 - Audio MIME is sniffed from the bytes: Android m4a reads as `video/mp4`, WAV as `audio/x-wav`
   (`StoreVoiceLogRequest::AUDIO_TYPES`). Real fixtures live in `tests/fixtures/audio`. Whisper's silence phrases
   ("Thank you.") are treated as "heard nothing" (`TranscriptFilter`).
@@ -71,6 +74,8 @@ plus steps/sleep from Apple Health / Health Connect and schedule reminders.
   Tests swap the network via `dioProvider` + `FakeApi` (`test/helpers/`), and boot the real app with `pumpApp`.
 - Session: `core/auth/session_controller.dart` owns token + cached user (secure storage). Any 401 signs out.
   The router redirects purely from `SessionState` (`sessionRedirect`, unit-tested).
+- Today edits saved entries in bottom sheets (`dashboard/presentation/entry_editors.dart`) through
+  `EntryEditController` → `EntryRepository`; it invalidates `todayProvider`. Synced workouts are read-only.
 - Log tab: all card edits go through `LogController` (`voice_log/presentation`); models in `voice_log/domain`.
   After a confirm, invalidate `todayProvider` (and `scheduleControllerProvider` if schedule changes were saved).
 - Reminders are local: the API stores schedules, the phone fires them. `ScheduleController` re-plans ALL reminders

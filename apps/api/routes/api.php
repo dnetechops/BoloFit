@@ -3,11 +3,15 @@
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\DayController;
+use App\Http\Controllers\Api\V1\ExerciseController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\HealthSyncController;
+use App\Http\Controllers\Api\V1\MealController;
 use App\Http\Controllers\Api\V1\MeController;
 use App\Http\Controllers\Api\V1\ScheduleController;
+use App\Http\Controllers\Api\V1\SleepController;
 use App\Http\Controllers\Api\V1\VoiceLogController;
+use App\Http\Controllers\Api\V1\WaterController;
 use Illuminate\Support\Facades\Route;
 
 // Public: liveness check used by the app's home screen and uptime monitors.
@@ -49,7 +53,16 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
         Route::post('sleep', [HealthSyncController::class, 'sleep']);
     });
 
-    // TODO next: edit/delete logged entries (meals, exercises).
+    // Fix or remove a saved entry. Synced workouts and sleep are read-only (409).
+    foreach ([
+        'meals' => MealController::class,
+        'exercises' => ExerciseController::class,
+        'water' => WaterController::class,
+        'sleep' => SleepController::class,
+    ] as $path => $controller) {
+        Route::patch("{$path}/{id}", [$controller, 'update'])->whereNumber('id');
+        Route::delete("{$path}/{id}", [$controller, 'destroy'])->whereNumber('id');
+    }
 });
 
 /*

@@ -16,6 +16,7 @@ class Dashboard {
     required this.exercises,
     required this.nextReminder,
     required this.healthSyncedAt,
+    this.water = const [],
   });
 
   factory Dashboard.fromJson(Map<String, dynamic> j) {
@@ -41,6 +42,10 @@ class Dashboard {
       ],
       nextReminder: next == null ? null : NextReminder.fromJson(next),
       healthSyncedAt: _time(j['health_synced_at']),
+      water: [
+        for (final w in j['water'] as List? ?? const [])
+          LoggedWater.fromJson(w as Map<String, dynamic>),
+      ],
     );
   }
 
@@ -58,6 +63,9 @@ class Dashboard {
   final NextReminder? nextReminder;
   final DateTime? healthSyncedAt;
 
+  /// Today's water entries (each can be edited or deleted).
+  final List<LoggedWater> water;
+
   /// Nothing the user logged themselves today (synced steps, sleep and
   /// workouts don't count): nudge them to the mic.
   bool get nothingLogged =>
@@ -73,9 +81,11 @@ class LastNight {
     required this.start,
     required this.end,
     required this.source,
+    this.id,
   });
 
   factory LastNight.fromJson(Map<String, dynamic> j) => LastNight(
+    id: j['id'] as int?,
     hours: (j['hours'] as num).toDouble(),
     start: j['started_at'] == null
         ? null
@@ -90,6 +100,25 @@ class LastNight {
   final DateTime? start;
   final DateTime end;
   final String source;
+
+  /// The sleep entry to edit; null when synced (read-only) or summed.
+  final int? id;
+}
+
+class LoggedWater {
+  const LoggedWater({required this.id, required this.ml, required this.at});
+
+  factory LoggedWater.fromJson(Map<String, dynamic> j) => LoggedWater(
+    id: j['id'] as int,
+    ml: (j['ml'] as num).toInt(),
+    at: _wallClock(j['logged_at'] as String),
+  );
+
+  final int id;
+  final int ml;
+
+  /// Wall-clock time in the user's timezone.
+  final DateTime at;
 }
 
 class MealSlot {

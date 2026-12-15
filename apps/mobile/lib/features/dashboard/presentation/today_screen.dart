@@ -11,6 +11,7 @@ import '../../health_sync/presentation/health_sync_controller.dart';
 import '../domain/dashboard.dart';
 import '../domain/day_summary.dart';
 import 'api_health_controller.dart';
+import 'entry_editors.dart';
 import 'today_controller.dart';
 
 /// Today tab: steps and sleep from the phone, plus what was logged by voice/text.
@@ -212,6 +213,9 @@ class _DashboardView extends StatelessWidget {
                   value: '${d.waterMl}',
                   label: 'of ${d.waterGoalMl} ml water',
                   progress: progress(d.waterMl, d.waterGoalMl),
+                  onTap: d.water.isEmpty
+                      ? null
+                      : () => showWaterList(context, d.water),
                 ),
                 _Tile(
                   key: const Key('today-sleep'),
@@ -221,6 +225,13 @@ class _DashboardView extends StatelessWidget {
                   label: d.sleep?.start == null
                       ? 'sleep last night'
                       : '${hhmm(d.sleep!.start!)}–${hhmm(d.sleep!.end)}',
+                  onTap: d.sleep?.id == null
+                      ? null
+                      : () => showSleepEditor(
+                          context,
+                          d.sleep!.id!,
+                          d.sleep!.hours,
+                        ),
                 ),
               ],
             );
@@ -304,6 +315,7 @@ class _DashboardView extends StatelessWidget {
                         dense: true,
                         leading: const Icon(Icons.restaurant),
                         title: Text(m.items.join(', ')),
+                        onTap: () => showMealEditor(context, m),
                         trailing: slot.meals.length == 1
                             ? null
                             : Text(
@@ -327,6 +339,15 @@ class _DashboardView extends StatelessWidget {
                 leading: Icon(e.synced ? Icons.watch : Icons.directions_run),
                 title: Text(e.name),
                 subtitle: e.detail.isEmpty ? null : Text(e.detail),
+                onTap: () => e.synced
+                    ? ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            'Synced from your health app. Edit it there.',
+                          ),
+                        ),
+                      )
+                    : showExerciseEditor(context, e),
               ),
             ),
         ],
@@ -342,6 +363,7 @@ class _Tile extends StatelessWidget {
     required this.value,
     required this.label,
     this.progress,
+    this.onTap,
     super.key,
   });
 
@@ -350,6 +372,7 @@ class _Tile extends StatelessWidget {
   final String value;
   final String label;
   final double? progress;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -358,28 +381,32 @@ class _Tile extends StatelessWidget {
       width: width,
       child: Card(
         margin: EdgeInsets.zero,
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(icon, color: theme.colorScheme.primary),
-              const SizedBox(height: 6),
-              Text(value, style: theme.textTheme.headlineSmall),
-              Text(
-                label,
-                style: theme.textTheme.bodySmall,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-              if (progress != null) ...[
-                const SizedBox(height: 8),
-                LinearProgressIndicator(
-                  value: progress,
-                  borderRadius: BorderRadius.circular(4),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(icon, color: theme.colorScheme.primary),
+                const SizedBox(height: 6),
+                Text(value, style: theme.textTheme.headlineSmall),
+                Text(
+                  label,
+                  style: theme.textTheme.bodySmall,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                 ),
+                if (progress != null) ...[
+                  const SizedBox(height: 8),
+                  LinearProgressIndicator(
+                    value: progress,
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),

@@ -54,22 +54,28 @@ class LoggedMeal {
     required this.kcal,
     required this.kcalIncomplete,
     required this.items,
+    this.foods = const [],
   });
 
-  factory LoggedMeal.fromJson(Map<String, dynamic> j) => LoggedMeal(
-    id: j['id'] as int,
-    slot: j['meal_slot'] as String,
-    kcal: (j['kcal_total'] as num?)?.toDouble(),
-    kcalIncomplete: j['kcal_incomplete'] as bool,
-    items: [
+  factory LoggedMeal.fromJson(Map<String, dynamic> j) {
+    final foods = [
       for (final i in j['items'] as List)
-        formatFoodItem(
-          (i as Map<String, dynamic>)['name'] as String,
-          (i['qty'] as num?)?.toDouble(),
-          i['unit'] as String?,
+        FoodLine(
+          name: (i as Map<String, dynamic>)['name'] as String,
+          qty: (i['qty'] as num?)?.toDouble(),
+          unit: i['unit'] as String?,
+          kcal: (i['kcal'] as num?)?.toDouble(),
         ),
-    ],
-  );
+    ];
+    return LoggedMeal(
+      id: j['id'] as int,
+      slot: j['meal_slot'] as String,
+      kcal: (j['kcal_total'] as num?)?.toDouble(),
+      kcalIncomplete: j['kcal_incomplete'] as bool,
+      items: [for (final f in foods) formatFoodItem(f.name, f.qty, f.unit)],
+      foods: foods,
+    );
+  }
 
   final int id;
   final String slot;
@@ -78,6 +84,19 @@ class LoggedMeal {
 
   /// Display strings, e.g. "2 piece roti".
   final List<String> items;
+
+  /// The same items as data, for the edit sheet.
+  final List<FoodLine> foods;
+}
+
+/// One food in a saved meal.
+class FoodLine {
+  const FoodLine({required this.name, this.qty, this.unit, this.kcal});
+
+  final String name;
+  final double? qty;
+  final String? unit;
+  final double? kcal;
 }
 
 class LoggedExercise {
@@ -86,6 +105,8 @@ class LoggedExercise {
     required this.name,
     required this.detail,
     this.source = 'manual',
+    this.durationMin,
+    this.distanceKm,
   });
 
   factory LoggedExercise.fromJson(Map<String, dynamic> j) {
@@ -100,6 +121,8 @@ class LoggedExercise {
       id: j['id'] as int,
       name: j['name'] as String,
       source: j['source'] as String? ?? 'manual',
+      durationMin: (j['duration_min'] as num?)?.toDouble(),
+      distanceKm: (j['distance_km'] as num?)?.toDouble(),
       detail: [
         if (sets != null && reps != null)
           '$sets×$reps'
@@ -120,6 +143,9 @@ class LoggedExercise {
 
   /// manual | voice | healthkit | health_connect
   final String source;
+
+  final double? durationMin;
+  final double? distanceKm;
 
   bool get synced => source == 'healthkit' || source == 'health_connect';
 }
