@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Health App API
-  version: 0.6.0
+  version: 0.7.0
 servers:
   - url: http://localhost:8000/api/v1
 security:
@@ -183,7 +183,11 @@ components:
           items:
             type: object
             required: [id, hours, logged_at]
-            properties: { id: { type: integer }, hours: { type: number }, logged_at: { type: string, format: date-time } }
+            properties:
+              id: { type: integer }
+              hours: { type: number }
+              logged_at: { type: string, format: date-time }
+              source: { type: string, enum: [manual, healthkit, health_connect], description: "Added in 0.7.0" }
     Schedule:
       type: object
       description: >
@@ -239,6 +243,9 @@ components:
           type: [object, "null"]
           required: [hours, started_at, ended_at, source]
           properties:
+            id:
+              type: [integer, "null"]
+              description: "Added in 0.7.0. The sleep entry to PATCH/DELETE /sleep/{id}; null when synced or summed from several entries"
             hours: { type: number }
             started_at: { type: [string, "null"], format: date-time, description: null for voice-logged sleep }
             ended_at: { type: string, format: date-time }
@@ -255,6 +262,9 @@ components:
               kcal_incomplete: { type: boolean }
               meals: { type: array, items: { $ref: "#/components/schemas/Day/properties/meals/items" } }
         exercises: { $ref: "#/components/schemas/Day/properties/exercises" }
+        water:
+          description: "Added in 0.7.0. Today's water entries, so each can be edited or deleted"
+          allOf: [{ $ref: "#/components/schemas/Day/properties/water" }]
         next_reminder:
           type: [object, "null"]
           required: [schedule_id, type, label, at]
@@ -273,6 +283,14 @@ components:
           schema: { $ref: "#/components/schemas/ValidationError" }
     TooManyRequests: { description: Rate limited (see Retry-After header) }
     NotFound: { description: Not found (or not yours) }
+    SyncedReadOnly:
+      description: Synced from Apple Health / Health Connect; edit it there (code synced_entry_read_only)
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [message, code]
+            properties: { message: { type: string }, code: { type: string, enum: [synced_entry_read_only] } }
 paths:
   /health:
     get:
@@ -544,6 +562,146 @@ paths:
             application/json:
               schema: { type: object, properties: { data: { $ref: "#/components/schemas/Dashboard" } } }
         "401": { $ref: "#/components/responses/Unauthorized" }
+  /meals/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+    patch:
+      summary: Edit a saved meal. items replace the whole list; kcal is recomputed from the food database (client kcal is ignored)
+      description: Send any subset of the fields. logged_at is ISO-8601; without an offset it is read in the user's timezone. Added in 0.7.0.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                meal_slot: { type: string, enum: [breakfast, lunch, dinner, snack] }
+                items:
+                  type: array
+                  minItems: 1
+                  maxItems: 30
+                  items:
+                    type: object
+                    required: [name]
+                    properties:
+                      name: { type: string, maxLength: 100 }
+                      qty: { type: [number, "null"], exclusiveMinimum: 0 }
+                      unit: { type: [string, "null"], maxLength: 20 }
+                logged_at: { type: string, format: date-time }
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema: { type: object, properties: { data: { $ref: "#/components/schemas/Day/properties/meals/items" } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+    delete:
+      summary: Delete it (added in 0.7.0)
+      responses:
+        "204": { description: Deleted }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /exercises/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+    patch:
+      summary: Edit an exercise logged in the app (synced workouts are read-only)
+      description: Send any subset of the fields. logged_at is ISO-8601; without an offset it is read in the user's timezone. Added in 0.7.0.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string, maxLength: 100 }
+                duration_min: { type: [number, "null"], exclusiveMinimum: 0, maximum: 1440 }
+                distance_km: { type: [number, "null"], exclusiveMinimum: 0, maximum: 1000 }
+                sets: { type: [integer, "null"], minimum: 1, maximum: 100 }
+                reps: { type: [integer, "null"], minimum: 1, maximum: 1000 }
+                weight_kg: { type: [number, "null"], exclusiveMinimum: 0, maximum: 1000 }
+                logged_at: { type: string, format: date-time }
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema: { type: object, properties: { data: { $ref: "#/components/schemas/Day/properties/exercises/items" } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/SyncedReadOnly" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+    delete:
+      summary: Delete it (added in 0.7.0)
+      responses:
+        "204": { description: Deleted }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/SyncedReadOnly" }
+  /water/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+    patch:
+      summary: Edit a water entry
+      description: Send any subset of the fields. logged_at is ISO-8601; without an offset it is read in the user's timezone. Added in 0.7.0.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                ml: { type: integer, minimum: 1, maximum: 10000 }
+                logged_at: { type: string, format: date-time }
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema: { type: object, properties: { data: { $ref: "#/components/schemas/Day/properties/water/items" } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+    delete:
+      summary: Delete it (added in 0.7.0)
+      responses:
+        "204": { description: Deleted }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /sleep/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+    patch:
+      summary: Edit sleep logged in the app (synced sleep is read-only)
+      description: Send any subset of the fields. logged_at is ISO-8601; without an offset it is read in the user's timezone. Added in 0.7.0.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                hours: { type: number, exclusiveMinimum: 0, maximum: 24 }
+                logged_at: { type: string, format: date-time }
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema: { type: object, properties: { data: { $ref: "#/components/schemas/Day/properties/sleep/items" } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/SyncedReadOnly" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+    delete:
+      summary: Delete it (added in 0.7.0)
+      responses:
+        "204": { description: Deleted }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/SyncedReadOnly" }
   /health-sync/daily-metrics:
     post:
       summary: Upsert per-day totals from HealthKit / Health Connect (key = user + day + source)

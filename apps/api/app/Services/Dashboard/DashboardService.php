@@ -59,6 +59,8 @@ class DashboardService
             'started_at' => $use->min('started_at'),
             'ended_at' => $use->max('logged_at'),
             'source' => $use->first()->source,
+            // Editable only when it is one entry the user logged here (synced sleep is read-only).
+            'id' => $use->count() === 1 && $synced->isEmpty() ? $use->first()->id : null,
         ];
     }
 }

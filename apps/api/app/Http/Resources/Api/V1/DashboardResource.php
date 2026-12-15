@@ -31,6 +31,7 @@ class DashboardResource extends JsonResource
             'water_ml' => $day['totals']['water_ml'],
             'water_goal_ml' => $day['totals']['water_goal_ml'],
             'sleep' => $sleep === null ? null : [
+                'id' => $sleep['id'],
                 'hours' => $sleep['hours'],
                 'started_at' => $at($sleep['started_at']),
                 'ended_at' => $at($sleep['ended_at']),
@@ -43,6 +44,7 @@ class DashboardResource extends JsonResource
                 'meals' => $g['meals']->map(fn ($m) => $mealsById[$m->id])->values(),
             ])->values(),
             'exercises' => $day['exercises'],
+            'water' => $day['water'],
             'next_reminder' => $next === null ? null : [
                 'schedule_id' => $next['schedule']->id,
                 'type' => $next['schedule']->type,
