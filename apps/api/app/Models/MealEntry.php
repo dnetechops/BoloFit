@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class MealEntry extends Model
 {
@@ -13,7 +14,7 @@ class MealEntry extends Model
         return ['logged_at' => 'datetime', 'kcal_incomplete' => 'boolean'];
     }
 
-    public function items(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function items(): HasMany
     {
         return $this->hasMany(MealItem::class);
     }

@@ -12,6 +12,22 @@ components:
       type: http
       scheme: bearer
 paths:
+  /health:
+    get:
+      summary: Liveness check (no auth)
+      security: []
+      responses:
+        "200":
+          description: API is up
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, app, version]
+                properties:
+                  status: { type: string, example: ok }
+                  app: { type: string, example: BoloFit }
+                  version: { type: string, example: 0.1.0 }
   /voice-logs:
     post:
       summary: Parse a voice or text log into a draft

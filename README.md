@@ -1,4 +1,4 @@
-# Health App — monorepo
+# BoloFit — monorepo
 
 One repo for everything: Laravel API, Flutter app, shared contracts, data, CI.
 
@@ -20,13 +20,39 @@ infra/            docker-compose (MySQL, Redis), setup.sh
 
 ## First-time setup
 
+**Needs:** PHP 8.3+, Composer 2, Flutter stable (3.50+), git. Docker for MySQL/Redis (optional: SQLite works out of the box). Xcode / Android Studio to run the app.
+
 ```bash
-./infra/scripts/setup.sh "<App Name>" com.dneco
+./infra/scripts/setup.sh "BoloFit" com.dneco
 ```
 
-This installs the **latest Laravel** into `apps/api` and creates the Flutter project in `apps/mobile`, without overwriting any file already here. Full steps: `docs/runbooks/setup.md`.
+Installs the latest Laravel into `apps/api` and creates the Flutter project in `apps/mobile` (package `com.dneco.bolofit`), without overwriting any file already here. Both apps are already committed, so on a fresh clone it only skips; run the per-app steps instead:
 
-Brand and store assets: `design/` holds the source files and `apps/mobile/assets/` holds the exports.
+**API**
+```bash
+cd apps/api
+composer install
+cp .env.example .env && php artisan key:generate   # set GROQ_API_KEY in .env
+touch database/database.sqlite && php artisan migrate
+php artisan serve                                   # http://localhost:8000/api/v1/health
+```
+MySQL instead of SQLite: `docker compose -f infra/docker-compose.yml up -d`, then set the `DB_*` values shown in `.env.example`.
+
+**Mobile**
+```bash
+cd apps/mobile
+flutter pub get
+flutter run        # Android emulator → 10.0.2.2:8000, iOS simulator → localhost:8000
+```
+Physical device: `flutter run --dart-define=API_BASE_URL=http://<your-LAN-IP>:8000/api/v1` and start the API with `php artisan serve --host 0.0.0.0`.
+
+**Checks**
+```bash
+cd apps/api && ./vendor/bin/pint --test && ./vendor/bin/pest
+cd apps/mobile && flutter analyze && flutter test
+```
+
+Brand and store assets: `design/` holds the source files and `apps/mobile/assets/` holds the exports. Conventions for contributors (and Claude): `CLAUDE.md`. Full steps: `docs/runbooks/setup.md`.
 
 **CI:** in CircleCI, turn on **Enable dynamic config using setup workflows** and move your existing store-deploy jobs into `.circleci/continue_config.yml`.
 

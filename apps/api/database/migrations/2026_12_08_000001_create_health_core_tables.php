@@ -50,7 +50,7 @@ return new class extends Migration
         Schema::create('meal_items', function (Blueprint $t) {
             $t->id();
             $t->foreignId('meal_entry_id')->constrained()->cascadeOnDelete();
-            $t->foreignId('food_id')->nullable()->constrained()->nullOnDelete();
+            $t->foreignId('food_id')->nullable()->constrained('foods')->nullOnDelete(); // 'food' is uncountable: name the table
             $t->string('name');
             $t->decimal('qty', 7, 2)->nullable();
             $t->string('unit')->nullable();

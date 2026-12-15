@@ -1,0 +1,70 @@
+# CLAUDE.md — BoloFit monorepo
+
+Health tracking app: log meals, exercise, water and sleep in one spoken/typed sentence (parsed by Groq),
+plus steps/sleep from Apple Health / Health Connect and schedule reminders.
+"BoloFit" is a working name. Display name lives in ONE value per app:
+- API: `APP_NAME` in `apps/api/.env` (default in `config/app.php`)
+- Mobile: `APP_DISPLAY_NAME` in `apps/mobile/config/app.xcconfig` (iOS + Android launcher; in-app unless `--dart-define=APP_NAME`)
+
+## Layout
+- `apps/api` Laravel 13 (PHP 8.3+) · `apps/mobile` Flutter (stable, Dart 3) · `packages/contracts` shared contracts
+- `design/` source assets → app-ready exports in `apps/mobile/assets/`
+- `data/test-utterances.jsonl` parser eval set · `infra/` docker-compose + `setup.sh` · `docs/` PRFAQ, runbooks, ADRs
+
+## Monorepo rules
+- `apps/api` and `apps/mobile` never import from each other. They share only `packages/contracts`.
+- Contract first: any API change updates `packages/contracts/openapi.yaml` in the same PR.
+- Colours: edit `design/brand/colors/palette.json`, then `cd apps/mobile && dart run tool/gen_palette.dart`
+  (a test fails if `lib/app/palette.g.dart` drifts).
+
+## Do NOT overwrite or delete (fix in place + explain in the PR)
+- `apps/api/config/groq.php`, `apps/api/app/Services/Groq/GroqClient.php`
+- `apps/api/app/Services/VoiceLog/{VoiceLogParser,FoodMatcher,VoiceLogCommitter}.php`
+- `apps/api/app/Http/Controllers/Api/V1/VoiceLogController.php`
+- `apps/api/app/Console/Commands/{EvalVoiceLogParser,ImportExercises}.php`
+- `apps/api/app/Models/*.php`, `apps/api/routes/api.php`
+- `apps/api/database/migrations/2026_12_08_000001_create_health_core_tables.php`
+- `packages/contracts/voice-log.schema.json`, `packages/contracts/openapi.yaml` (additive edits OK)
+- `.circleci/*`, `data/test-utterances.jsonl`
+
+## Backend (apps/api)
+- Routes under `/api/v1` (`routes/api.php`, registered in `bootstrap/app.php`). Auth: Sanctum bearer tokens.
+- Every endpoint: a Form Request (`app/Http/Requests/Api/V1`) + an API Resource (`app/Http/Resources/Api/V1`). No raw model JSON.
+- Business logic in `app/Services/*`. Controllers stay thin.
+- Pest for tests, Pint for style.
+- Tests never call Groq: `Http::fake()`. `tests/Pest.php` calls `Http::preventStrayRequests()` for every Feature test.
+  Only `php artisan voicelog:eval` hits real Groq (manual, or CI on main).
+- Groq key only in `.env`. Never commit secrets. Never log transcripts at info level or above.
+- Tests use SQLite `:memory:`. Code must be DB-agnostic or document a MySQL requirement. CI also runs `migrate:fresh` on MySQL.
+- Gotcha: Laravel treats "food" as uncountable → always name the `foods` table explicitly.
+- Rate limiter `voice-log` (10/min, 150/day per user) lives in `AppServiceProvider::boot()`.
+
+## Mobile (apps/mobile)
+- `flutter_riverpod` state, `go_router` routing, `dio` HTTP, `flutter_secure_storage` token. Lints: `flutter_lints`, zero issues.
+- Material is imported from `package:material_ui/material_ui.dart` (Flutter 3.50+).
+- Feature-first: `lib/features/<feature>/{data,domain,presentation}`; shared code in `lib/core/{api,auth,config,widgets}`; app shell in `lib/app/`.
+- No business logic in widgets. Repositories in `data/`, models in `domain/`, screens/widgets/controllers in `presentation/`.
+- All HTTP through `core/api/api_client.dart`; repositories throw only `ApiException` subtypes.
+- Config via `--dart-define`: `API_BASE_URL` (defaults: Android emulator `http://10.0.2.2:8000/api/v1`,
+  iOS simulator `http://localhost:8000/api/v1`) and `APP_NAME`.
+- Material 3, one theme file: `lib/app/theme.dart`, colours from the generated palette.
+- Icons/splash: replace PNGs in `assets/branding/`, then `dart run flutter_launcher_icons` and
+  `dart run flutter_native_splash:create`. After icons, revert any `project.pbxproj` change
+  (the tool clobbers `ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS`).
+
+## Checks (run before every commit)
+```bash
+cd apps/api && ./vendor/bin/pint --test && ./vendor/bin/pest
+cd apps/mobile && flutter analyze && flutter test
+```
+MySQL migration check: `docker compose -f infra/docker-compose.yml up -d mysql`, then
+`DB_CONNECTION=mysql DB_DATABASE=health DB_PASSWORD=secret php artisan migrate:fresh` in `apps/api`.
+
+## Process
+- Work in milestones. One branch per milestone: `feat/m<N>-<slug>`. Conventional commits.
+- After each milestone: run checks, commit, push, open a PR, then STOP for review. Don't batch milestones.
+- PR description: what changed, how to test locally, screenshots/GIF for UI, known gaps.
+- Stop and ask before: adding a paid service, changing bundle IDs (`com.dneco.bolofit`) or signing, touching
+  store-deploy jobs in CircleCI, changing the voice-log JSON schema, or deleting anything.
+- If a step needs network access or a tool we lack (Xcode, emulator), say so and give the exact command.
+- Update this file whenever a convention changes. Keep it under 120 lines.

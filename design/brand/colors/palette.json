@@ -1,0 +1,29 @@
+{
+  "$comment": "PLACEHOLDER palette. Replace with final brand colours. The app reads this via apps/mobile/tool/gen_palette.dart -> lib/app/palette.g.dart.",
+  "light": {
+    "primary": "#0E9F6E",
+    "onPrimary": "#FFFFFF",
+    "secondary": "#FF8A3D",
+    "onSecondary": "#1F1300",
+    "success": "#16A34A",
+    "warning": "#F59E0B",
+    "error": "#DC2626",
+    "background": "#F7F9F8",
+    "surface": "#FFFFFF",
+    "onSurface": "#111827",
+    "neutral": "#6B7280"
+  },
+  "dark": {
+    "primary": "#34D399",
+    "onPrimary": "#003822",
+    "secondary": "#FFB27A",
+    "onSecondary": "#3A1C00",
+    "success": "#4ADE80",
+    "warning": "#FBBF24",
+    "error": "#F87171",
+    "background": "#0B1210",
+    "surface": "#121A17",
+    "onSurface": "#E5E7EB",
+    "neutral": "#9CA3AF"
+  }
+}

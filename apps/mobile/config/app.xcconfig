@@ -1,0 +1,4 @@
+// THE one place for the app's display (launcher) name. Rename here only.
+// Read by iOS (ios/Flutter/*.xcconfig -> Info.plist) and Android (android/app/build.gradle.kts).
+// In-app title uses this too unless --dart-define=APP_NAME=... overrides it.
+APP_DISPLAY_NAME = BoloFit
