@@ -3,6 +3,8 @@ import 'package:bolofit/core/api/api_client.dart';
 import 'package:bolofit/core/auth/token_storage.dart';
 import 'package:bolofit/core/config/device_timezone.dart';
 import 'package:bolofit/core/config/env.dart';
+import 'package:bolofit/features/health_sync/data/health_source.dart';
+import 'package:bolofit/features/health_sync/data/health_sync_store.dart';
 import 'package:bolofit/features/schedule/data/reminder_scheduler.dart';
 import 'package:bolofit/features/voice_log/data/voice_recorder.dart';
 import 'package:dio/dio.dart';
@@ -22,6 +24,8 @@ Future<void> pumpApp(
   String deviceTimezone = 'Asia/Kolkata',
   FakeVoiceRecorder? recorder,
   FakeReminderScheduler? reminders,
+  FakeHealthSource? health,
+  MemoryHealthSyncStore? healthStore,
 }) async {
   tester.view.physicalSize = const Size(1080, 2400);
   tester.view.devicePixelRatio = 2.5;
@@ -33,8 +37,8 @@ Future<void> pumpApp(
     'version': '0.3.0',
   });
 
-  if (!api.routes.containsKey('GET /days/today')) {
-    api.on('GET /days/today', 200, {'data': dayJson()});
+  if (!api.routes.containsKey('GET /dashboard/today')) {
+    api.on('GET /dashboard/today', 200, {'data': dashboardJson()});
   }
 
   if (!api.routes.containsKey('GET /schedules')) {
@@ -55,6 +59,11 @@ Future<void> pumpApp(
         // Never touch the real notifications plugin in tests.
         reminderSchedulerProvider.overrideWithValue(
           reminders ?? FakeReminderScheduler(),
+        ),
+        // Never touch HealthKit / Health Connect or secure storage in tests.
+        healthSourceProvider.overrideWithValue(health ?? FakeHealthSource()),
+        healthSyncStoreProvider.overrideWithValue(
+          healthStore ?? MemoryHealthSyncStore(),
         ),
       ],
       child: const App(),

@@ -6,13 +6,28 @@ import '../../../app/router.dart';
 import '../../../core/api/api_exception.dart';
 import '../../../core/auth/session_controller.dart';
 import '../../../core/config/env.dart';
+import '../../health_sync/data/health_source.dart';
+import '../../health_sync/presentation/health_sync_controller.dart';
+import '../domain/dashboard.dart';
 import '../domain/day_summary.dart';
 import 'api_health_controller.dart';
 import 'today_controller.dart';
 
-/// Today tab: what was logged today. Milestone 6 adds steps/sleep sync and goals.
+/// Today tab: steps and sleep from the phone, plus what was logged by voice/text.
 class TodayScreen extends ConsumerWidget {
   const TodayScreen({super.key});
+
+  Future<void> _refresh(WidgetRef ref) async {
+    ref.invalidate(apiHealthProvider);
+    // Sync first so the dashboard includes the newest steps.
+    await ref.read(healthSyncControllerProvider.notifier).sync(force: true);
+    ref.invalidate(todayProvider);
+    try {
+      await ref.read(todayProvider.future);
+    } on Object {
+      // Shown by the error card.
+    }
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -24,15 +39,7 @@ class TodayScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(env.appName)),
       body: RefreshIndicator(
-        onRefresh: () async {
-          ref.invalidate(apiHealthProvider);
-          ref.invalidate(todayProvider);
-          try {
-            await ref.read(todayProvider.future);
-          } on Object {
-            // Shown by the error card.
-          }
-        },
+        onRefresh: () => _refresh(ref),
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
@@ -40,9 +47,10 @@ class TodayScreen extends ConsumerWidget {
               'Hi ${user?.name ?? ''} 👋',
               style: theme.textTheme.headlineSmall,
             ),
-            const SizedBox(height: 16),
+            const _HealthStatus(),
+            const SizedBox(height: 12),
             day.when(
-              data: (d) => _DayView(d),
+              data: (d) => _DashboardView(d),
               loading: () => const Padding(
                 padding: EdgeInsets.all(32),
                 child: Center(child: CircularProgressIndicator()),
@@ -74,70 +82,151 @@ class TodayScreen extends ConsumerWidget {
   }
 }
 
-class _DayView extends StatelessWidget {
-  const _DayView(this.day);
-
-  final DaySummary day;
+/// "Connect Apple Health" card, or a one-line sync status once connected.
+class _HealthStatus extends ConsumerWidget {
+  const _HealthStatus();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = ref.watch(healthSyncControllerProvider);
+    final name = ref.watch(healthSourceProvider).displayName;
     final theme = Theme.of(context);
-    if (day.isEmpty) {
+    final small = theme.textTheme.bodySmall;
+
+    if (s.canConnect) {
+      final install =
+          s.availability == HealthAvailability.notInstalled ||
+          s.availability == HealthAvailability.updateRequired;
       return Card(
-        key: const Key('today-empty'),
+        key: const Key('health-connect'),
+        margin: const EdgeInsets.only(top: 12),
+        color: theme.colorScheme.secondaryContainer,
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.fromLTRB(16, 12, 8, 8),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Nothing logged yet today.'),
-              const SizedBox(height: 12),
-              FilledButton.tonalIcon(
-                onPressed: () => context.go(Routes.log),
-                icon: const Icon(Icons.edit_note),
-                label: const Text('Log a meal or workout'),
+              Text(
+                install
+                    ? 'Install Health Connect to bring in steps, sleep and '
+                          'workouts from your phone or watch.'
+                    : 'Connect $name to see your steps, sleep and workouts '
+                          'here. Read-only: we never write to it.',
+              ),
+              if (s.error != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(
+                    s.error!,
+                    style: small?.copyWith(color: theme.colorScheme.error),
+                  ),
+                ),
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  key: const Key('health-connect-button'),
+                  onPressed: () =>
+                      ref.read(healthSyncControllerProvider.notifier).connect(),
+                  child: Text(
+                    install
+                        ? (s.availability == HealthAvailability.updateRequired
+                              ? 'Update Health Connect'
+                              : 'Install Health Connect')
+                        : 'Connect $name',
+                  ),
+                ),
               ),
             ],
           ),
         ),
       );
     }
+    if (!s.connected) return const SizedBox.shrink();
 
-    final kcal = formatNumber(day.kcalIn);
+    final String text;
+    if (s.syncing) {
+      text = 'Syncing $name…';
+    } else if (s.error != null) {
+      text = s.error!;
+    } else if (s.lastSync != null) {
+      text = 'Synced from $name ${ago(DateTime.now(), s.lastSync!)}';
+    } else {
+      text = 'Connected to $name';
+    }
+    return Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: Text(
+        text,
+        key: const Key('health-sync-status'),
+        style: s.error != null && !s.syncing
+            ? small?.copyWith(color: theme.colorScheme.error)
+            : small,
+      ),
+    );
+  }
+}
+
+class _DashboardView extends StatelessWidget {
+  const _DashboardView(this.d);
+
+  final Dashboard d;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final kcal = formatNumber(d.kcalIn);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            _Stat(
-              key: const Key('today-kcal'),
-              icon: Icons.local_fire_department_outlined,
-              value: day.kcalIncomplete ? '$kcal+' : kcal,
-              label: 'kcal eaten',
-            ),
-            _Stat(
-              key: const Key('today-exercise'),
-              icon: Icons.directions_run,
-              value: formatNumber(day.exerciseMin),
-              label: 'active min',
-            ),
-            _Stat(
-              key: const Key('today-water'),
-              icon: Icons.water_drop_outlined,
-              value: '${day.waterMl}',
-              label: 'of ${day.waterGoalMl} ml',
-            ),
-            if (day.sleepHours > 0)
-              _Stat(
-                key: const Key('today-sleep'),
-                icon: Icons.bedtime_outlined,
-                value: formatNumber(day.sleepHours),
-                label: 'h sleep',
-              ),
-          ],
+        LayoutBuilder(
+          builder: (context, c) {
+            final w = (c.maxWidth - 8) / 2;
+            return Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                _Tile(
+                  key: const Key('today-steps'),
+                  width: w,
+                  icon: Icons.directions_walk,
+                  value: d.steps == null ? '—' : formatThousands(d.steps!),
+                  label: 'of ${formatThousands(d.stepGoal)} steps',
+                  progress: d.steps == null
+                      ? null
+                      : progress(d.steps!, d.stepGoal),
+                ),
+                _Tile(
+                  key: const Key('today-kcal'),
+                  width: w,
+                  icon: Icons.restaurant_outlined,
+                  value: d.kcalIncomplete ? '$kcal+' : kcal,
+                  label: d.activeKcal == null
+                      ? 'kcal eaten'
+                      : 'kcal eaten · ${formatNumber(d.activeKcal!)} burned',
+                ),
+                _Tile(
+                  key: const Key('today-water'),
+                  width: w,
+                  icon: Icons.water_drop_outlined,
+                  value: '${d.waterMl}',
+                  label: 'of ${d.waterGoalMl} ml water',
+                  progress: progress(d.waterMl, d.waterGoalMl),
+                ),
+                _Tile(
+                  key: const Key('today-sleep'),
+                  width: w,
+                  icon: Icons.bedtime_outlined,
+                  value: d.sleep == null ? '—' : formatHours(d.sleep!.hours),
+                  label: d.sleep?.start == null
+                      ? 'sleep last night'
+                      : '${hhmm(d.sleep!.start!)}–${hhmm(d.sleep!.end)}',
+                ),
+              ],
+            );
+          },
         ),
-        if (day.kcalIncomplete)
+        if (d.kcalIncomplete)
           Padding(
             padding: const EdgeInsets.only(top: 8),
             child: Text(
@@ -145,32 +234,97 @@ class _DayView extends StatelessWidget {
               style: theme.textTheme.bodySmall,
             ),
           ),
-        if (day.meals.isNotEmpty) ...[
+        if (d.nextReminder != null) ...[
+          const SizedBox(height: 12),
+          Card(
+            key: const Key('today-next-reminder'),
+            margin: EdgeInsets.zero,
+            child: ListTile(
+              leading: const Icon(Icons.alarm),
+              title: Text('Next: ${d.nextReminder!.label}'),
+              trailing: Text(
+                whenLabel(DateTime.now(), d.nextReminder!.at),
+                style: theme.textTheme.titleMedium,
+              ),
+              onTap: () => context.go(Routes.schedule),
+            ),
+          ),
+        ],
+        if (d.nothingLogged) ...[
+          const SizedBox(height: 12),
+          Card(
+            key: const Key('today-empty'),
+            margin: EdgeInsets.zero,
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                children: [
+                  const Icon(Icons.mic, size: 40),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Nothing logged yet today.\nTap the mic and say what you '
+                    'ate or did, e.g. "2 rotis and dal for lunch".',
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 12),
+                  FilledButton.icon(
+                    onPressed: () => context.go(Routes.log),
+                    icon: const Icon(Icons.mic),
+                    label: const Text('Log a meal or workout'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+        if (d.mealSlots.isNotEmpty) ...[
           const SizedBox(height: 16),
           Text('Meals', style: theme.textTheme.titleMedium),
-          for (final m in day.meals)
+          for (final slot in d.mealSlots)
             Card(
-              key: Key('today-meal-${m.id}'),
-              child: ListTile(
-                leading: const Icon(Icons.restaurant),
-                title: Text(m.slot[0].toUpperCase() + m.slot.substring(1)),
-                subtitle: Text(m.items.join(', ')),
-                trailing: Text(
-                  m.kcal == null
-                      ? '?'
-                      : '${formatNumber(m.kcal!)}${m.kcalIncomplete ? '+' : ''} kcal',
+              key: Key('today-slot-${slot.slot}'),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Column(
+                  children: [
+                    ListTile(
+                      dense: true,
+                      title: Text(
+                        slot.title,
+                        style: theme.textTheme.titleSmall,
+                      ),
+                      trailing: Text(
+                        '${formatNumber(slot.kcal)}'
+                        '${slot.kcalIncomplete ? '+' : ''} kcal',
+                      ),
+                    ),
+                    for (final m in slot.meals)
+                      ListTile(
+                        key: Key('today-meal-${m.id}'),
+                        dense: true,
+                        leading: const Icon(Icons.restaurant),
+                        title: Text(m.items.join(', ')),
+                        trailing: slot.meals.length == 1
+                            ? null
+                            : Text(
+                                m.kcal == null
+                                    ? '?'
+                                    : '${formatNumber(m.kcal!)} kcal',
+                              ),
+                      ),
+                  ],
                 ),
               ),
             ),
         ],
-        if (day.exercises.isNotEmpty) ...[
+        if (d.exercises.isNotEmpty) ...[
           const SizedBox(height: 16),
           Text('Exercise', style: theme.textTheme.titleMedium),
-          for (final e in day.exercises)
+          for (final e in d.exercises)
             Card(
               key: Key('today-exercise-${e.id}'),
               child: ListTile(
-                leading: const Icon(Icons.directions_run),
+                leading: Icon(e.synced ? Icons.watch : Icons.directions_run),
                 title: Text(e.name),
                 subtitle: e.detail.isEmpty ? null : Text(e.detail),
               ),
@@ -181,40 +335,50 @@ class _DayView extends StatelessWidget {
   }
 }
 
-class _Stat extends StatelessWidget {
-  const _Stat({
+class _Tile extends StatelessWidget {
+  const _Tile({
+    required this.width,
     required this.icon,
     required this.value,
     required this.label,
+    this.progress,
     super.key,
   });
 
+  final double width;
   final IconData icon;
   final String value;
   final String label;
+  final double? progress;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return SizedBox(
-      width: 160,
+      width: width,
       child: Card(
         margin: EdgeInsets.zero,
         child: Padding(
           padding: const EdgeInsets.all(12),
-          child: Row(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Icon(icon, color: theme.colorScheme.primary),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(value, style: theme.textTheme.titleLarge),
-                    Text(label, style: theme.textTheme.bodySmall),
-                  ],
-                ),
+              const SizedBox(height: 6),
+              Text(value, style: theme.textTheme.headlineSmall),
+              Text(
+                label,
+                style: theme.textTheme.bodySmall,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
               ),
+              if (progress != null) ...[
+                const SizedBox(height: 8),
+                LinearProgressIndicator(
+                  value: progress,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              ],
             ],
           ),
         ),

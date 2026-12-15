@@ -4,6 +4,7 @@ namespace App\Services\Schedule;
 
 use App\Models\Schedule;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -74,6 +75,34 @@ class ScheduleService
     public function delete(Schedule $schedule): void
     {
         $schedule->delete();
+    }
+
+    /**
+     * The next time any active reminder fires, in the user's profile timezone (dashboard hint).
+     *
+     * @return array{schedule: Schedule, at: CarbonImmutable}|null
+     */
+    public function next(User $user, ?CarbonImmutable $now = null): ?array
+    {
+        $tz = $user->timezone ?: 'UTC';
+        $now = ($now ?? CarbonImmutable::now())->setTimezone($tz);
+        $best = null;
+
+        foreach ($user->schedules()->where('active', true)->whereNotNull('time')->get() as $s) {
+            [$h, $m] = array_map('intval', explode(':', substr((string) $s->time, 0, 5)));
+            for ($i = 0; $i <= 7; $i++) {
+                $at = $now->startOfDay()->addDays($i)->setTime($h, $m);
+                if ($at->lessThanOrEqualTo($now) || ! in_array(strtolower($at->format('D')), $s->days ?? [], true)) {
+                    continue;
+                }
+                if ($best === null || $at->lessThan($best['at'])) {
+                    $best = ['schedule' => $s, 'at' => $at];
+                }
+                break;
+            }
+        }
+
+        return $best;
     }
 
     /** @param  string[]  $days */

@@ -32,6 +32,10 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(20)->by('login-ip:'.$request->ip()),
         ]);
 
+        // Health sync: a few batches per app open; 60/min leaves room for a 7-day backfill.
+        RateLimiter::for('health-sync', fn (Request $request) => Limit::perMinute(60)
+            ->by('health-sync:'.($request->user()?->id ?? $request->ip())));
+
         RateLimiter::for('register', fn (Request $request) => Limit::perHour(10)->by('register:'.$request->ip()));
     }
 }

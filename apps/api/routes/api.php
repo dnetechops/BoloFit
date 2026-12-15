@@ -1,8 +1,10 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\DayController;
 use App\Http\Controllers\Api\V1\HealthController;
+use App\Http\Controllers\Api\V1\HealthSyncController;
 use App\Http\Controllers\Api\V1\MeController;
 use App\Http\Controllers\Api\V1\ScheduleController;
 use App\Http\Controllers\Api\V1\VoiceLogController;
@@ -37,7 +39,17 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
     Route::patch('schedules/{schedule}', [ScheduleController::class, 'update'])->whereNumber('schedule');
     Route::delete('schedules/{schedule}', [ScheduleController::class, 'destroy'])->whereNumber('schedule');
 
-    // TODO next: health sync (HealthKit/Health Connect batches), dashboard, exercises.
+    // Today screen in one call (steps, kcal, water, sleep, meals by slot, next reminder).
+    Route::get('dashboard/today', [DashboardController::class, 'today']);
+
+    // Read-only sync from HealthKit / Health Connect. Idempotent batches; throttled per user.
+    Route::middleware('throttle:health-sync')->prefix('health-sync')->group(function () {
+        Route::post('daily-metrics', [HealthSyncController::class, 'dailyMetrics']);
+        Route::post('workouts', [HealthSyncController::class, 'workouts']);
+        Route::post('sleep', [HealthSyncController::class, 'sleep']);
+    });
+
+    // TODO next: edit/delete logged entries (meals, exercises).
 });
 
 /*

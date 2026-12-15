@@ -47,6 +47,10 @@ plus steps/sleep from Apple Health / Health Connect and schedule reminders.
   Confirm goes through `VoiceLogConfirmer` (row lock → exactly once, 409 after) and `DraftReconciler`
   (recomputes kcal server-side, converts local `logged_at` to UTC with `voice_logs.timezone`). Store times in UTC;
   `DayService` converts the user's local day. Seed foods with `php artisan db:seed` (`FoodSeeder`, upsert on name).
+- Health sync (`POST /health-sync/{daily-metrics,workouts,sleep}`, `HealthSyncService`): read-only, idempotent upserts.
+  Keys: daily_metrics (user, day, source); workouts → exercise_entries and sleep → sleep_entries on (user, source,
+  external_id). Bind `day` as a Carbon, not a string (SQLite stores text, MySQL DATE). A night counts on the day it ends.
+- Today = `GET /dashboard/today` (`DashboardService`): synced sleep wins over voice-logged sleep for the same day.
 - Audio MIME is sniffed from the bytes: Android m4a reads as `video/mp4`, WAV as `audio/x-wav`
   (`StoreVoiceLogRequest::AUDIO_TYPES`). Real fixtures live in `tests/fixtures/audio`. Whisper's silence phrases
   ("Thank you.") are treated as "heard nothing" (`TranscriptFilter`).
@@ -66,6 +70,10 @@ plus steps/sleep from Apple Health / Health Connect and schedule reminders.
   after every change (`planReminders`, pure, ≤60 pending for iOS's 64 cap) via `ReminderScheduler`
   (`flutter_local_notifications`, inexact, no exact-alarm permission). Ask for notification permission only when a
   reminder is turned on. Sign-out cancels all. Tests get `FakeReminderScheduler` from `pumpApp`.
+- Health: `HealthSource` (`health_sync/data`) wraps the `health` plugin, READ only (steps, active energy, sleep,
+  workouts; Android permissions in the manifest must match). `HealthSyncController` syncs on open, resume (5-min
+  throttle) and pull-to-refresh (forced); pure logic (`mergeSleep`, `syncWindow`) lives in `health_sync/domain`.
+  Tests get `FakeHealthSource` + `MemoryHealthSyncStore` from `pumpApp`. Today reads `todayProvider` (dashboard).
 - Voice: the mic is behind `VoiceRecorder` (`voice_log/data/voice_recorder.dart`, `record` package: AAC m4a,
   mono 16 kHz, 64 kbps, max 60 s). Tests override `voiceRecorderProvider` with `FakeVoiceRecorder` (`pumpApp`
   does it by default). Delete the clip after upload, success or failure. Audio is never stored, here or on the API.

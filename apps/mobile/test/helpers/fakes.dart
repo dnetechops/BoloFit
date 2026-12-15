@@ -4,6 +4,9 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:bolofit/core/auth/token_storage.dart';
+import 'package:bolofit/features/health_sync/data/health_source.dart';
+import 'package:bolofit/features/health_sync/data/health_sync_store.dart';
+import 'package:bolofit/features/health_sync/domain/health_records.dart';
 import 'package:bolofit/features/schedule/data/reminder_scheduler.dart';
 import 'package:bolofit/features/schedule/domain/reminder_plan.dart';
 import 'package:bolofit/features/voice_log/data/voice_recorder.dart';
@@ -139,30 +142,103 @@ Map<String, dynamic> userJson({
   'created_at': '2026-12-14T10:00:00+00:00',
 };
 
-/// GET /days/{date} body (`Day` in openapi.yaml). Empty day by default.
-Map<String, dynamic> dayJson({
+/// GET /dashboard/today body (`Dashboard` in openapi.yaml). Empty day by default.
+Map<String, dynamic> dashboardJson({
+  int? steps,
+  int stepGoal = 8000,
+  num? activeKcal,
   num kcalIn = 0,
   bool kcalIncomplete = false,
   int waterMl = 0,
-  num exerciseMin = 0,
-  List<Map<String, dynamic>> meals = const [],
+  Map<String, dynamic>? sleep,
+  List<Map<String, dynamic>> mealsBySlot = const [],
   List<Map<String, dynamic>> exercises = const [],
+  Map<String, dynamic>? nextReminder,
+  String? healthSyncedAt,
 }) => {
-  'date': '2026-12-14',
+  'date': '2026-12-15',
   'timezone': 'Asia/Kolkata',
-  'totals': {
-    'kcal_in': kcalIn,
-    'kcal_incomplete': kcalIncomplete,
-    'water_ml': waterMl,
-    'water_goal_ml': 2500,
-    'exercise_min': exerciseMin,
-    'sleep_hours': 0,
-  },
-  'meals': meals,
+  'steps': steps,
+  'step_goal': stepGoal,
+  'active_kcal': activeKcal,
+  'kcal_in': kcalIn,
+  'kcal_incomplete': kcalIncomplete,
+  'water_ml': waterMl,
+  'water_goal_ml': 2500,
+  'sleep': sleep,
+  'meals_by_slot': mealsBySlot,
   'exercises': exercises,
-  'water': <Object>[],
-  'sleep': <Object>[],
+  'next_reminder': nextReminder,
+  'health_synced_at': healthSyncedAt,
 };
+
+/// Stands in for HealthKit / Health Connect. Records reads; returns canned data.
+class FakeHealthSource implements HealthSource {
+  FakeHealthSource({
+    this.availabilityResult = HealthAvailability.available,
+    this.grant = true,
+    this.access,
+  });
+
+  HealthAvailability availabilityResult;
+  bool grant;
+  bool? access;
+  final calls = <String>[];
+  List<DailyMetric> metrics = const [];
+  List<WorkoutRecord> workoutRecords = const [];
+  List<SleepSample> sleepSamples = const [];
+  final windows = <(DateTime, DateTime)>[];
+
+  @override
+  HealthSourceId get source => 'healthkit';
+
+  @override
+  String get displayName => 'Apple Health';
+
+  @override
+  Future<HealthAvailability> availability() async => availabilityResult;
+
+  @override
+  Future<void> openInstall() async => calls.add('install');
+
+  @override
+  Future<bool> requestAccess() async {
+    calls.add('request');
+    return grant;
+  }
+
+  @override
+  Future<bool?> hasAccess() async => access;
+
+  @override
+  Future<List<DailyMetric>> dailyMetrics(DateTime from, DateTime to) async {
+    windows.add((from, to));
+    return metrics;
+  }
+
+  @override
+  Future<List<WorkoutRecord>> workouts(DateTime from, DateTime to) async =>
+      workoutRecords;
+
+  @override
+  Future<List<SleepSample>> sleep(DateTime from, DateTime to) async =>
+      sleepSamples;
+}
+
+class MemoryHealthSyncStore implements HealthSyncStore {
+  MemoryHealthSyncStore([Map<int, HealthSyncMark>? marks])
+    : marks = marks ?? {};
+
+  final Map<int, HealthSyncMark> marks;
+
+  @override
+  Future<HealthSyncMark> read(int userId) async =>
+      marks[userId] ?? const HealthSyncMark(connected: false);
+
+  @override
+  Future<void> write(int userId, HealthSyncMark mark) async =>
+      marks[userId] = mark;
+}
 
 /// Stands in for the microphone. Writes a small real file on stop so uploads work.
 class FakeVoiceRecorder implements VoiceRecorder {
