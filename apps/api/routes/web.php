@@ -16,7 +16,8 @@ Route::withoutMiddleware([
     PreventRequestForgery::class,
 ])->group(function () {
     Route::view('/', 'site.home')->name('home');
-    Route::view('/intro', 'site.intro')->name('intro');
+    // The intro page was folded into the landing page.
+    Route::permanentRedirect('/intro', '/#how')->name('intro');
     Route::view('/privacy', 'site.privacy')->name('privacy');
     Route::view('/terms', 'site.terms')->name('terms');
 });
