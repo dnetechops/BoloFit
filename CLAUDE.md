@@ -47,6 +47,9 @@ plus steps/sleep from Apple Health / Health Connect and schedule reminders.
   Confirm goes through `VoiceLogConfirmer` (row lock → exactly once, 409 after) and `DraftReconciler`
   (recomputes kcal server-side, converts local `logged_at` to UTC with `voice_logs.timezone`). Store times in UTC;
   `DayService` converts the user's local day. Seed foods with `php artisan db:seed` (`FoodSeeder`, upsert on name).
+- Audio MIME is sniffed from the bytes: Android m4a reads as `video/mp4`, WAV as `audio/x-wav`
+  (`StoreVoiceLogRequest::AUDIO_TYPES`). Real fixtures live in `tests/fixtures/audio`. Whisper's silence phrases
+  ("Thank you.") are treated as "heard nothing" (`TranscriptFilter`).
 
 ## Mobile (apps/mobile)
 - `flutter_riverpod` state, `go_router` routing, `dio` HTTP, `flutter_secure_storage` token. Lints: `flutter_lints`, zero issues.
@@ -59,6 +62,9 @@ plus steps/sleep from Apple Health / Health Connect and schedule reminders.
   The router redirects purely from `SessionState` (`sessionRedirect`, unit-tested).
 - Log tab: all card edits go through `LogController` (`voice_log/presentation`); models in `voice_log/domain`.
   After a confirm, invalidate `todayProvider`.
+- Voice: the mic is behind `VoiceRecorder` (`voice_log/data/voice_recorder.dart`, `record` package: AAC m4a,
+  mono 16 kHz, 64 kbps, max 60 s). Tests override `voiceRecorderProvider` with `FakeVoiceRecorder` (`pumpApp`
+  does it by default). Delete the clip after upload, success or failure. Audio is never stored, here or on the API.
 - Forms: show server 422s with `InputDecoration.errorText` + `serverFieldError()`. Never `forceErrorText`:
   it fails `validate()` and blocks resubmitting.
 - Config via `--dart-define`: `API_BASE_URL` (defaults: Android emulator `http://10.0.2.2:8000/api/v1`,

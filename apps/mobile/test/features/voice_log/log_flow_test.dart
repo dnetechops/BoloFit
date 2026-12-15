@@ -38,11 +38,11 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('mic is shown but disabled until voice ships', (tester) async {
+  testWidgets('mic is ready; send waits for text', (tester) async {
     await openLog(tester);
 
     final mic = tester.widget<IconButton>(find.byKey(const Key('log-mic')));
-    expect(mic.onPressed, isNull);
+    expect(mic.onPressed, isNotNull);
     final sendBtn = tester.widget<IconButton>(
       find.byKey(const Key('log-send')),
     );

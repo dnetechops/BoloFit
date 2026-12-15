@@ -1,7 +1,10 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:bolofit/core/auth/token_storage.dart';
+import 'package:bolofit/features/voice_log/data/voice_recorder.dart';
 import 'package:dio/dio.dart';
 
 class MemoryTokenStorage implements TokenStorage {
@@ -158,3 +161,45 @@ Map<String, dynamic> dayJson({
   'water': <Object>[],
   'sleep': <Object>[],
 };
+
+/// Stands in for the microphone. Writes a small real file on stop so uploads work.
+class FakeVoiceRecorder implements VoiceRecorder {
+  bool permission = true;
+  bool failStart = false;
+  Duration clipDuration = const Duration(seconds: 3);
+  final calls = <String>[];
+  final levelStream = StreamController<double>.broadcast();
+  final clips = <RecordedClip>[];
+
+  @override
+  Future<bool> requestPermission() async {
+    calls.add('permission');
+    return permission;
+  }
+
+  @override
+  Future<void> start() async {
+    calls.add('start');
+    if (failStart) throw StateError('mic busy');
+  }
+
+  @override
+  Future<RecordedClip?> stop() async {
+    calls.add('stop');
+    final file = File(
+      '${Directory.systemTemp.createTempSync('voice').path}/clip.m4a',
+    )..writeAsBytesSync(List.filled(64, 7));
+    final clip = RecordedClip(path: file.path, duration: clipDuration);
+    clips.add(clip);
+    return clip;
+  }
+
+  @override
+  Future<void> cancel() async => calls.add('cancel');
+
+  @override
+  Stream<double> levels() => levelStream.stream;
+
+  @override
+  Future<void> dispose() async {}
+}

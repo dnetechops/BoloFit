@@ -48,6 +48,18 @@ class ApiClient {
   Future<Map<String, dynamic>> postJson(String path, {Object? data}) =>
       _guard(() => dio.post<Map<String, dynamic>>(path, data: data));
 
+  /// Multipart upload (voice clips). Longer timeouts: upload + transcription + parse.
+  Future<Map<String, dynamic>> postForm(String path, FormData data) => _guard(
+    () => dio.post<Map<String, dynamic>>(
+      path,
+      data: data,
+      options: Options(
+        sendTimeout: const Duration(seconds: 30),
+        receiveTimeout: const Duration(seconds: 60),
+      ),
+    ),
+  );
+
   Future<Map<String, dynamic>> patchJson(String path, {Object? data}) =>
       _guard(() => dio.patch<Map<String, dynamic>>(path, data: data));
 

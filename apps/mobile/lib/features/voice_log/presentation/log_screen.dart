@@ -6,8 +6,9 @@ import '../../../app/router.dart';
 import '../../../core/widgets/form_error_banner.dart';
 import 'confirmation_card.dart';
 import 'log_controller.dart';
+import 'voice_button.dart';
 
-/// Log tab: type (voice in Milestone 4) -> confirmation card -> save.
+/// Log tab: speak or type -> confirmation card -> save.
 class LogScreen extends ConsumerStatefulWidget {
   const LogScreen({super.key});
 
@@ -44,6 +45,12 @@ class _LogScreenState extends ConsumerState<LogScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Voice heard something but the parse failed: put it in the box to fix and resend.
+    ref.listen(logControllerProvider, (_, next) {
+      if (next is LogComposing && next.transcript != null) {
+        _text.text = next.transcript!;
+      }
+    });
     final state = ref.watch(logControllerProvider);
     final controller = ref.read(logControllerProvider.notifier);
 
@@ -82,97 +89,92 @@ class _LogScreenState extends ConsumerState<LogScreen> {
             ],
           ),
         ),
-        LogComposing(:final error) => _Composer(
-          text: _text,
-          error: error,
-          busy: false,
-          onSend: _send,
-        ),
-        LogParsing() => _Composer(
-          text: _text,
-          error: null,
-          busy: true,
-          onSend: _send,
-        ),
+        _ => _Composer(state: state, text: _text, onSend: _send),
       },
     );
   }
 }
 
-class _Composer extends StatelessWidget {
+class _Composer extends ConsumerWidget {
   const _Composer({
+    required this.state,
     required this.text,
-    required this.error,
-    required this.busy,
     required this.onSend,
   });
 
+  final LogState state;
   final TextEditingController text;
-  final String? error;
-  final bool busy;
   final VoidCallback onSend;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final controller = ref.read(logControllerProvider.notifier);
+    final recording = state is LogRecording;
+    final parsing = state is LogParsing;
+    final busy = recording || parsing;
+    final error = switch (state) {
+      LogComposing(:final error) => error,
+      _ => null,
+    };
+
     return ListView(
       padding: const EdgeInsets.all(24),
       children: [
-        const SizedBox(height: 16),
-        Center(
-          child: Tooltip(
-            message: 'Voice logging is coming soon',
-            child: SizedBox.square(
-              dimension: 120,
-              child: IconButton.filled(
-                key: const Key('log-mic'),
-                iconSize: 56,
-                onPressed: null, // Milestone 4: record + transcribe.
-                icon: const Icon(Icons.mic),
-              ),
-            ),
-          ),
-        ),
         const SizedBox(height: 8),
-        Center(
-          child: Text(
-            'Voice coming soon. Type it for now.',
-            style: theme.textTheme.bodySmall,
-          ),
+        VoiceButton(
+          state: state,
+          onStart: controller.startRecording,
+          onStop: controller.stopRecording,
+          onCancel: controller.cancelRecording,
         ),
-        const SizedBox(height: 32),
-        if (error != null) FormErrorBanner(error!),
-        ValueListenableBuilder(
-          valueListenable: text,
-          builder: (context, value, _) => TextField(
-            key: const Key('log-text'),
-            controller: text,
-            enabled: !busy,
-            minLines: 2,
-            maxLines: 5,
-            maxLength: 2000,
-            textInputAction: TextInputAction.send,
-            onSubmitted: (_) => onSend(),
-            decoration: InputDecoration(
-              labelText: 'What did you eat or do?',
-              hintText:
-                  '2 roti, dal and curd for lunch, then walked 30 minutes',
-              border: const OutlineInputBorder(),
-              suffixIcon: IconButton(
-                key: const Key('log-send'),
-                tooltip: 'Send',
-                icon: const Icon(Icons.send),
-                onPressed: busy || value.text.trim().length < 2 ? null : onSend,
-              ),
-            ),
-          ),
-        ),
-        if (busy) ...[
-          const SizedBox(height: 16),
+        const SizedBox(height: 24),
+        if (error != null) FormErrorBanner(error),
+        if (parsing) ...[
           const LinearProgressIndicator(key: Key('log-parsing')),
           const SizedBox(height: 8),
-          const Center(child: Text('Reading your log…')),
+          Center(
+            child: Text(
+              (state as LogParsing).fromVoice
+                  ? 'Listening back…'
+                  : 'Reading your log…',
+            ),
+          ),
+          const SizedBox(height: 16),
         ],
+        if (!recording)
+          ValueListenableBuilder(
+            valueListenable: text,
+            builder: (context, value, _) => TextField(
+              key: const Key('log-text'),
+              controller: text,
+              enabled: !busy,
+              minLines: 2,
+              maxLines: 5,
+              maxLength: 2000,
+              textInputAction: TextInputAction.send,
+              onSubmitted: (_) => onSend(),
+              decoration: InputDecoration(
+                labelText: 'Or type it',
+                hintText:
+                    '2 roti, dal and curd for lunch, then walked 30 minutes',
+                border: const OutlineInputBorder(),
+                suffixIcon: IconButton(
+                  key: const Key('log-send'),
+                  tooltip: 'Send',
+                  icon: const Icon(Icons.send),
+                  onPressed: busy || value.text.trim().length < 2
+                      ? null
+                      : onSend,
+                ),
+              ),
+            ),
+          ),
+        if (!busy)
+          Text(
+            'One sentence can hold meals, workouts, water, sleep and reminder changes.',
+            style: theme.textTheme.bodySmall,
+          ),
       ],
     );
   }
