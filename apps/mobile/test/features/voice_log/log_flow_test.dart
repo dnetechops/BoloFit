@@ -85,20 +85,38 @@ void main() {
     expect(find.text('≈ 510 kcal'), findsOneWidget);
 
     // After saving, Today reloads with the new meal.
-    api.on('GET /days/today', 200, {
-      'data': dayJson(
+    api.on('GET /dashboard/today', 200, {
+      'data': dashboardJson(
         kcalIn: 510,
-        exerciseMin: 30,
-        meals: [
+        mealsBySlot: [
           {
-            'id': 11,
-            'meal_slot': 'lunch',
-            'logged_at': '2026-12-14T13:00:00+05:30',
+            'slot': 'lunch',
             'kcal_total': 510,
             'kcal_incomplete': false,
-            'items': [
-              {'id': 1, 'name': 'roti', 'qty': 3, 'unit': 'piece', 'kcal': 360},
-              {'id': 2, 'name': 'dal', 'qty': null, 'unit': null, 'kcal': 150},
+            'meals': [
+              {
+                'id': 11,
+                'meal_slot': 'lunch',
+                'logged_at': '2026-12-14T13:00:00+05:30',
+                'kcal_total': 510,
+                'kcal_incomplete': false,
+                'items': [
+                  {
+                    'id': 1,
+                    'name': 'roti',
+                    'qty': 3,
+                    'unit': 'piece',
+                    'kcal': 360,
+                  },
+                  {
+                    'id': 2,
+                    'name': 'dal',
+                    'qty': null,
+                    'unit': null,
+                    'kcal': 150,
+                  },
+                ],
+              },
             ],
           },
         ],
@@ -112,6 +130,7 @@ void main() {
             'sets': null,
             'reps': null,
             'weight_kg': null,
+            'source': 'voice',
           },
         ],
       ),
@@ -132,7 +151,7 @@ void main() {
     expect(find.text('3 piece roti, dal'), findsOneWidget);
     expect(find.text('510 kcal'), findsOneWidget);
     expect(find.text('walking'), findsOneWidget);
-    expect(api.calls('GET /days/today'), hasLength(2));
+    expect(api.calls('GET /dashboard/today'), hasLength(2));
 
     // Back on Log: a fresh, empty composer.
     await tester.tap(find.text('Log'));

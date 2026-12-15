@@ -50,6 +50,7 @@ class DayResource extends JsonResource
                 'sets' => $e->sets === null ? null : (int) $e->sets,
                 'reps' => $e->reps === null ? null : (int) $e->reps,
                 'weight_kg' => $num($e->weight_kg),
+                'source' => $e->source,
             ])->values(),
             'water' => $d['water']->map(fn ($w) => [
                 'id' => $w->id,

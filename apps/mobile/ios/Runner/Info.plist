@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 	<dict>
+		<key>NSHealthShareUsageDescription</key>
+		<string>$(APP_DISPLAY_NAME) reads your steps, active energy, sleep and workouts from Apple Health to show them on your Today screen. It never writes to Apple Health.</string>
 		<key>NSMicrophoneUsageDescription</key>
 		<string>$(APP_DISPLAY_NAME) uses the microphone so you can log meals and workouts by voice. Recordings are only used to turn your words into text; we do not keep them.</string>
 		<key>NSAppTransportSecurity</key>

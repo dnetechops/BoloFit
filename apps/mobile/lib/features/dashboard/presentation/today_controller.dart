@@ -1,10 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../data/day_repository.dart';
-import '../domain/day_summary.dart';
+import '../data/dashboard_repository.dart';
+import '../domain/dashboard.dart';
 
-/// Today's confirmed entries. Invalidated after a log is confirmed.
-final todayProvider = FutureProvider.autoDispose<DaySummary>(
-  (ref) => ref.watch(dayRepositoryProvider).today(),
+/// The Today screen (GET /dashboard/today). Invalidated after a log is
+/// confirmed and after every health sync.
+final todayProvider = FutureProvider.autoDispose<Dashboard>(
+  (ref) => ref.watch(dashboardRepositoryProvider).today(),
   retry: (_, _) => null,
 );

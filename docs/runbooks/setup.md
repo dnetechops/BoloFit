@@ -24,3 +24,10 @@
     Quick check: add a reminder 2 minutes ahead, background the app, wait. Android fires inexactly (can be a few
     minutes late under Doze). After a reboot, Android reschedules via the plugin's boot receiver; open the app once
     after install. Notifications don't exist on the web build (it schedules nothing).
+13. Health data on a device (read-only):
+    - iPhone: HealthKit must be enabled for the App ID `com.dneco.bolofit` in the Apple Developer portal
+      (Certificates, IDs & Profiles → Identifiers → HealthKit), then refresh the provisioning profile. The app ships
+      `Runner.entitlements` with HealthKit. Simulator: open the Health app and add some steps/sleep by hand.
+    - Android: Android 14+ has Health Connect built in; Android 13 and lower needs the Health Connect app (the
+      Today screen offers the install). Emulator: install Health Connect from the Play Store image, add data in it.
+    - Today → "Connect" → allow. The first sync reads 7 days; later syncs run on app open/resume and pull-to-refresh.

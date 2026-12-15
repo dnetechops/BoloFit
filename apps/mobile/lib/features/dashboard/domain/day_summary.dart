@@ -85,6 +85,7 @@ class LoggedExercise {
     required this.id,
     required this.name,
     required this.detail,
+    this.source = 'manual',
   });
 
   factory LoggedExercise.fromJson(Map<String, dynamic> j) {
@@ -98,6 +99,7 @@ class LoggedExercise {
     return LoggedExercise(
       id: j['id'] as int,
       name: j['name'] as String,
+      source: j['source'] as String? ?? 'manual',
       detail: [
         if (sets != null && reps != null)
           '$sets×$reps'
@@ -115,6 +117,11 @@ class LoggedExercise {
   final int id;
   final String name;
   final String detail;
+
+  /// manual | voice | healthkit | health_connect
+  final String source;
+
+  bool get synced => source == 'healthkit' || source == 'health_connect';
 }
 
 /// 2.0 -> "2", 2.5 -> "2.5".
