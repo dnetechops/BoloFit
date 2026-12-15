@@ -61,8 +61,7 @@ plus steps/sleep from Apple Health / Health Connect and schedule reminders.
 - Edits: `PATCH`/`DELETE /{meals,exercises,water,sleep}/{id}` via `EntryEditor` (`app/Services/Diary`). Meal kcal is
   recomputed by `FoodMatcher`; synced workouts/sleep are read-only (409 `synced_entry_read_only`). Entry JSON shapes
   live in `{Meal,Exercise,Water,Sleep}EntryResource::shape()`, shared by Day and Dashboard.
-- Account: `GET /me/export` (full JSON, `export` limiter 10/h) and `DELETE /me` (password again, revokes tokens,
-  FK cascade; `account-delete` 5/min) via `AccountService`. Keep the website privacy policy in step.
+- Account (`AccountService`): `GET /me/export` (JSON, 10/h) and `DELETE /me` (password, tokens + FK cascade, 5/min).
 - Audio MIME is sniffed from the bytes: Android m4a reads as `video/mp4`, WAV as `audio/x-wav`
   (`StoreVoiceLogRequest::AUDIO_TYPES`). Real fixtures live in `tests/fixtures/audio`. Whisper's silence phrases
   ("Thank you.") are treated as "heard nothing" (`TranscriptFilter`).
