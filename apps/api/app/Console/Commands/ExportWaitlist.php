@@ -2,7 +2,7 @@
 
 namespace App\Console\Commands;
 
-use App\Models\WaitlistSignup;
+use App\Services\Waitlist\WaitlistService;
 use Illuminate\Console\Command;
 
 class ExportWaitlist extends Command
@@ -15,16 +15,8 @@ class ExportWaitlist extends Command
     {
         $path = $this->argument('path');
         $out = fopen($path ?? 'php://stdout', 'w');
-        fputcsv($out, ['email', 'platform', 'source', 'signed_up_at'], escape: '');
 
-        $count = 0;
-        WaitlistSignup::query()
-            ->when($this->option('platform'), fn ($q, $p) => $q->whereIn('platform', [$p, 'both']))
-            ->orderBy('id')
-            ->each(function (WaitlistSignup $s) use ($out, &$count) {
-                fputcsv($out, [$s->email, $s->platform, $s->source, $s->created_at?->toIso8601String()], escape: '');
-                $count++;
-            });
+        $count = app(WaitlistService::class)->writeCsv($out, $this->option('platform'));
 
         if ($path) {
             fclose($out);
