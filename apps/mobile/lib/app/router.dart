@@ -10,6 +10,7 @@ import '../features/onboarding/presentation/register_screen.dart';
 import '../features/onboarding/presentation/splash_screen.dart';
 import '../features/profile/presentation/edit_profile_screen.dart';
 import '../features/profile/presentation/profile_screen.dart';
+import '../features/schedule/data/reminder_scheduler.dart';
 import '../features/schedule/presentation/schedule_screen.dart';
 import '../features/voice_log/presentation/log_screen.dart';
 import 'shell.dart';
@@ -48,7 +49,7 @@ final routerProvider = Provider<GoRouter>((ref) {
   ref.listen(sessionProvider, (_, _) => refresh.value++);
   ref.onDispose(refresh.dispose);
 
-  return GoRouter(
+  final router = GoRouter(
     initialLocation: Routes.splash,
     refreshListenable: refresh,
     redirect: (context, state) =>
@@ -103,4 +104,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
     ],
   );
+
+  // A tapped reminder opens its route (the redirect still guards sign-in).
+  final taps = ref.read(reminderSchedulerProvider).taps.listen(router.go);
+  ref.onDispose(taps.cancel);
+  ref.onDispose(router.dispose);
+  return router;
 });

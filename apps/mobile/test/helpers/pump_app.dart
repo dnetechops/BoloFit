@@ -3,6 +3,7 @@ import 'package:bolofit/core/api/api_client.dart';
 import 'package:bolofit/core/auth/token_storage.dart';
 import 'package:bolofit/core/config/device_timezone.dart';
 import 'package:bolofit/core/config/env.dart';
+import 'package:bolofit/features/schedule/data/reminder_scheduler.dart';
 import 'package:bolofit/features/voice_log/data/voice_recorder.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -20,6 +21,7 @@ Future<void> pumpApp(
   required MemorySessionStorage storage,
   String deviceTimezone = 'Asia/Kolkata',
   FakeVoiceRecorder? recorder,
+  FakeReminderScheduler? reminders,
 }) async {
   tester.view.physicalSize = const Size(1080, 2400);
   tester.view.devicePixelRatio = 2.5;
@@ -35,6 +37,10 @@ Future<void> pumpApp(
     api.on('GET /days/today', 200, {'data': dayJson()});
   }
 
+  if (!api.routes.containsKey('GET /schedules')) {
+    api.on('GET /schedules', 200, {'data': <Object>[]});
+  }
+
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -45,6 +51,10 @@ Future<void> pumpApp(
         // Never touch the real microphone plugin in tests.
         voiceRecorderProvider.overrideWithValue(
           recorder ?? FakeVoiceRecorder(),
+        ),
+        // Never touch the real notifications plugin in tests.
+        reminderSchedulerProvider.overrideWithValue(
+          reminders ?? FakeReminderScheduler(),
         ),
       ],
       child: const App(),

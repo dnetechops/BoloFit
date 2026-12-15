@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Health App API
-  version: 0.4.0
+  version: 0.5.0
 servers:
   - url: http://localhost:8000/api/v1
 security:
@@ -183,6 +183,29 @@ components:
             type: object
             required: [id, hours, logged_at]
             properties: { id: { type: integer }, hours: { type: number }, logged_at: { type: string, format: date-time } }
+    Schedule:
+      type: object
+      description: >
+        A recurring reminder at a LOCAL wall-clock time on some weekdays. The phone schedules the local
+        notifications. Voice logs can create schedules without a time (time null, days []): no reminder fires
+        until the user sets one.
+      required: [id, type, label, time, days, active, updated_at]
+      properties:
+        id: { type: integer }
+        type: { type: string, enum: [meal, gym, exercise, water, sleep, custom] }
+        label: { type: string, maxLength: 50 }
+        time: { type: [string, "null"], example: "07:30", description: "HH:MM, 24h, local" }
+        days: { type: array, items: { type: string, enum: [mon, tue, wed, thu, fri, sat, sun] }, description: Always in mon..sun order }
+        active: { type: boolean }
+        updated_at: { type: string, format: date-time }
+    ScheduleInput:
+      type: object
+      properties:
+        type: { type: string, enum: [meal, gym, exercise, water, sleep, custom] }
+        label: { type: string, maxLength: 50 }
+        time: { type: string, example: "07:30", description: "HH:MM (H:MM and HH:MM:SS are accepted)" }
+        days: { type: array, minItems: 1, maxItems: 7, uniqueItems: true, items: { type: string, enum: [mon, tue, wed, thu, fri, sat, sun] } }
+        active: { type: boolean, default: true }
   responses:
     Unauthorized: { description: Missing or invalid token }
     ValidationFailed:
@@ -400,4 +423,57 @@ paths:
               schema: { type: object, properties: { data: { $ref: "#/components/schemas/Day" } } }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "422": { $ref: "#/components/responses/ValidationFailed" }
-  # TODO: /schedules, /health-sync, /dashboard, /meals, /exercises
+  /schedules:
+    get:
+      summary: My reminders, active first, then by time
+      responses:
+        "200":
+          description: List
+          content:
+            application/json:
+              schema: { type: object, properties: { data: { type: array, items: { $ref: "#/components/schemas/Schedule" } } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+    post:
+      summary: Add a reminder (max 30 per user)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - { $ref: "#/components/schemas/ScheduleInput" }
+                - { required: [type, label, time, days] }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { type: object, properties: { data: { $ref: "#/components/schemas/Schedule" } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+  /schedules/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+    patch:
+      summary: Change any fields (e.g. just `active` for the on/off switch)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ScheduleInput" }
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema: { type: object, properties: { data: { $ref: "#/components/schemas/Schedule" } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+    delete:
+      summary: Delete a reminder
+      responses:
+        "204": { description: Deleted }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  # TODO: /health-sync, /dashboard, /meals, /exercises

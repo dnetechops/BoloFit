@@ -20,3 +20,7 @@
 11. Voice on a device: the first mic tap asks for permission (iOS `NSMicrophoneUsageDescription`, Android `RECORD_AUDIO`).
     Simulators/emulators need a host mic: iOS Simulator uses the Mac's; Android emulator → Extended controls →
     Microphone → "Virtual microphone uses host audio input".
+12. Reminders on a device: turning on the first reminder asks for notification permission (Android 13+, iOS).
+    Quick check: add a reminder 2 minutes ahead, background the app, wait. Android fires inexactly (can be a few
+    minutes late under Doze). After a reboot, Android reschedules via the plugin's boot receiver; open the app once
+    after install. Notifications don't exist on the web build (it schedules nothing).

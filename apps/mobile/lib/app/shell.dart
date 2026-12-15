@@ -1,14 +1,19 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../features/schedule/presentation/schedule_controller.dart';
+
 /// Bottom navigation for the signed-in app.
-class AppShell extends StatelessWidget {
+class AppShell extends ConsumerWidget {
   const AppShell({required this.navigationShell, super.key});
 
   final StatefulNavigationShell navigationShell;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    // Loads schedules and re-plans local reminders on sign-in / app start.
+    ref.watch(scheduleControllerProvider);
     return Scaffold(
       body: navigationShell,
       bottomNavigationBar: NavigationBar(

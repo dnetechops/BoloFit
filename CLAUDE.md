@@ -61,7 +61,11 @@ plus steps/sleep from Apple Health / Health Connect and schedule reminders.
 - Session: `core/auth/session_controller.dart` owns token + cached user (secure storage). Any 401 signs out.
   The router redirects purely from `SessionState` (`sessionRedirect`, unit-tested).
 - Log tab: all card edits go through `LogController` (`voice_log/presentation`); models in `voice_log/domain`.
-  After a confirm, invalidate `todayProvider`.
+  After a confirm, invalidate `todayProvider` (and `scheduleControllerProvider` if schedule changes were saved).
+- Reminders are local: the API stores schedules, the phone fires them. `ScheduleController` re-plans ALL reminders
+  after every change (`planReminders`, pure, ≤60 pending for iOS's 64 cap) via `ReminderScheduler`
+  (`flutter_local_notifications`, inexact, no exact-alarm permission). Ask for notification permission only when a
+  reminder is turned on. Sign-out cancels all. Tests get `FakeReminderScheduler` from `pumpApp`.
 - Voice: the mic is behind `VoiceRecorder` (`voice_log/data/voice_recorder.dart`, `record` package: AAC m4a,
   mono 16 kHz, 64 kbps, max 60 s). Tests override `voiceRecorderProvider` with `FakeVoiceRecorder` (`pumpApp`
   does it by default). Delete the clip after upload, success or failure. Audio is never stored, here or on the API.

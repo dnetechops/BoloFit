@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\DayController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\MeController;
+use App\Http\Controllers\Api\V1\ScheduleController;
 use App\Http\Controllers\Api\V1\VoiceLogController;
 use Illuminate\Support\Facades\Route;
 
@@ -30,7 +31,13 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
     // Diary: one local day of confirmed entries. {date} = YYYY-MM-DD or "today".
     Route::get('days/{date}', [DayController::class, 'show']);
 
-    // TODO next: schedules CRUD, health sync (HealthKit/Health Connect batches), dashboard, exercises.
+    // Reminders. The phone schedules local notifications from this list.
+    Route::get('schedules', [ScheduleController::class, 'index']);
+    Route::post('schedules', [ScheduleController::class, 'store']);
+    Route::patch('schedules/{schedule}', [ScheduleController::class, 'update'])->whereNumber('schedule');
+    Route::delete('schedules/{schedule}', [ScheduleController::class, 'destroy'])->whereNumber('schedule');
+
+    // TODO next: health sync (HealthKit/Health Connect batches), dashboard, exercises.
 });
 
 /*

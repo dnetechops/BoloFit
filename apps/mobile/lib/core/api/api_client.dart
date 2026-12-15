@@ -60,6 +60,9 @@ class ApiClient {
     ),
   );
 
+  Future<void> deleteJson(String path) =>
+      _guard(() => dio.delete<Map<String, dynamic>>(path));
+
   Future<Map<String, dynamic>> patchJson(String path, {Object? data}) =>
       _guard(() => dio.patch<Map<String, dynamic>>(path, data: data));
 

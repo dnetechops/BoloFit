@@ -4,6 +4,8 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:bolofit/core/auth/token_storage.dart';
+import 'package:bolofit/features/schedule/data/reminder_scheduler.dart';
+import 'package:bolofit/features/schedule/domain/reminder_plan.dart';
 import 'package:bolofit/features/voice_log/data/voice_recorder.dart';
 import 'package:dio/dio.dart';
 
@@ -202,4 +204,45 @@ class FakeVoiceRecorder implements VoiceRecorder {
 
   @override
   Future<void> dispose() async {}
+}
+
+/// Records what would be scheduled; never touches the notifications plugin.
+class FakeReminderScheduler implements ReminderScheduler {
+  FakeReminderScheduler({this.granted = true, this.grantOnRequest = true});
+
+  bool granted;
+  bool grantOnRequest;
+  int permissionRequests = 0;
+  int cancelAllCalls = 0;
+  List<PlannedReminder> scheduled = const [];
+  String? timezone;
+  final tapController = StreamController<String>.broadcast();
+
+  @override
+  Future<bool> permissionGranted() async => granted;
+
+  @override
+  Future<bool> requestPermission() async {
+    permissionRequests++;
+    if (grantOnRequest) granted = true;
+    return granted;
+  }
+
+  @override
+  Future<void> replaceAll(
+    List<PlannedReminder> reminders, {
+    required String timezone,
+  }) async {
+    scheduled = reminders;
+    this.timezone = timezone;
+  }
+
+  @override
+  Future<void> cancelAll() async {
+    cancelAllCalls++;
+    scheduled = const [];
+  }
+
+  @override
+  Stream<String> get taps => tapController.stream;
 }

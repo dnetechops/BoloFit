@@ -6,6 +6,7 @@ import '../../../core/api/api_exception.dart';
 import '../../../core/auth/session_controller.dart';
 import '../../../core/config/device_timezone.dart';
 import '../../dashboard/presentation/today_controller.dart';
+import '../../schedule/presentation/schedule_controller.dart';
 import '../data/voice_log_repository.dart';
 import '../data/voice_recorder.dart';
 import '../domain/voice_log_draft.dart';
@@ -245,6 +246,10 @@ class LogController extends Notifier<LogState> {
     try {
       await ref.read(voiceLogRepositoryProvider).confirm(s.draft);
       ref.invalidate(todayProvider);
+      if (s.draft.scheduleChanges.any((c) => c.enabled)) {
+        // New schedules from voice: reload and re-plan reminders.
+        ref.invalidate(scheduleControllerProvider);
+      }
       state = const LogComposing();
       return true;
     } on ApiException catch (e) {
