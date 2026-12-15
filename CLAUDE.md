@@ -36,17 +36,16 @@ plus steps/sleep from Apple Health / Health Connect and schedule reminders.
 - Groq key only in `.env`. Never commit secrets. Never log transcripts at info level or above.
 - App database is MySQL 8.4 (`.env.example`, `config/database.php` default, `infra/docker-compose.yml`). Tests use SQLite
   `:memory:` (`phpunit.xml`), so code must be DB-agnostic or document a MySQL requirement. CI runs `migrate:fresh` on MySQL.
-- Gotcha: Laravel treats "food" as uncountable → always name the `foods` table explicitly.
-- Rate limiters live in `AppServiceProvider::boot()`: `voice-log` (10/min, 150/day per user),
-  `login` (5/min per email+IP, 20/min per IP), `register` (10/h per IP),
-  `waitlist` (5/min, 30/day per IP).
-- Responses: API Resources keep Laravel's `{"data": ...}` envelope (only `/health` is flat).
+- Rate limiters live in `AppServiceProvider::boot()`: `voice-log` (10/min, 150/day per user), `login` (5/min per
+  email+IP, 20/min per IP), `register` (10/h per IP), `waitlist` (5/min, 30/day per IP).
+- Responses: API Resources keep Laravel's `{"data": ...}` envelope (only `/health` is flat). Gotcha: always name the `foods` table ("food" is uncountable).
 - Web: a single landing page `/` (sells the app; `/intro` 301s to `/#how`) plus `/privacy` and `/terms`. Static Blade
   (`resources/views/site`), self-hosted font, no JS, no session/cookies.
   `POST /waitlist` (`WaitlistService`): no CSRF/session, honeypot + limit, redirects `/?waitlist=…`; `waitlist:export`.
   Admin `/admin` (session + CSRF, `EnsureAdmin`): accounts in `ADMIN_EMAILS` only. Counts + account details, never
   users' logs (`AdminStats`); Foods editor; `/admin/api` = self-hosted Swagger UI over `openapi.yaml`.
   Legal details come from `config/legal.php` (`LEGAL_*` in `.env`); unset ones render as "[to confirm]".
+  Laws covered: India DPDP, Canada PIPEDA + Quebec Law 25, US state health-data laws (`/consumer-health-privacy`).
 - Users only ever see their own data: scope by `$request->user()`, never by an id from the request.
 - Timezones: run input through `TimezoneNormalizer` (legacy aliases → canonical) and validate with
   `App\Rules\IanaTimezone`. Don't use Laravel's `timezone` rule: it rejects zones phones report.
@@ -63,13 +62,16 @@ plus steps/sleep from Apple Health / Health Connect and schedule reminders.
   recomputed by `FoodMatcher`; synced workouts/sleep are read-only (409 `synced_entry_read_only`). Entry JSON shapes
   live in `{Meal,Exercise,Water,Sleep}EntryResource::shape()`, shared by Day and Dashboard.
 - Account (`AccountService`): `GET /me/export` (JSON, 10/h) and `DELETE /me` (password, tokens + FK cascade, 5/min).
-- Audio MIME is sniffed from the bytes: Android m4a reads as `video/mp4`, WAV as `audio/x-wav`
-  (`StoreVoiceLogRequest::AUDIO_TYPES`). Real fixtures live in `tests/fixtures/audio`. Whisper's silence phrases
-  ("Thank you.") are treated as "heard nothing" (`TranscriptFilter`).
+- Health profile (`app/Services/HealthProfile`): weight/waist history (`body_measurements`, metric, 1/day, newest
+  weight mirrors `users.weight_kg`). Lab results need active consent (`HealthConsentService`, 403
+  `health_consent_required`); withdrawing erases them. `BiomarkerCatalog` has units only, NEVER normal ranges or
+  advice (not a medical device): compare only with the report's own range. Labs never go to Groq, admin or logs.
+- Audio MIME is sniffed (Android m4a = `video/mp4`; `StoreVoiceLogRequest::AUDIO_TYPES`, fixtures in
+  `tests/fixtures/audio`). Whisper silence phrases ("Thank you.") = heard nothing (`TranscriptFilter`).
 
 ## Mobile (apps/mobile)
 - `flutter_riverpod` state, `go_router` routing, `dio` HTTP, `flutter_secure_storage` token. Lints: `flutter_lints`, zero issues.
-- Material is imported from `package:material_ui/material_ui.dart` (Flutter 3.50+).
+  Material comes from `package:material_ui/material_ui.dart` (Flutter 3.50+).
 - Feature-first: `lib/features/<feature>/{data,domain,presentation}`; shared code in `lib/core/{api,auth,config,widgets}`; app shell in `lib/app/`.
 - No business logic in widgets. Repositories in `data/`, models in `domain/`, screens/widgets/controllers in `presentation/`.
 - All HTTP through `core/api/api_client.dart`; repositories throw only `ApiException` subtypes.
@@ -77,10 +79,11 @@ plus steps/sleep from Apple Health / Health Connect and schedule reminders.
 - Session: `core/auth/session_controller.dart` owns token + cached user. Any 401 signs out. Router redirects from `SessionState`.
 - Today + Week (`features/history`) edit entries in sheets (`entry_editors.dart`) via `EntryEditController`; every
   write invalidates `todayProvider` + `invalidateHistory(ref)` (also logs, health sync). Synced workouts are read-only.
-- Profile → Privacy & data (`features/account`): policy summary (`privacyPoints`, must match the website),
-  export via the share sheet, delete account. Share sheet + browser sit behind `DeviceActions` (fake in `pumpApp`).
-- Log tab: all card edits go through `LogController` (`voice_log/presentation`); models in `voice_log/domain`.
-  After a confirm, invalidate `todayProvider` (and `scheduleControllerProvider` if schedule changes were saved).
+- Profile → Health profile (`features/health_profile`): weight (kg/lb by region), labs behind `ConsentSheet`.
+- Profile → Privacy & data (`features/account`): `privacyPoints` (must match the website), export, delete account.
+  Share sheet + browser sit behind `DeviceActions` (fake in `pumpApp`).
+- Log tab: card edits go through `LogController` (`voice_log/presentation`). After a confirm, invalidate
+  `todayProvider` + history (and `scheduleControllerProvider` if schedule changes were saved).
 - Reminders are local: the API stores schedules, the phone fires them. `ScheduleController` re-plans ALL reminders
   after every change (`planReminders`, pure, ≤60 pending for iOS's 64 cap) via `ReminderScheduler`
   (`flutter_local_notifications`, inexact, no exact-alarm permission). Ask for notification permission only when a
@@ -92,14 +95,11 @@ plus steps/sleep from Apple Health / Health Connect and schedule reminders.
 - Voice: the mic is behind `VoiceRecorder` (`voice_log/data/voice_recorder.dart`, `record` package: AAC m4a,
   mono 16 kHz, 64 kbps, max 60 s). Tests override `voiceRecorderProvider` with `FakeVoiceRecorder` (`pumpApp`
   does it by default). Delete the clip after upload, success or failure. Audio is never stored, here or on the API.
-- Forms: show server 422s with `InputDecoration.errorText` + `serverFieldError()`. Never `forceErrorText`:
-  it fails `validate()` and blocks resubmitting.
-- Config via `--dart-define`: `API_BASE_URL` (defaults: Android emulator `http://10.0.2.2:8000/api/v1`,
-  iOS simulator `http://localhost:8000/api/v1`) and `APP_NAME`.
+- Forms: server 422s via `InputDecoration.errorText` + `serverFieldError()`. Never `forceErrorText` (blocks resubmit).
+- Config via `--dart-define`: `API_BASE_URL` (default emulator/simulator localhost `:8000/api/v1`) and `APP_NAME`.
 - Material 3, one theme file: `lib/app/theme.dart`, colours from the generated palette.
-- Icons/splash: replace PNGs in `assets/branding/`, then `dart run flutter_launcher_icons` and
-  `dart run flutter_native_splash:create`. After icons, revert any `project.pbxproj` change
-  (the tool clobbers `ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS`).
+- Icons/splash: replace PNGs in `assets/branding/`, run `dart run flutter_launcher_icons` + `flutter_native_splash:create`,
+  then revert any `project.pbxproj` change (the tool clobbers a Swift asset-symbol setting).
 
 ## Checks (run before every commit)
 ```bash

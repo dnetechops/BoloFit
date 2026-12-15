@@ -144,6 +144,7 @@
             <a href="{{ route('home') }}#how">How it works</a>
             <a href="{{ route('privacy') }}">Privacy</a>
             <a href="{{ route('terms') }}">Terms</a>
+            <a href="{{ route('consumer-health') }}">Consumer Health Data Privacy</a>
         </nav>
     </div>
 </footer>

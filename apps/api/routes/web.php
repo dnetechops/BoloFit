@@ -30,6 +30,8 @@ Route::withoutMiddleware([
     Route::permanentRedirect('/intro', '/#how')->name('intro');
     Route::view('/privacy', 'site.privacy')->name('privacy');
     Route::view('/terms', 'site.terms')->name('terms');
+    // US state consumer health data laws (Washington MHMDA, Nevada SB 370) want a separate, linked policy.
+    Route::view('/consumer-health-privacy', 'site.consumer-health')->name('consumer-health');
     Route::post('/waitlist', [WaitlistController::class, 'store'])->middleware('throttle:waitlist')->name('waitlist.store');
 });
 

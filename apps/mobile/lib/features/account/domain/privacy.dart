@@ -37,6 +37,11 @@ const privacyPoints = <(String, String)>[
         "phone's settings.",
   ),
   (
+    'Lab results',
+    'Off until you agree. Only you see them, they never go to our AI '
+        'provider, and turning them off erases them.',
+  ),
+  (
     'Who processes it',
     'Groq turns your words into a log entry. We never sell your data or use '
         'it for ads.',

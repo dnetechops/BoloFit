@@ -61,6 +61,11 @@ void main() {
       'data': {'format_version': 1, 'meals': <Object>[]},
     });
 
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('privacy-export')),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
     await tester.tap(find.byKey(const Key('privacy-export')));
     await tester.pumpAndSettle();
 
@@ -74,6 +79,11 @@ void main() {
     final (api, device, _) = await _openPrivacy(tester);
     api.on('GET /me/export', 429, {'message': 'Too Many Attempts.'});
 
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('privacy-export')),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
     await tester.tap(find.byKey(const Key('privacy-export')));
     await tester.pumpAndSettle();
 

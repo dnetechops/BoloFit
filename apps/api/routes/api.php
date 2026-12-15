@@ -1,11 +1,14 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\BodyMeasurementController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\DayController;
 use App\Http\Controllers\Api\V1\ExerciseController;
 use App\Http\Controllers\Api\V1\HealthController;
+use App\Http\Controllers\Api\V1\HealthProfileController;
 use App\Http\Controllers\Api\V1\HealthSyncController;
+use App\Http\Controllers\Api\V1\LabResultController;
 use App\Http\Controllers\Api\V1\MealController;
 use App\Http\Controllers\Api\V1\MeController;
 use App\Http\Controllers\Api\V1\ScheduleController;
@@ -57,6 +60,20 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
         Route::post('workouts', [HealthSyncController::class, 'workouts']);
         Route::post('sleep', [HealthSyncController::class, 'sleep']);
     });
+
+    // Health profile (M10). Weight/waist history needs no extra consent; lab results need the
+    // user's separate, explicit consent (403 health_consent_required). Withdrawing erases them.
+    Route::get('biomarkers', [HealthProfileController::class, 'biomarkers']);
+    Route::get('health-profile/consent', [HealthProfileController::class, 'consent']);
+    Route::post('health-profile/consent', [HealthProfileController::class, 'grant']);
+    Route::delete('health-profile/consent', [HealthProfileController::class, 'withdraw']);
+    Route::get('lab-results', [LabResultController::class, 'index']);
+    Route::post('lab-results', [LabResultController::class, 'store']);
+    Route::patch('lab-results/{id}', [LabResultController::class, 'update'])->whereNumber('id');
+    Route::delete('lab-results/{id}', [LabResultController::class, 'destroy'])->whereNumber('id');
+    Route::get('body-measurements', [BodyMeasurementController::class, 'index']);
+    Route::post('body-measurements', [BodyMeasurementController::class, 'store']);
+    Route::delete('body-measurements/{id}', [BodyMeasurementController::class, 'destroy'])->whereNumber('id');
 
     // Fix or remove a saved entry. Synced workouts and sleep are read-only (409).
     foreach ([

@@ -40,6 +40,14 @@ class AccountExportResource extends JsonResource
                 'confirmed' => $v->confirmed,
                 'created_at' => $at($v->created_at),
             ])->values(),
+            'body_measurements' => $d['body_measurements']->map(fn ($m) => BodyMeasurementResource::shape($m))->values(),
+            'lab_results' => $d['lab_results']->map(fn ($r) => LabResultResource::shape($r))->values(),
+            'health_consents' => $d['health_consents']->map(fn ($c) => [
+                'purpose' => $c->purpose,
+                'policy_version' => $c->policy_version,
+                'granted_at' => $at($c->granted_at),
+                'withdrawn_at' => $at($c->withdrawn_at),
+            ])->values(),
         ];
     }
 }

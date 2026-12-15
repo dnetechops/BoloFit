@@ -7,6 +7,7 @@ return [
     'address' => env('LEGAL_ADDRESS'),
     'email' => env('LEGAL_EMAIL'),                 // privacy + support contact
     'grievance_officer' => env('LEGAL_GRIEVANCE_OFFICER'), // DPDP (India)
+    'privacy_officer' => env('LEGAL_PRIVACY_OFFICER'),     // PIPEDA / Quebec Law 25 (Canada)
     'governing_law' => env('LEGAL_GOVERNING_LAW'), // e.g. "the laws of India"
     'hosting' => env('LEGAL_HOSTING_PROVIDER'),
     'effective_date' => env('LEGAL_EFFECTIVE_DATE', '2026-12-15'),

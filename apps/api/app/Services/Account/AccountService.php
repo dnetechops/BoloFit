@@ -2,6 +2,9 @@
 
 namespace App\Services\Account;
 
+use App\Models\BodyMeasurement;
+use App\Models\HealthConsent;
+use App\Models\LabResult;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -27,6 +30,9 @@ class AccountService
             'schedules' => $user->schedules()->orderBy('id')->get(),
             'daily_metrics' => $user->dailyMetrics()->orderByDesc('day')->get(),
             'voice_logs' => $user->voiceLogs()->orderByDesc('created_at')->orderByDesc('id')->get(),
+            'body_measurements' => BodyMeasurement::where('user_id', $user->id)->orderByDesc('measured_on')->orderBy('kind')->get(),
+            'lab_results' => LabResult::where('user_id', $user->id)->orderByDesc('taken_on')->orderByDesc('id')->get(),
+            'health_consents' => HealthConsent::where('user_id', $user->id)->orderByDesc('granted_at')->get(),
         ];
     }
 

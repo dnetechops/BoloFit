@@ -55,3 +55,26 @@ it('marks unset legal details as to confirm, and shows them once set', function 
 it('links privacy and terms from every page footer', function (string $path) {
     $this->get($path)->assertSee(route('privacy'), false)->assertSee(route('terms'), false);
 })->with(['/', '/privacy', '/terms']);
+
+it('covers lab results, consent and all three countries in the privacy policy', function () {
+    $this->get('/privacy')->assertOk()
+        ->assertSee('Lab results and weight history')
+        ->assertSee('Separate consent')
+        ->assertSee('Law 25')
+        ->assertSee('My Health My Data Act')
+        ->assertSee('Health Breach Notification Rule')
+        ->assertSee(route('consumer-health'), false)
+        ->assertSee('[to confirm: privacy officer name]');
+});
+
+it('serves the US consumer health data policy, linked from every footer', function (string $path) {
+    $this->get($path)->assertOk()->assertSee(route('consumer-health'), false);
+})->with(['/', '/privacy', '/terms', '/consumer-health-privacy']);
+
+it('says in the terms that lab results are not interpreted', function () {
+    $this->get('/terms')->assertSee('it does not interpret them');
+    $this->get('/consumer-health-privacy')
+        ->assertSee('Consumer Health Data Privacy Policy')
+        ->assertSee('not lab results')
+        ->assertSee('Appeal');
+});
