@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Health App API
-  version: 0.1.0
+  version: 0.2.0
 servers:
   - url: http://localhost:8000/api/v1
 security:
@@ -11,6 +11,45 @@ components:
     bearer:
       type: http
       scheme: bearer
+  schemas:
+    User:
+      type: object
+      required: [id, name, email, timezone, height_cm, weight_kg, date_of_birth, sex, daily_water_goal_ml, daily_step_goal, created_at]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        email: { type: string, format: email }
+        timezone: { type: string, example: Asia/Kolkata }
+        height_cm: { type: [number, "null"], minimum: 50, maximum: 272 }
+        weight_kg: { type: [number, "null"], minimum: 20, maximum: 400 }
+        date_of_birth: { type: [string, "null"], format: date }
+        sex: { type: [string, "null"], enum: [female, male, other, null] }
+        daily_water_goal_ml: { type: integer, minimum: 250, maximum: 10000, default: 2500 }
+        daily_step_goal: { type: integer, minimum: 500, maximum: 100000, default: 8000 }
+        created_at: { type: string, format: date-time }
+    AuthToken:
+      type: object
+      required: [token, token_type, user]
+      properties:
+        token: { type: string, description: "Sanctum token. Send as Authorization: Bearer <token>." }
+        token_type: { type: string, enum: [Bearer] }
+        user: { $ref: "#/components/schemas/User" }
+    ValidationError:
+      type: object
+      required: [message, errors]
+      properties:
+        message: { type: string }
+        errors:
+          type: object
+          additionalProperties: { type: array, items: { type: string } }
+  responses:
+    Unauthorized: { description: Missing or invalid token }
+    ValidationFailed:
+      description: Validation failed
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ValidationError" }
+    TooManyRequests: { description: Rate limited (see Retry-After header) }
 paths:
   /health:
     get:
@@ -28,6 +67,95 @@ paths:
                   status: { type: string, example: ok }
                   app: { type: string, example: BoloFit }
                   version: { type: string, example: 0.1.0 }
+  /auth/register:
+    post:
+      summary: Create an account and get a token
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, password, timezone]
+              properties:
+                name: { type: string, maxLength: 100 }
+                email: { type: string, format: email }
+                password: { type: string, minLength: 8 }
+                timezone: { type: string, description: IANA zone from the device }
+                device_name: { type: string, description: Token label }
+      responses:
+        "201":
+          description: Registered
+          content:
+            application/json:
+              schema: { type: object, properties: { data: { $ref: "#/components/schemas/AuthToken" } } }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+  /auth/login:
+    post:
+      summary: Exchange email + password for a token
+      description: Throttled to 5/min per email+IP and 20/min per IP. Bad credentials return 422 on `email`.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string }
+                device_name: { type: string }
+      responses:
+        "200":
+          description: Logged in
+          content:
+            application/json:
+              schema: { type: object, properties: { data: { $ref: "#/components/schemas/AuthToken" } } }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+  /auth/logout:
+    post:
+      summary: Revoke the token used for this request
+      responses:
+        "204": { description: Logged out }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+  /me:
+    get:
+      summary: The signed-in user's profile
+      responses:
+        "200":
+          description: Profile
+          content:
+            application/json:
+              schema: { type: object, properties: { data: { $ref: "#/components/schemas/User" } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+    patch:
+      summary: Update profile fields (all optional; nullable ones accept null to clear)
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string, maxLength: 100 }
+                timezone: { type: string }
+                height_cm: { type: [number, "null"] }
+                weight_kg: { type: [number, "null"] }
+                date_of_birth: { type: [string, "null"], format: date }
+                sex: { type: [string, "null"], enum: [female, male, other, null] }
+                daily_water_goal_ml: { type: integer }
+                daily_step_goal: { type: integer }
+      responses:
+        "200":
+          description: Updated profile
+          content:
+            application/json:
+              schema: { type: object, properties: { data: { $ref: "#/components/schemas/User" } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
   /voice-logs:
     post:
       summary: Parse a voice or text log into a draft
@@ -52,4 +180,4 @@ paths:
         - { name: id, in: path, required: true, schema: { type: integer } }
       responses:
         "201": { description: Saved }
-  # TODO: /auth, /schedules, /health-sync, /dashboard, /meals, /exercises, /profile
+  # TODO: /schedules, /health-sync, /dashboard, /meals, /exercises

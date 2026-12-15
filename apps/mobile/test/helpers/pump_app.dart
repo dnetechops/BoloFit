@@ -1,0 +1,44 @@
+import 'package:bolofit/app/app.dart';
+import 'package:bolofit/core/api/api_client.dart';
+import 'package:bolofit/core/auth/token_storage.dart';
+import 'package:bolofit/core/config/device_timezone.dart';
+import 'package:bolofit/core/config/env.dart';
+import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'fakes.dart';
+
+const testEnv = Env(apiBaseUrl: 'http://api.test/api/v1', appName: 'BoloFit');
+
+/// Boots the real app (router, session, API client) against a fake HTTP layer.
+Future<void> pumpApp(
+  WidgetTester tester, {
+  required FakeApi api,
+  required MemorySessionStorage storage,
+  String deviceTimezone = 'Asia/Kolkata',
+}) async {
+  tester.view.physicalSize = const Size(1080, 2400);
+  tester.view.devicePixelRatio = 2.5;
+  addTearDown(tester.view.reset);
+
+  api.on('GET /health', 200, {
+    'status': 'ok',
+    'app': 'BoloFit',
+    'version': '0.2.0',
+  });
+
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        envProvider.overrideWithValue(testEnv),
+        sessionStorageProvider.overrideWithValue(storage),
+        dioProvider.overrideWithValue(Dio()..httpClientAdapter = api),
+        deviceTimezoneProvider.overrideWith((ref) async => deviceTimezone),
+      ],
+      child: const App(),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
