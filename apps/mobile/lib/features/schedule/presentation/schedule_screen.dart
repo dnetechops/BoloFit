@@ -88,6 +88,14 @@ class _ScheduleList extends ConsumerWidget {
               style: TextStyle(color: Theme.of(context).colorScheme.error),
             ),
           ),
+        const Padding(
+          padding: EdgeInsets.fromLTRB(16, 12, 16, 4),
+          child: Text(
+            "Smart reminders: if you've already logged it today, that "
+            "day's reminder stays quiet.",
+            key: Key('smart-reminders-note'),
+          ),
+        ),
         for (final s in list) _ScheduleTile(s),
       ],
     );
@@ -103,11 +111,27 @@ class _ScheduleTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final s = schedule;
     final muted = !s.active;
+    final skipped = ref.watch(skippedTodayProvider)[s.id];
     return ListTile(
       key: Key('schedule-${s.id}'),
       leading: Icon(typeIcon(s.type)),
       title: Text(s.label),
-      subtitle: Text(s.summary),
+      subtitle: skipped == null
+          ? Text(s.summary)
+          : Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(text: '${s.summary}\n'),
+                  TextSpan(
+                    text: '✓ Skipped today: $skipped',
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
+                  ),
+                ],
+              ),
+              key: Key('schedule-skipped-${s.id}'),
+            ),
       enabled: true,
       textColor: muted ? Theme.of(context).disabledColor : null,
       iconColor: muted ? Theme.of(context).disabledColor : null,

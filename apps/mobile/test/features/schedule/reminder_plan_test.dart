@@ -73,6 +73,45 @@ void main() {
     });
   });
 
+  group('planReminders with today', () {
+    // Tuesday 15 Dec 2026, 09:00.
+    final now = DateTime(2026, 12, 15, 9);
+
+    test('repeats start tomorrow; today gets a one-off if still ahead', () {
+      final plan = planReminders([
+        sched(1),
+        sched(2, label: 'Breakfast', time: '08:00'),
+      ], now: now);
+      expect(
+        [for (final r in plan.reminders) (r.id, r.once, r.startDay?.day)],
+        [(18, true, 15), (10, false, 16), (20, false, 16)],
+      );
+      expect(plan.reminders.first.weekday, DateTime.tuesday);
+    });
+
+    test('done today: no one-off, tomorrow untouched', () {
+      final plan = planReminders([sched(1)], now: now, doneToday: {1});
+      expect([for (final r in plan.reminders) r.id], [10]);
+    });
+
+    test('not on today\'s days: no one-off', () {
+      final plan = planReminders([
+        sched(1, days: ['mon']),
+      ], now: now);
+      expect([for (final r in plan.reminders) r.id], [11]);
+    });
+
+    test('one-offs count toward the OS limit', () {
+      // 10 schedules x 6 days = 60, plus a one-off each: only 8 fit (56).
+      final plan = planReminders([
+        for (var i = 1; i <= 10; i++)
+          sched(i, days: const ['mon', 'tue', 'wed', 'thu', 'fri', 'sat']),
+      ], now: now);
+      expect(plan.reminders.length, lessThanOrEqualTo(60));
+      expect(plan.dropped, greaterThan(0));
+    });
+  });
+
   test('describeDays', () {
     expect(describeDays(weekdays), 'Every day');
     expect(describeDays(workdays), 'Weekdays');
@@ -143,6 +182,22 @@ void main() {
         nextInstance(at(7, 0, weekday: DateTime.tuesday), now),
         tz.TZDateTime(kolkata, 2026, 12, 22, 7),
       );
+    });
+
+    test('never before startDay', () {
+      final kolkata = tz.getLocation('Asia/Kolkata');
+      final now = tz.TZDateTime(kolkata, 2026, 12, 15, 9);
+      final r = PlannedReminder(
+        id: 1,
+        scheduleId: 1,
+        weekday: null,
+        hour: 13,
+        minute: 0,
+        title: 't',
+        body: 'b',
+        startDay: DateTime(2026, 12, 16),
+      );
+      expect(nextInstance(r, now), tz.TZDateTime(kolkata, 2026, 12, 16, 13));
     });
 
     test('keeps wall-clock time across a DST change', () {

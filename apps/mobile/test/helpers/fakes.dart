@@ -156,6 +156,7 @@ Map<String, dynamic> dashboardJson({
   List<Map<String, dynamic>> exercises = const [],
   Map<String, dynamic>? nextReminder,
   String? healthSyncedAt,
+  List<Map<String, dynamic>> water = const [],
 }) => {
   'date': '2026-12-15',
   'timezone': 'Asia/Kolkata',
@@ -171,6 +172,7 @@ Map<String, dynamic> dashboardJson({
   'exercises': exercises,
   'next_reminder': nextReminder,
   'health_synced_at': healthSyncedAt,
+  'water': water,
 };
 
 /// Stands in for HealthKit / Health Connect. Records reads; returns canned data.

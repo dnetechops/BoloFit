@@ -1,6 +1,7 @@
 import 'package:bolofit/app/app.dart';
 import 'package:bolofit/core/api/api_client.dart';
 import 'package:bolofit/core/auth/token_storage.dart';
+import 'package:bolofit/core/config/clock.dart';
 import 'package:bolofit/core/config/device_timezone.dart';
 import 'package:bolofit/core/config/env.dart';
 import 'package:bolofit/features/account/data/device_actions.dart';
@@ -28,6 +29,8 @@ Future<void> pumpApp(
   FakeHealthSource? health,
   MemoryHealthSyncStore? healthStore,
   FakeDeviceActions? device,
+  // Late in the day so no one-off "today" reminders are left to plan.
+  DateTime? now,
 }) async {
   tester.view.physicalSize = const Size(1080, 2400);
   tester.view.devicePixelRatio = 2.5;
@@ -58,6 +61,9 @@ Future<void> pumpApp(
         sessionStorageProvider.overrideWithValue(storage),
         dioProvider.overrideWithValue(Dio()..httpClientAdapter = api),
         deviceTimezoneProvider.overrideWith((ref) async => deviceTimezone),
+        clockProvider.overrideWithValue(
+          () => now ?? DateTime(2026, 12, 15, 23, 59),
+        ),
         // Never touch the real microphone plugin in tests.
         voiceRecorderProvider.overrideWithValue(
           recorder ?? FakeVoiceRecorder(),
