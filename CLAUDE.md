@@ -61,6 +61,7 @@ plus steps/sleep from Apple Health / Health Connect and schedule reminders.
 - Edits: `PATCH`/`DELETE /{meals,exercises,water,sleep}/{id}` via `EntryEditor` (`app/Services/Diary`). Meal kcal is
   recomputed by `FoodMatcher`; synced workouts/sleep are read-only (409 `synced_entry_read_only`). Entry JSON shapes
   live in `{Meal,Exercise,Water,Sleep}EntryResource::shape()`, shared by Day and Dashboard.
+- Account (`AccountService`): `GET /me/export` (JSON, 10/h) and `DELETE /me` (password, tokens + FK cascade, 5/min).
 - Audio MIME is sniffed from the bytes: Android m4a reads as `video/mp4`, WAV as `audio/x-wav`
   (`StoreVoiceLogRequest::AUDIO_TYPES`). Real fixtures live in `tests/fixtures/audio`. Whisper's silence phrases
   ("Thank you.") are treated as "heard nothing" (`TranscriptFilter`).
@@ -76,6 +77,8 @@ plus steps/sleep from Apple Health / Health Connect and schedule reminders.
   The router redirects purely from `SessionState` (`sessionRedirect`, unit-tested).
 - Today edits saved entries in bottom sheets (`dashboard/presentation/entry_editors.dart`) through
   `EntryEditController` → `EntryRepository`; it invalidates `todayProvider`. Synced workouts are read-only.
+- Profile → Privacy & data (`features/account`): policy summary (`privacyPoints`, must match the website),
+  export via the share sheet, delete account. Share sheet + browser sit behind `DeviceActions` (fake in `pumpApp`).
 - Log tab: all card edits go through `LogController` (`voice_log/presentation`); models in `voice_log/domain`.
   After a confirm, invalidate `todayProvider` (and `scheduleControllerProvider` if schedule changes were saved).
 - Reminders are local: the API stores schedules, the phone fires them. `ScheduleController` re-plans ALL reminders

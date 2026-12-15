@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:bolofit/core/auth/token_storage.dart';
+import 'package:bolofit/features/account/data/device_actions.dart';
 import 'package:bolofit/features/health_sync/data/health_source.dart';
 import 'package:bolofit/features/health_sync/data/health_sync_store.dart';
 import 'package:bolofit/features/health_sync/domain/health_records.dart';
@@ -321,4 +322,21 @@ class FakeReminderScheduler implements ReminderScheduler {
 
   @override
   Stream<String> get taps => tapController.stream;
+}
+
+/// Stands in for the share sheet and browser. Records what was shared/opened.
+class FakeDeviceActions implements DeviceActions {
+  final shared = <(String, String)>[];
+  final opened = <Uri>[];
+  bool canOpen = true;
+
+  @override
+  Future<void> shareJson(String fileName, String json) async =>
+      shared.add((fileName, json));
+
+  @override
+  Future<bool> openUrl(Uri url) async {
+    opened.add(url);
+    return canOpen;
+  }
 }

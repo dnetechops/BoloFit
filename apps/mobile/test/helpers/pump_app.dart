@@ -3,6 +3,7 @@ import 'package:bolofit/core/api/api_client.dart';
 import 'package:bolofit/core/auth/token_storage.dart';
 import 'package:bolofit/core/config/device_timezone.dart';
 import 'package:bolofit/core/config/env.dart';
+import 'package:bolofit/features/account/data/device_actions.dart';
 import 'package:bolofit/features/health_sync/data/health_source.dart';
 import 'package:bolofit/features/health_sync/data/health_sync_store.dart';
 import 'package:bolofit/features/schedule/data/reminder_scheduler.dart';
@@ -26,6 +27,7 @@ Future<void> pumpApp(
   FakeReminderScheduler? reminders,
   FakeHealthSource? health,
   MemoryHealthSyncStore? healthStore,
+  FakeDeviceActions? device,
 }) async {
   tester.view.physicalSize = const Size(1080, 2400);
   tester.view.devicePixelRatio = 2.5;
@@ -65,6 +67,8 @@ Future<void> pumpApp(
         healthSyncStoreProvider.overrideWithValue(
           healthStore ?? MemoryHealthSyncStore(),
         ),
+        // Never open the real share sheet or browser in tests.
+        deviceActionsProvider.overrideWithValue(device ?? FakeDeviceActions()),
       ],
       child: const App(),
     ),

@@ -99,7 +99,7 @@
     <li>nominate someone to exercise your rights if you die or become incapacitated (India);</li>
     <li>have a grievance addressed (section 12).</li>
 </ul>
-<p>To make a request, email <x-legal key="email" label="privacy contact email" /> from your account email. We reply within 30 days. In-app export and account deletion are coming soon. If you're not satisfied, you can complain to the Data Protection Board of India or the Office of the Privacy Commissioner of Canada.</p>
+<p>To make a request, email <x-legal key="email" label="privacy contact email" /> from your account email. We reply within 30 days. You can also do two of these yourself in the app, under Profile → Privacy &amp; data: <strong>Export my data</strong> gives you a copy of everything you logged, and <strong>Delete account</strong> removes your account and all its data straight away. If you're not satisfied, you can complain to the Data Protection Board of India or the Office of the Privacy Commissioner of Canada.</p>
 
 <h2 id="children">10. Children</h2>
 <p>{{ config('app.name') }} is not meant for anyone under 18, and we don't knowingly collect data from children. If you think a child has signed up, contact us and we'll delete the account.</p>

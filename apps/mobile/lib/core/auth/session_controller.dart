@@ -91,6 +91,9 @@ class SessionController extends Notifier<SessionState> {
     await _clear();
   }
 
+  /// The server already deleted the account and its tokens: forget it locally.
+  Future<void> accountDeleted() => _clear();
+
   /// Called by the API client on any 401.
   Future<void> handleUnauthorized() async {
     if (state is SignedIn) await _clear();

@@ -27,6 +27,9 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
     Route::post('auth/logout', [AuthController::class, 'logout']);
     Route::get('me', [MeController::class, 'show']);
     Route::patch('me', [MeController::class, 'update']);
+    // Privacy rights: export everything, or delete the account (password again).
+    Route::get('me/export', [MeController::class, 'export'])->middleware('throttle:export');
+    Route::delete('me', [MeController::class, 'destroy'])->middleware('throttle:account-delete');
 
     // Voice/text logging. Throttled: every call costs Groq tokens.
     Route::middleware('throttle:voice-log')->group(function () {
