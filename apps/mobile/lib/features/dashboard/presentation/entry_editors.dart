@@ -41,19 +41,23 @@ Future<void> showWaterEditor(BuildContext context, LoggedWater w) => _sheet(
   ),
 );
 
-Future<void> showSleepEditor(BuildContext context, int id, double hours) =>
-    _sheet(
-      context,
-      AmountEditor(
-        title: 'Sleep last night',
-        kind: 'sleep',
-        id: id,
-        initial: formatNumber(hours),
-        suffix: 'hours',
-        field: 'hours',
-        validator: validateSleepHours,
-      ),
-    );
+Future<void> showSleepEditor(
+  BuildContext context,
+  int id,
+  double hours, {
+  String title = 'Sleep last night',
+}) => _sheet(
+  context,
+  AmountEditor(
+    title: title,
+    kind: 'sleep',
+    id: id,
+    initial: formatNumber(hours),
+    suffix: 'hours',
+    field: 'hours',
+    validator: validateSleepHours,
+  ),
+);
 
 /// Shared save/delete plumbing: spinner, server errors, close on success.
 mixin _EditorState<T extends ConsumerStatefulWidget> on ConsumerState<T> {

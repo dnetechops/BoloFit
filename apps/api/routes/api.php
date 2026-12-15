@@ -39,6 +39,8 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
 
     // Diary: one local day of confirmed entries. {date} = YYYY-MM-DD or "today".
     Route::get('days/{date}', [DayController::class, 'show']);
+    // History: daily totals for the Monday-Sunday week holding {date} (YYYY-MM-DD or "today").
+    Route::get('weeks/{date}', [DayController::class, 'week']);
 
     // Reminders. The phone schedules local notifications from this list.
     Route::get('schedules', [ScheduleController::class, 'index']);

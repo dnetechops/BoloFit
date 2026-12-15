@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Health App API
-  version: 0.8.0
+  version: 0.9.0
 servers:
   - url: http://localhost:8000/api/v1
 security:
@@ -188,6 +188,44 @@ components:
               hours: { type: number }
               logged_at: { type: string, format: date-time }
               source: { type: string, enum: [manual, healthkit, health_connect], description: "Added in 0.7.0" }
+    Week:
+      type: object
+      description: >-
+        Daily totals for the Monday-Sunday week (profile timezone). Sleep follows the Today rule
+        (a synced night wins over a voice-logged one); steps are the highest source for the day.
+        Averages count only days with data (null if none).
+      properties:
+        start: { type: string, format: date, example: "2026-12-14" }
+        end: { type: string, format: date, example: "2026-12-20" }
+        timezone: { type: string, example: Asia/Kolkata }
+        is_current: { type: boolean, description: True when the week holds today }
+        water_goal_ml: { type: integer }
+        step_goal: { type: integer }
+        days:
+          type: array
+          minItems: 7
+          maxItems: 7
+          items:
+            type: object
+            properties:
+              date: { type: string, format: date }
+              future: { type: boolean }
+              kcal_in: { type: integer }
+              kcal_incomplete: { type: boolean }
+              meals: { type: integer }
+              water_ml: { type: integer }
+              exercise_min: { type: integer }
+              sleep_hours: { type: number, nullable: true }
+              steps: { type: integer, nullable: true }
+              active_kcal: { type: integer, nullable: true }
+        averages:
+          type: object
+          properties:
+            kcal_in: { type: number, nullable: true }
+            water_ml: { type: number, nullable: true }
+            steps: { type: number, nullable: true }
+            sleep_hours: { type: number, nullable: true }
+            exercise_min: { type: number, nullable: true }
     Schedule:
       type: object
       description: >
@@ -561,6 +599,23 @@ paths:
           content:
             application/json:
               schema: { type: object, properties: { data: { $ref: "#/components/schemas/Day" } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+  /weeks/{date}:
+    get:
+      summary: Daily totals for the Monday-Sunday week holding a date
+      parameters:
+        - name: date
+          in: path
+          required: true
+          description: Any YYYY-MM-DD in the week, or "today" in the user's profile timezone
+          schema: { type: string, example: today }
+      responses:
+        "200":
+          description: The week
+          content:
+            application/json:
+              schema: { type: object, properties: { data: { $ref: "#/components/schemas/Week" } } }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "422": { $ref: "#/components/responses/ValidationFailed" }
   /schedules:

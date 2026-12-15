@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Services\Diary\DayService;
 use App\Services\Schedule\ScheduleService;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
 
 /**
  * Everything the Today screen shows, in one call: what the user logged today (DayService),
@@ -51,8 +52,8 @@ class DashboardService
         if ($entries->isEmpty()) {
             return null;
         }
+        $use = self::pickNight($entries);
         $synced = $entries->where('source', '!=', 'manual');
-        $use = $synced->isNotEmpty() ? $synced : $entries;
 
         return [
             'hours' => round((float) $use->sum(fn ($s) => (float) $s->hours), 2),
@@ -62,5 +63,16 @@ class DashboardService
             // Editable only when it is one entry the user logged here (synced sleep is read-only).
             'id' => $use->count() === 1 && $synced->isEmpty() ? $use->first()->id : null,
         ];
+    }
+
+    /**
+     * Which of a day's sleep entries count. If the phone synced any, only those: a voice
+     * "slept 7 hours" on top of the watch's night would double it. Shared with WeekService.
+     */
+    public static function pickNight(Collection $entries): Collection
+    {
+        $synced = $entries->where('source', '!=', 'manual');
+
+        return $synced->isNotEmpty() ? $synced : $entries;
     }
 }

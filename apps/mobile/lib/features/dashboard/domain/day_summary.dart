@@ -1,3 +1,5 @@
+import 'dashboard.dart';
+
 /// One local day of confirmed entries (`Day` in openapi.yaml).
 class DaySummary {
   const DaySummary({
@@ -10,6 +12,8 @@ class DaySummary {
     required this.sleepHours,
     required this.meals,
     required this.exercises,
+    this.water = const [],
+    this.sleep = const [],
   });
 
   factory DaySummary.fromJson(Map<String, dynamic> json) {
@@ -30,6 +34,14 @@ class DaySummary {
         for (final e in json['exercises'] as List)
           LoggedExercise.fromJson(e as Map<String, dynamic>),
       ],
+      water: [
+        for (final w in json['water'] as List? ?? const [])
+          LoggedWater.fromJson(w as Map<String, dynamic>),
+      ],
+      sleep: [
+        for (final s in json['sleep'] as List? ?? const [])
+          LoggedSleep.fromJson(s as Map<String, dynamic>),
+      ],
     );
   }
 
@@ -42,9 +54,32 @@ class DaySummary {
   final double sleepHours;
   final List<LoggedMeal> meals;
   final List<LoggedExercise> exercises;
+  final List<LoggedWater> water;
+  final List<LoggedSleep> sleep;
 
   bool get isEmpty =>
       meals.isEmpty && exercises.isEmpty && waterMl == 0 && sleepHours == 0;
+}
+
+/// One saved night. Synced ones are read-only.
+class LoggedSleep {
+  const LoggedSleep({
+    required this.id,
+    required this.hours,
+    this.source = 'manual',
+  });
+
+  factory LoggedSleep.fromJson(Map<String, dynamic> j) => LoggedSleep(
+    id: j['id'] as int,
+    hours: (j['hours'] as num).toDouble(),
+    source: j['source'] as String? ?? 'manual',
+  );
+
+  final int id;
+  final double hours;
+  final String source;
+
+  bool get synced => source == 'healthkit' || source == 'health_connect';
 }
 
 class LoggedMeal {
