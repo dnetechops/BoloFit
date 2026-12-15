@@ -5,7 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', config('app.name'))</title>
     <meta name="description" content="@yield('description', 'Log meals, workouts, water and sleep in one sentence. English, Hindi or Hinglish.')">
-    <link rel="icon" type="image/png" href="/images/app-icon.png">
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png">
+    <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+    <meta name="theme-color" content="#0E9F6E">
     <style>
         /* Colours from design/brand/colors/palette.json */
         :root {
@@ -27,8 +30,8 @@
         header.nav { display: flex; align-items: center; justify-content: space-between; padding: 18px 0; }
         .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; color: var(--text); text-decoration: none; }
         .brand img { width: 36px; height: 36px; border-radius: 9px; }
-        nav a { margin-left: 20px; color: var(--muted); text-decoration: none; font-weight: 500; }
-        nav a:hover, nav a[aria-current="page"] { color: var(--text); }
+        header.nav nav a, footer nav a { margin-left: 20px; color: var(--muted); text-decoration: none; font-weight: 500; }
+        header.nav nav a:hover, header.nav nav a[aria-current="page"], footer nav a:hover { color: var(--text); }
         .btn { display: inline-block; padding: 12px 22px; border-radius: 999px; background: var(--primary); color: var(--on-primary); font-weight: 600; text-decoration: none; }
         .btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
         h1 { font-size: clamp(34px, 6vw, 54px); line-height: 1.1; margin: 0 0 18px; letter-spacing: -0.02em; }
@@ -42,7 +45,9 @@
         .pill { display: inline-block; padding: 4px 12px; border-radius: 999px; background: var(--tint); color: var(--primary); font-size: 13px; font-weight: 600; }
         footer { border-top: 1px solid var(--line); padding: 26px 0 40px; color: var(--muted); font-size: 14px; }
         footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
-        @media (max-width: 560px) { nav a { margin-left: 14px; } section { padding: 40px 0; } }
+        footer nav a { margin: 0 16px 0 0; }
+        .ico { vertical-align: middle; flex: none; }
+        @media (max-width: 560px) { header.nav nav a { margin-left: 14px; } section { padding: 40px 0; } }
         @yield('styles')
     </style>
 </head>
@@ -59,8 +64,12 @@
 <main>@yield('content')</main>
 <footer>
     <div class="wrap">
-        <span>© {{ now()->year }} {{ config('app.name') }}. A tracking and habit tool, not medical advice.</span>
-        <span>Coming to iOS and Android</span>
+        <span>© {{ now()->year }} {{ config('legal.company') }}. {{ config('app.name') }} is a tracking and habit tool, not medical advice.</span>
+        <nav aria-label="Legal">
+            <a href="{{ route('intro') }}">How it works</a>
+            <a href="{{ route('privacy') }}">Privacy</a>
+            <a href="{{ route('terms') }}">Terms</a>
+        </nav>
     </div>
 </footer>
 </body>

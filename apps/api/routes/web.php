@@ -17,4 +17,6 @@ Route::withoutMiddleware([
 ])->group(function () {
     Route::view('/', 'site.home')->name('home');
     Route::view('/intro', 'site.intro')->name('intro');
+    Route::view('/privacy', 'site.privacy')->name('privacy');
+    Route::view('/terms', 'site.terms')->name('terms');
 });

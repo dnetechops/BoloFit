@@ -41,7 +41,8 @@ plus steps/sleep from Apple Health / Health Connect and schedule reminders.
 - Rate limiters live in `AppServiceProvider::boot()`: `voice-log` (10/min, 150/day per user),
   `login` (5/min per email+IP, 20/min per IP), `register` (10/h per IP).
 - Responses: API Resources keep Laravel's `{"data": ...}` envelope (only `/health` is flat).
-- Web: `/` (landing) and `/intro` are static Blade pages (`resources/views/site`), no session/cookies, so no DB needed.
+- Web: `/`, `/intro`, `/privacy`, `/terms` are static Blade pages (`resources/views/site`), no session/cookies, so no DB
+  needed. Legal details come from `config/legal.php` (`LEGAL_*` in `.env`); unset ones render as "[to confirm]".
 - Users only ever see their own data: scope by `$request->user()`, never by an id from the request.
 - Timezones: run input through `TimezoneNormalizer` (legacy aliases → canonical) and validate with
   `App\Rules\IanaTimezone`. Don't use Laravel's `timezone` rule: it rejects zones phones report.

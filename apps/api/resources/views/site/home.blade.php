@@ -61,7 +61,7 @@
         <h2>Questions</h2>
         <details><summary>Does it understand Indian food?</summary><p>Yes. The food list starts with Indian staples, and you can speak in English, Hindi or Hinglish.</p></details>
         <details><summary>Does it work with my watch?</summary><p>Yes, if your watch syncs to Apple Health (iPhone) or Health Connect (Android). {{ config('app.name') }} only reads that data; it never writes to it.</p></details>
-        <details><summary>Is my voice recorded?</summary><p>Your clip is turned into text and deleted straight away, on your phone and on our server. Only the text log is kept.</p></details>
+        <details><summary>Is my voice recorded?</summary><p>Your clip is turned into text and deleted straight away, on your phone and on our server. Only the text log is kept. Details in our <a href="{{ route('privacy') }}">Privacy Policy</a>.</p></details>
         <details><summary>Is this medical advice?</summary><p>No. It's a tracking and habit tool.</p></details>
         <details><summary>When can I get it?</summary><p>{{ config('app.name') }} is in private testing and coming to iOS and Android.</p></details>
     </section>

@@ -1,0 +1,1 @@
+@props(['key', 'label'])@php($value = config("legal.$key"))@if (filled($value)){{ $value }}@else<mark class="todo">[to confirm: {{ $label }}]</mark>@endif
