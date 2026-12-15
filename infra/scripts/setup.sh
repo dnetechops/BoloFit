@@ -40,7 +40,6 @@ if [ ! -f apps/api/artisan ]; then
 
   cd apps/api
   cp -n .env.example .env
-  touch database/database.sqlite
   php artisan key:generate
   # Sanctum. install:api refuses to run fully when routes/api.php exists (ours), so it
   # skips registering the api routes; we register them ourselves below.
@@ -92,5 +91,5 @@ fi
 echo
 echo "Next:"
 echo "  1. docker compose -f infra/docker-compose.yml up -d     (MySQL + Redis)"
-echo "  2. apps/api/.env → DB_* and GROQ_API_KEY, then: cd apps/api && php artisan migrate --seed"
+echo "  2. apps/api/.env → GROQ_API_KEY (DB_* already point at the MySQL container), then: cd apps/api && php artisan migrate --seed"
 echo "  3. Add User relations (docs/runbooks/setup.md)"
