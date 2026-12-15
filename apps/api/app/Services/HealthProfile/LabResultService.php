@@ -33,7 +33,7 @@ class LabResultService
     {
         $this->consents->ensure($user);
 
-        return LabResult::create(['user_id' => $user->id, 'source' => 'manual'] + $this->normalise($data));
+        return LabResult::create(['user_id' => $user->id] + $this->normalise($data + ['source' => 'manual']));
     }
 
     /** @param  array<string, mixed>  $data  validated; marker + unit are re-checked together */

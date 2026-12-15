@@ -66,7 +66,7 @@
 <p>You can keep a history of your weight and waist, and add results from blood tests and other lab reports. These are sensitive health data, so we treat them with extra care:</p>
 <ul>
     <li><strong>Separate consent.</strong> Lab results are off until you turn them on in the app and tick two boxes: that you agree to this section, and that you are 18 or older. We record when you agreed and to which version of this text.</li>
-    <li><strong>You type them in.</strong> We store each value as printed on your report. We do not ask your lab or doctor for anything.</li>
+    <li><strong>You type them in, or scan your report.</strong> Scanning reads a photo of your report on your phone (Google ML Kit, which runs on the device). The photo is never uploaded to us or anyone else and is deleted right after reading; you check every value before it is saved. We store each value as printed on your report. We do not ask your lab or doctor for anything.</li>
     <li><strong>No diagnosis.</strong> {{ config('app.name') }} only compares a value with the range printed on your own report, and shows how it changes over time. It doesn't tell you what a value means for your health (see our <a href="{{ route('terms') }}#not-medical">Terms</a>).</li>
     <li><strong>Who sees them.</strong> Only you. Lab results are not sent to our AI provider, not shown to our staff in our admin tools, never sold, never used for advertising, and never used to decide eligibility for insurance, credit or employment. Your notes are encrypted in our database.</li>
     <li><strong>Turning it off.</strong> In the app, choose Turn off lab results. We stop processing them and erase all of them straight away. We keep only a record that you gave and withdrew consent, as proof, until you delete your account.</li>
@@ -80,7 +80,7 @@
     <li>To fix and improve it: error logs and aggregated usage. We don't log what you said at normal log levels.</li>
     <li>To contact you about your account, or about changes to these documents.</li>
 </ul>
-<p>We process your data based on your consent, which you give when you sign up and when you allow each permission (microphone, notifications, health data), and separately for lab results (section 5). For sensitive health data this is express consent, as PIPEDA, Quebec's Law 25 and US consumer health data laws require. You can withdraw consent at any time (section 10).</p>
+<p>We process your data based on your consent, which you give when you sign up and when you allow each permission (microphone, camera and photos, notifications, health data), and separately for lab results (section 5). For sensitive health data this is express consent, as PIPEDA, Quebec's Law 25 and US consumer health data laws require. You can withdraw consent at any time (section 10).</p>
 
 <h2 id="share">7. Who we share it with</h2>
 <p>We don't sell your personal data. We share it only with service providers that process it for us under contract:</p>
@@ -109,7 +109,7 @@
     <li>access a summary of your personal data and how it's used;</li>
     <li>correct or update it (most of it you can edit in the app);</li>
     <li>delete your account and data;</li>
-    <li>withdraw consent, for example by turning off health access, the microphone or notifications in your phone's settings;</li>
+    <li>withdraw consent, for example by turning off health access, the microphone, the camera, photos or notifications in your phone's settings;</li>
     <li>withdraw consent for lab results, which erases them (section 5);</li>
     <li>nominate someone to exercise your rights if you die or become incapacitated (India);</li>
     <li>in the US, where state law gives you these rights: confirm whether we hold your consumer health data, get the list of every third party and affiliate we share it with, and appeal if we refuse a request (see our <a href="{{ route('consumer-health') }}">Consumer Health Data Privacy Policy</a>);</li>

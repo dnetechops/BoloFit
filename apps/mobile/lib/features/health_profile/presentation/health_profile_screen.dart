@@ -6,6 +6,7 @@ import '../../../core/api/api_exception.dart';
 import '../domain/health_profile.dart';
 import 'health_profile_controller.dart';
 import 'health_sheets.dart';
+import 'scan_report.dart';
 import 'trend_chart.dart';
 
 /// Profile → Health profile: weight history, and lab results behind consent.
@@ -265,8 +266,20 @@ class _LabList extends ConsumerWidget {
       children: [
         Row(
           children: [
-            Text('Lab results', style: theme.textTheme.titleMedium),
-            const Spacer(),
+            Expanded(
+              child: Text(
+                'Lab results',
+                style: theme.textTheme.titleMedium,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            TextButton.icon(
+              key: const Key('lab-scan'),
+              onPressed: () => startReportScan(context, ref),
+              icon: const Icon(Icons.document_scanner_outlined),
+              label: const Text('Scan'),
+            ),
+            const SizedBox(width: 4),
             FilledButton.tonalIcon(
               key: const Key('lab-add'),
               onPressed: () => showLabSheet(context),

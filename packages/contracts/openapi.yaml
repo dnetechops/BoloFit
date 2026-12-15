@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Health App API
-  version: 0.10.0
+  version: 0.11.0
 servers:
   - url: http://localhost:8000/api/v1
 security:
@@ -393,6 +393,7 @@ components:
         ref_high: { type: [number, "null"], description: Top of the range printed on the report }
         lab_name: { type: [string, "null"], maxLength: 100 }
         note: { type: [string, "null"], maxLength: 500, description: Encrypted at rest }
+        source: { type: string, enum: [manual, scan], default: manual, description: "Create only. scan = numbers read on the phone from a report photo (added in 0.11.0); the photo is never sent" }
     LabResult:
       allOf:
         - { $ref: "#/components/schemas/LabResultInput" }
@@ -402,7 +403,7 @@ components:
             value_std: { type: number, description: "The value in standard_unit, for charts" }
             standard_unit: { type: string }
             flag: { type: [string, "null"], enum: [below, within, above, null], description: Against the report's own range only }
-            source: { type: string, enum: [manual] }
+            source: { type: string, enum: [manual, scan] }
     BodyMeasurement:
       type: object
       description: One value per kind per local day, always metric (added in 0.10.0).

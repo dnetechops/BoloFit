@@ -5,6 +5,8 @@ import 'dart:typed_data';
 
 import 'package:bolofit/core/auth/token_storage.dart';
 import 'package:bolofit/features/account/data/device_actions.dart';
+import 'package:bolofit/features/health_profile/data/report_scanner.dart';
+import 'package:bolofit/features/health_profile/domain/report_parser.dart';
 import 'package:bolofit/features/health_sync/data/health_source.dart';
 import 'package:bolofit/features/health_sync/data/health_sync_store.dart';
 import 'package:bolofit/features/health_sync/domain/health_records.dart';
@@ -325,6 +327,29 @@ class FakeReminderScheduler implements ReminderScheduler {
   @override
   Stream<String> get taps => tapController.stream;
 }
+
+/// Stands in for the camera + on-device OCR. Returns [lines] (null = the
+/// user backed out); throws [error] when set. Records each source asked for.
+class FakeReportScanner implements ReportScanner {
+  FakeReportScanner({this.lines = const [], this.error});
+
+  List<OcrLine>? lines;
+  Object? error;
+  final sources = <ScanSource>[];
+
+  @override
+  Future<List<OcrLine>?> scan(ScanSource source) async {
+    sources.add(source);
+    if (error case final e?) throw e;
+    return lines;
+  }
+}
+
+/// Report rows as OCR lines, one per row, 30 px apart.
+List<OcrLine> ocrRows(List<String> rows) => [
+  for (final (i, r) in rows.indexed)
+    OcrLine(r, 10, i * 30.0, 600, i * 30.0 + 20),
+];
 
 /// Stands in for the share sheet and browser. Records what was shared/opened.
 class FakeDeviceActions implements DeviceActions {

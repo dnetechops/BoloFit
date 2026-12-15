@@ -24,6 +24,15 @@ Future<(FakeApi, FakeDeviceActions, MemorySessionStorage)> _openPrivacy(
   return (api, device, storage);
 }
 
+/// Scrolls [key] into view clear of the tab bar, then taps it.
+Future<void> _tapInList(WidgetTester tester, Key key) async {
+  final list = find.byType(Scrollable).last;
+  await tester.scrollUntilVisible(find.byKey(key), 200, scrollable: list);
+  await tester.drag(list, const Offset(0, -150));
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(key));
+}
+
 void main() {
   test('policy URL comes from the API host', () {
     expect(
@@ -47,7 +56,7 @@ void main() {
 
     expect(find.text('Privacy & data'), findsOneWidget);
     expect(find.text('Your voice'), findsOneWidget);
-    await tester.tap(find.byKey(const Key('privacy-policy')));
+    await _tapInList(tester, const Key('privacy-policy'));
     await tester.pumpAndSettle();
 
     expect(device.opened.single.toString(), 'http://api.test/privacy');
@@ -61,12 +70,7 @@ void main() {
       'data': {'format_version': 1, 'meals': <Object>[]},
     });
 
-    await tester.scrollUntilVisible(
-      find.byKey(const Key('privacy-export')),
-      200,
-      scrollable: find.byType(Scrollable).last,
-    );
-    await tester.tap(find.byKey(const Key('privacy-export')));
+    await _tapInList(tester, const Key('privacy-export'));
     await tester.pumpAndSettle();
 
     final (name, json) = device.shared.single;
@@ -79,12 +83,7 @@ void main() {
     final (api, device, _) = await _openPrivacy(tester);
     api.on('GET /me/export', 429, {'message': 'Too Many Attempts.'});
 
-    await tester.scrollUntilVisible(
-      find.byKey(const Key('privacy-export')),
-      200,
-      scrollable: find.byType(Scrollable).last,
-    );
-    await tester.tap(find.byKey(const Key('privacy-export')));
+    await _tapInList(tester, const Key('privacy-export'));
     await tester.pumpAndSettle();
 
     expect(device.shared, isEmpty);
@@ -100,12 +99,7 @@ void main() {
       },
     });
 
-    await tester.scrollUntilVisible(
-      find.byKey(const Key('privacy-delete')),
-      200,
-      scrollable: find.byType(Scrollable).last,
-    );
-    await tester.tap(find.byKey(const Key('privacy-delete')));
+    await _tapInList(tester, const Key('privacy-delete'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('delete-confirm')));
     await tester.pumpAndSettle();
@@ -136,12 +130,7 @@ void main() {
     await tester.tap(find.byKey(const Key('profile-privacy')));
     await tester.pumpAndSettle();
 
-    await tester.scrollUntilVisible(
-      find.byKey(const Key('privacy-delete')),
-      200,
-      scrollable: find.byType(Scrollable).last,
-    );
-    await tester.tap(find.byKey(const Key('privacy-delete')));
+    await _tapInList(tester, const Key('privacy-delete'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('delete-password')), 'secret');
     await tester.tap(find.byKey(const Key('delete-confirm')));

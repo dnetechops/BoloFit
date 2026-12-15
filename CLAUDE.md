@@ -72,14 +72,14 @@ plus steps/sleep from Apple Health / Health Connect and schedule reminders.
 ## Mobile (apps/mobile)
 - `flutter_riverpod` state, `go_router` routing, `dio` HTTP, `flutter_secure_storage` token. Lints: `flutter_lints`, zero issues.
   Material comes from `package:material_ui/material_ui.dart` (Flutter 3.50+).
-- Feature-first: `lib/features/<feature>/{data,domain,presentation}`; shared code in `lib/core/{api,auth,config,widgets}`; app shell in `lib/app/`.
-- No business logic in widgets. Repositories in `data/`, models in `domain/`, screens/widgets/controllers in `presentation/`.
-- All HTTP through `core/api/api_client.dart`; repositories throw only `ApiException` subtypes.
-  Tests swap the network via `dioProvider` + `FakeApi` (`test/helpers/`), and boot the real app with `pumpApp`.
+- Feature-first `lib/features/<f>/{data,domain,presentation}`, no logic in widgets; shared `lib/core/*`; shell `lib/app/`.
+- All HTTP through `core/api/api_client.dart`; repos throw only `ApiException`. Tests: `FakeApi` + `pumpApp` (`test/helpers/`).
 - Session: `core/auth/session_controller.dart` owns token + cached user. Any 401 signs out. Router redirects from `SessionState`.
 - Today + Week (`features/history`) edit entries in sheets (`entry_editors.dart`) via `EntryEditController`; every
   write invalidates `todayProvider` + `invalidateHistory(ref)` (also logs, health sync). Synced workouts are read-only.
-- Profile → Health profile (`features/health_profile`): weight (kg/lb by region), labs behind `ConsentSheet`.
+- Profile → Health profile (`features/health_profile`): weight (kg/lb by region), labs behind `ConsentSheet`. Scan:
+  ML Kit OCR on the phone (photo deleted, never uploaded) → pure `report_parser.dart` → user checks every value
+  (`FakeReportScanner` + `ocrRows` in tests). Never guess a unit or range.
 - Profile → Privacy & data (`features/account`): `privacyPoints` (must match the website), export, delete account.
   Share sheet + browser sit behind `DeviceActions` (fake in `pumpApp`).
 - Log tab: card edits go through `LogController` (`voice_log/presentation`). After a confirm, invalidate
