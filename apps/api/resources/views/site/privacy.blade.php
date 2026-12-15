@@ -35,9 +35,11 @@
     <tr><td>Your logs</td><td>Meals and calories, exercise, water, sleep, and the text of what you said or typed</td><td>Your health log and Today screen</td></tr>
     <tr><td>Health data you allow</td><td>Steps, active energy, sleep sessions, workouts</td><td>Showing your activity next to your logs (see section 4)</td></tr>
     <tr><td>Reminders</td><td>Reminder type, days and times</td><td>Syncing your schedule; the phone fires the notifications</td></tr>
+    <tr><td>Waitlist (website)</td><td>Email, which phone you use, which form you used</td><td>Telling you when {{ config('app.name') }} launches (see below)</td></tr>
     <tr><td>Technical</td><td>IP address, device type, app version, error and request logs</td><td>Security, rate limiting and fixing problems</td></tr>
 </table>
 <p>We don't use advertising SDKs, and this website sets no cookies.</p>
+<p id="waitlist"><strong>Waitlist.</strong> If you join the waitlist on our website, we keep your email and the phone you picked, only to tell you when {{ config('app.name') }} launches. We don't add you to marketing lists and we don't share your email except with the provider we use to send the launch email. We delete waitlist emails once launch emails are sent, and in any case within 12 months, or sooner if you ask (section 9).</p>
 
 <h2 id="voice">3. Voice and text logging</h2>
 <ul>

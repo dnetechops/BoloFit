@@ -177,7 +177,7 @@
     .cta { position: relative; overflow: hidden; border-radius: 36px; padding: 72px 56px; color: #fff; background: radial-gradient(600px 300px at 85% 10%, rgba(255,138,61,.35), transparent 60%), linear-gradient(135deg, #22C58B, #0A7F58 70%); box-shadow: var(--shadow-lg); }
     .cta h2 { color: #fff; max-width: 620px; }
     .cta p { color: rgba(255,255,255,.85); font-size: 19px; max-width: 520px; margin: 16px 0 32px; }
-    .cta .store { background: #fff; color: #0B1B14; }
+    .cta .waitlist { position: relative; z-index: 1; }
     .cta .watermark { position: absolute; right: -40px; bottom: -80px; opacity: .14; }
     @media (max-width: 620px) { .cta { padding: 48px 26px; border-radius: 28px; } .cta .watermark { right: -90px; } }
 @endsection
@@ -190,7 +190,7 @@
             <span class="eyebrow"><span class="live"></span>Speak English, हिंदी or Hinglish</span>
             <h1>Just say it.<br><span class="grad">We'll log it.</span></h1>
             <p class="lead">Meals, workouts, water and sleep, in one sentence. {{ config('app.name') }} turns your voice into a clean daily log, with calories from a real food database and steps and sleep from your watch.</p>
-            @include('site.partials.store-buttons')
+            @include('site.partials.waitlist-form', ['source' => 'hero'])
             <div class="hero-note">
                 <span>@include('site.partials.icon', ['name' => 'lock', 'size' => 16]) Audio never stored</span>
                 <span>@include('site.partials.icon', ['name' => 'heart', 'size' => 16]) Works with Apple Health &amp; Health Connect</span>
@@ -411,7 +411,7 @@
             <details><summary>Does it work with my watch?</summary><p>Yes, if your watch syncs to Apple Health (iPhone) or Health Connect (Android). That covers Apple Watch, Garmin, Samsung, Fitbit, Amazfit, Noise and most others. {{ config('app.name') }} only reads that data; it never writes to it.</p></details>
             <details><summary>Is my voice recorded?</summary><p>Your clip is turned into text and deleted straight away, on your phone and on our server. Only the text of your log is kept. Details are in our <a href="{{ route('privacy') }}">Privacy Policy</a>.</p></details>
             <details><summary>Is this medical advice?</summary><p>No. {{ config('app.name') }} is a tracking and habit tool. Talk to a professional before changing your diet, exercise or medication.</p></details>
-            <details><summary>When can I get it?</summary><p>{{ config('app.name') }} is in private testing now and is coming to iPhone and Android soon.</p></details>
+            <details><summary>When can I get it?</summary><p>{{ config('app.name') }} is in private testing now and is coming to iPhone and Android soon. <a href="#join">Join the waitlist</a> and we'll email you on launch day.</p></details>
         </div>
     </div>
 </section>
@@ -421,9 +421,9 @@
     <div class="wrap">
         <div class="cta">
             <div class="watermark">@include('site.partials.mark', ['size' => 300, 'white' => true, 'id' => 'wm'])</div>
-            <h2>Your day, logged in one sentence.</h2>
-            <p>{{ config('app.name') }} is in private testing and coming soon to iPhone and Android.</p>
-            @include('site.partials.store-buttons')
+            <h2>Be first on {{ config('app.name') }}.</h2>
+            <p>{{ config('app.name') }} is in private testing and coming soon to iPhone and Android. Join the waitlist and we'll email you on launch day.</p>
+            @include('site.partials.waitlist-form', ['source' => 'cta', 'onDark' => true])
         </div>
     </div>
 </section>

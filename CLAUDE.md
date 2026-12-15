@@ -39,10 +39,13 @@ plus steps/sleep from Apple Health / Health Connect and schedule reminders.
   `:memory:` (`phpunit.xml`), so code must be DB-agnostic or document a MySQL requirement. CI runs `migrate:fresh` on MySQL.
 - Gotcha: Laravel treats "food" as uncountable → always name the `foods` table explicitly.
 - Rate limiters live in `AppServiceProvider::boot()`: `voice-log` (10/min, 150/day per user),
-  `login` (5/min per email+IP, 20/min per IP), `register` (10/h per IP).
+  `login` (5/min per email+IP, 20/min per IP), `register` (10/h per IP),
+  `waitlist` (5/min, 30/day per IP).
 - Responses: API Resources keep Laravel's `{"data": ...}` envelope (only `/health` is flat).
 - Web: a single landing page `/` (sells the app; `/intro` 301s to `/#how`) plus `/privacy` and `/terms`. Static Blade
-  (`resources/views/site`), self-hosted font, no JS, no session/cookies, so no DB needed.
+  (`resources/views/site`), self-hosted font, no JS, no session/cookies.
+  Waitlist: `POST /waitlist` (`WaitlistController` → `WaitlistService`, idempotent on email). No CSRF (no session):
+  honeypot `website` + rate limit; always redirects to `/?waitlist=joined|invalid|busy`. Export: `php artisan waitlist:export`.
   Legal details come from `config/legal.php` (`LEGAL_*` in `.env`); unset ones render as "[to confirm]".
 - Users only ever see their own data: scope by `$request->user()`, never by an id from the request.
 - Timezones: run input through `TimezoneNormalizer` (legacy aliases → canonical) and validate with
