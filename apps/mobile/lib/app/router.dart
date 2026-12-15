@@ -8,6 +8,7 @@ import '../features/onboarding/presentation/login_screen.dart';
 import '../features/onboarding/presentation/onboarding_screen.dart';
 import '../features/onboarding/presentation/register_screen.dart';
 import '../features/onboarding/presentation/splash_screen.dart';
+import '../features/account/presentation/privacy_screen.dart';
 import '../features/profile/presentation/edit_profile_screen.dart';
 import '../features/profile/presentation/profile_screen.dart';
 import '../features/schedule/data/reminder_scheduler.dart';
@@ -25,6 +26,7 @@ abstract final class Routes {
   static const schedule = '/schedule';
   static const profile = '/profile';
   static const editProfile = '/profile/edit';
+  static const privacy = '/profile/privacy';
 }
 
 /// Where the session state allows [location] to go. Null = stay.
@@ -95,6 +97,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'edit',
                     builder: (_, _) => const EditProfileScreen(),
+                  ),
+                  GoRoute(
+                    path: 'privacy',
+                    builder: (_, _) => const PrivacyScreen(),
                   ),
                 ],
               ),

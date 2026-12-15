@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Health App API
-  version: 0.7.0
+  version: 0.8.0
 servers:
   - url: http://localhost:8000/api/v1
 security:
@@ -274,6 +274,42 @@ components:
             label: { type: string }
             at: { type: string, format: date-time }
         health_synced_at: { type: [string, "null"], format: date-time, description: Last daily-metrics upload }
+    AccountExport:
+      type: object
+      description: Added in 0.8.0. Newest first; times in the user's timezone.
+      required: [format_version, exported_at, profile, meals, exercises, water, sleep, schedules, daily_metrics, voice_logs]
+      properties:
+        format_version: { type: integer, enum: [1] }
+        exported_at: { type: string, format: date-time }
+        profile: { $ref: "#/components/schemas/User" }
+        meals: { $ref: "#/components/schemas/Day/properties/meals" }
+        exercises: { $ref: "#/components/schemas/Day/properties/exercises" }
+        water: { $ref: "#/components/schemas/Day/properties/water" }
+        sleep: { $ref: "#/components/schemas/Day/properties/sleep" }
+        schedules: { type: array, items: { $ref: "#/components/schemas/Schedule" } }
+        daily_metrics:
+          type: array
+          items:
+            type: object
+            required: [day, source, steps, active_kcal, resting_hr]
+            properties:
+              day: { type: string, format: date }
+              source: { type: string }
+              steps: { type: [integer, "null"] }
+              active_kcal: { type: [number, "null"] }
+              resting_hr: { type: [integer, "null"] }
+        voice_logs:
+          type: array
+          items:
+            type: object
+            required: [id, source, transcript, status, confirmed, created_at]
+            properties:
+              id: { type: integer }
+              source: { type: string, enum: [voice, text] }
+              transcript: { type: string }
+              status: { type: string }
+              confirmed: { type: [object, "null"], description: What the user saved from this log }
+              created_at: { type: string, format: date-time }
   responses:
     Unauthorized: { description: Missing or invalid token }
     ValidationFailed:
@@ -397,6 +433,34 @@ paths:
               schema: { type: object, properties: { data: { $ref: "#/components/schemas/User" } } }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "422": { $ref: "#/components/responses/ValidationFailed" }
+    delete:
+      summary: Delete my account and all my data, now and for good (added in 0.8.0)
+      description: Needs the password again. Revokes every token. Throttled to 5 a minute per user.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [password]
+              properties: { password: { type: string, maxLength: 255 } }
+      responses:
+        "204": { description: Deleted }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+  /me/export:
+    get:
+      summary: Everything we hold about me, as one JSON document (added in 0.8.0)
+      description: Throttled to 10 an hour per user.
+      responses:
+        "200":
+          description: Export
+          content:
+            application/json:
+              schema: { type: object, properties: { data: { $ref: "#/components/schemas/AccountExport" } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
   /voice-logs:
     post:
       summary: Parse a voice or text log into a draft

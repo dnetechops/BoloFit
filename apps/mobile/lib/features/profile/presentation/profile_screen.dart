@@ -88,6 +88,15 @@ class ProfileScreen extends ConsumerWidget {
             trailing: Text(orDash(user.dailyStepGoal)),
           ),
           const Divider(),
+          ListTile(
+            key: const Key('profile-privacy'),
+            leading: const Icon(Icons.shield_outlined),
+            title: const Text('Privacy & data'),
+            subtitle: const Text('Export your data or delete your account'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.go('/profile/privacy'),
+          ),
+          const Divider(),
           Padding(
             padding: const EdgeInsets.all(16),
             child: OutlinedButton.icon(

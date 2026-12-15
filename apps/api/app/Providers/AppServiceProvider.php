@@ -38,6 +38,10 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('register', fn (Request $request) => Limit::perHour(10)->by('register:'.$request->ip()));
 
+        // Account export (a full dump) and deletion (a password check): per user.
+        RateLimiter::for('export', fn (Request $request) => Limit::perHour(10)->by('export:'.$request->user()?->id));
+        RateLimiter::for('account-delete', fn (Request $request) => Limit::perMinute(5)->by('account-delete:'.$request->user()?->id));
+
         // Waitlist form on the landing page: 5/min and 30/day per IP.
         RateLimiter::for('waitlist', fn (Request $request) => [
             Limit::perMinute(5)->by('waitlist:min:'.$request->ip()),
