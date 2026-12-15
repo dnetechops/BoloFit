@@ -7,7 +7,7 @@
    - MySQL: `docker compose -f infra/docker-compose.yml up -d`, then in `apps/api/.env` set
      `DB_CONNECTION=mysql`, `DB_HOST=127.0.0.1`, `DB_DATABASE=health`, `DB_USERNAME=root`, `DB_PASSWORD=secret`.
 4. Set `GROQ_API_KEY` in `apps/api/.env` (only needed for real parsing and `voicelog:eval`).
-5. `php artisan migrate` then `php artisan serve` → `GET http://localhost:8000/api/v1/health`.
+5. `php artisan migrate --seed` (loads the starter food list) then `php artisan serve` → `GET http://localhost:8000/api/v1/health`.
 6. Already wired (Milestone 1): `HasApiTokens` + health relations on `App\Models\User`, and the
    `voice-log` rate limiter in `AppServiceProvider::boot()`.
 7. Import exercises:

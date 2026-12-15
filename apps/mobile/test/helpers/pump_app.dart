@@ -26,8 +26,12 @@ Future<void> pumpApp(
   api.on('GET /health', 200, {
     'status': 'ok',
     'app': 'BoloFit',
-    'version': '0.2.0',
+    'version': '0.3.0',
   });
+
+  if (!api.routes.containsKey('GET /days/today')) {
+    api.on('GET /days/today', 200, {'data': dayJson()});
+  }
 
   await tester.pumpWidget(
     ProviderScope(

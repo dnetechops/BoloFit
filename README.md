@@ -33,7 +33,7 @@ Installs the latest Laravel into `apps/api` and creates the Flutter project in `
 cd apps/api
 composer install
 cp .env.example .env && php artisan key:generate   # set GROQ_API_KEY in .env
-touch database/database.sqlite && php artisan migrate
+touch database/database.sqlite && php artisan migrate --seed   # --seed loads the starter food list
 php artisan serve                                   # http://localhost:8000/api/v1/health
 ```
 MySQL instead of SQLite: `docker compose -f infra/docker-compose.yml up -d`, then set the `DB_*` values shown in `.env.example`.

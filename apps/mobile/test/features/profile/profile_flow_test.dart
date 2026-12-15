@@ -32,7 +32,7 @@ void main() {
     }
     await tester.tap(find.text('Log'));
     await tester.pumpAndSettle();
-    expect(find.text('Log by voice or text'), findsOneWidget);
+    expect(find.byKey(const Key('log-text')), findsOneWidget);
   });
 
   testWidgets('edit profile saves and shows the new values', (tester) async {

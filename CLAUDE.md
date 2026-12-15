@@ -43,6 +43,10 @@ plus steps/sleep from Apple Health / Health Connect and schedule reminders.
 - Users only ever see their own data: scope by `$request->user()`, never by an id from the request.
 - Timezones: run input through `TimezoneNormalizer` (legacy aliases → canonical) and validate with
   `App\Rules\IanaTimezone`. Don't use Laravel's `timezone` rule: it rejects zones phones report.
+- Voice log: the LLM extracts, `FoodMatcher` adds kcal (unknown food = null kcal + `kcal_incomplete`, never guessed).
+  Confirm goes through `VoiceLogConfirmer` (row lock → exactly once, 409 after) and `DraftReconciler`
+  (recomputes kcal server-side, converts local `logged_at` to UTC with `voice_logs.timezone`). Store times in UTC;
+  `DayService` converts the user's local day. Seed foods with `php artisan db:seed` (`FoodSeeder`, upsert on name).
 
 ## Mobile (apps/mobile)
 - `flutter_riverpod` state, `go_router` routing, `dio` HTTP, `flutter_secure_storage` token. Lints: `flutter_lints`, zero issues.
@@ -53,6 +57,8 @@ plus steps/sleep from Apple Health / Health Connect and schedule reminders.
   Tests swap the network via `dioProvider` + `FakeApi` (`test/helpers/`), and boot the real app with `pumpApp`.
 - Session: `core/auth/session_controller.dart` owns token + cached user (secure storage). Any 401 signs out.
   The router redirects purely from `SessionState` (`sessionRedirect`, unit-tested).
+- Log tab: all card edits go through `LogController` (`voice_log/presentation`); models in `voice_log/domain`.
+  After a confirm, invalidate `todayProvider`.
 - Forms: show server 422s with `InputDecoration.errorText` + `serverFieldError()`. Never `forceErrorText`:
   it fails `validate()` and blocks resubmitting.
 - Config via `--dart-define`: `API_BASE_URL` (defaults: Android emulator `http://10.0.2.2:8000/api/v1`,
