@@ -1,6 +1,13 @@
 <?php
 
+use App\Http\Controllers\Web\Admin\ApiConsoleController as AdminApi;
+use App\Http\Controllers\Web\Admin\AuthController as AdminAuth;
+use App\Http\Controllers\Web\Admin\DashboardController as AdminDashboard;
+use App\Http\Controllers\Web\Admin\FoodController as AdminFoods;
+use App\Http\Controllers\Web\Admin\UserController as AdminUsers;
+use App\Http\Controllers\Web\Admin\WaitlistController as AdminWaitlist;
 use App\Http\Controllers\Web\WaitlistController;
+use App\Http\Middleware\EnsureAdmin;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -24,4 +31,25 @@ Route::withoutMiddleware([
     Route::view('/privacy', 'site.privacy')->name('privacy');
     Route::view('/terms', 'site.terms')->name('terms');
     Route::post('/waitlist', [WaitlistController::class, 'store'])->middleware('throttle:waitlist')->name('waitlist.store');
+});
+
+// Admin: a normal web session (cookies + CSRF), only for accounts on ADMIN_EMAILS. Shows counts and
+// account details, never anyone's logs. /admin/api is Swagger UI over packages/contracts/openapi.yaml.
+Route::prefix('admin')->name('admin.')->group(function () {
+    Route::get('login', [AdminAuth::class, 'show'])->name('login');
+    Route::post('login', [AdminAuth::class, 'login'])->middleware('throttle:login')->name('login.attempt');
+    Route::post('logout', [AdminAuth::class, 'logout'])->name('logout');
+
+    Route::middleware(EnsureAdmin::class)->group(function () {
+        Route::get('/', AdminDashboard::class)->name('dashboard');
+        Route::get('users', [AdminUsers::class, 'index'])->name('users');
+        Route::get('waitlist', [AdminWaitlist::class, 'index'])->name('waitlist');
+        Route::get('waitlist.csv', [AdminWaitlist::class, 'export'])->name('waitlist.export');
+        Route::get('foods', [AdminFoods::class, 'index'])->name('foods');
+        Route::post('foods', [AdminFoods::class, 'store'])->name('foods.store');
+        Route::get('foods/{food}/edit', [AdminFoods::class, 'edit'])->name('foods.edit');
+        Route::put('foods/{food}', [AdminFoods::class, 'update'])->name('foods.update');
+        Route::get('api', [AdminApi::class, 'show'])->name('api');
+        Route::get('api/openapi.yaml', [AdminApi::class, 'spec'])->name('api.spec');
+    });
 });

@@ -30,8 +30,7 @@ plus steps/sleep from Apple Health / Health Connect and schedule reminders.
 ## Backend (apps/api)
 - Routes under `/api/v1` (`routes/api.php`, registered in `bootstrap/app.php`). Auth: Sanctum bearer tokens.
 - Every endpoint: a Form Request (`app/Http/Requests/Api/V1`) + an API Resource (`app/Http/Resources/Api/V1`). No raw model JSON.
-- Business logic in `app/Services/*`. Controllers stay thin.
-- Pest for tests, Pint for style.
+- Business logic in `app/Services/*`. Controllers stay thin. Pest for tests, Pint for style.
 - Tests never call Groq: `Http::fake()`. `tests/Pest.php` calls `Http::preventStrayRequests()` for every Feature test.
   Only `php artisan voicelog:eval` hits real Groq (manual, or CI on main).
 - Groq key only in `.env`. Never commit secrets. Never log transcripts at info level or above.
@@ -44,8 +43,9 @@ plus steps/sleep from Apple Health / Health Connect and schedule reminders.
 - Responses: API Resources keep Laravel's `{"data": ...}` envelope (only `/health` is flat).
 - Web: a single landing page `/` (sells the app; `/intro` 301s to `/#how`) plus `/privacy` and `/terms`. Static Blade
   (`resources/views/site`), self-hosted font, no JS, no session/cookies.
-  Waitlist: `POST /waitlist` (`WaitlistController` → `WaitlistService`, idempotent on email). No CSRF (no session):
-  honeypot `website` + rate limit; always redirects to `/?waitlist=joined|invalid|busy`. Export: `php artisan waitlist:export`.
+  `POST /waitlist` (`WaitlistService`): no CSRF/session, honeypot + limit, redirects `/?waitlist=…`; `waitlist:export`.
+  Admin `/admin` (session + CSRF, `EnsureAdmin`): accounts in `ADMIN_EMAILS` only. Counts + account details, never
+  users' logs (`AdminStats`); Foods editor; `/admin/api` = self-hosted Swagger UI over `openapi.yaml`.
   Legal details come from `config/legal.php` (`LEGAL_*` in `.env`); unset ones render as "[to confirm]".
 - Users only ever see their own data: scope by `$request->user()`, never by an id from the request.
 - Timezones: run input through `TimezoneNormalizer` (legacy aliases → canonical) and validate with

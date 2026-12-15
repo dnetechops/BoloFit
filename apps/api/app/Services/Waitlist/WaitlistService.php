@@ -24,4 +24,25 @@ class WaitlistService
 
         return $signup;
     }
+
+    /**
+     * CSV of signups (email, platform, source, signed_up_at), oldest first. A platform filter keeps "both".
+     *
+     * @param  resource  $out
+     * @return int rows written
+     */
+    public function writeCsv($out, ?string $platform = null): int
+    {
+        fputcsv($out, ['email', 'platform', 'source', 'signed_up_at'], escape: '');
+        $count = 0;
+        WaitlistSignup::query()
+            ->when($platform, fn ($q, $p) => $q->whereIn('platform', [$p, 'both']))
+            ->orderBy('id')
+            ->each(function (WaitlistSignup $s) use ($out, &$count) {
+                fputcsv($out, [$s->email, $s->platform, $s->source, $s->created_at?->toIso8601String()], escape: '');
+                $count++;
+            });
+
+        return $count;
+    }
 }
