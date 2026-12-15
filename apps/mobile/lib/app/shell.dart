@@ -58,6 +58,11 @@ class _AppShellState extends ConsumerState<AppShell> {
             label: 'Today',
           ),
           NavigationDestination(
+            icon: Icon(Icons.bar_chart_outlined),
+            selectedIcon: Icon(Icons.bar_chart),
+            label: 'Week',
+          ),
+          NavigationDestination(
             icon: Icon(Icons.mic_none),
             selectedIcon: Icon(Icons.mic),
             label: 'Log',

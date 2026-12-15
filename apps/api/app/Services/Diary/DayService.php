@@ -3,6 +3,7 @@
 namespace App\Services\Diary;
 
 use App\Models\User;
+use App\Services\Dashboard\DashboardService;
 use Carbon\CarbonImmutable;
 
 /**
@@ -41,7 +42,8 @@ class DayService
             'water_ml' => (int) $water->sum('ml'),
             'water_goal_ml' => (int) $user->daily_water_goal_ml,
             'exercise_min' => (float) $exercises->sum(fn ($e) => (float) $e->duration_min),
-            'sleep_hours' => (float) $sleep->sum(fn ($s) => (float) $s->hours),
+            // A synced night wins over a voice-logged one, as on Today and in the week view.
+            'sleep_hours' => (float) DashboardService::pickNight($sleep)->sum(fn ($s) => (float) $s->hours),
             'meals' => $meals,
             'exercises' => $exercises,
             'water' => $water,

@@ -10,6 +10,7 @@ import '../data/health_source.dart';
 import '../data/health_sync_repository.dart';
 import '../data/health_sync_store.dart';
 import '../domain/health_records.dart';
+import '../../history/presentation/history_controller.dart';
 
 class HealthSyncState {
   const HealthSyncState({
@@ -160,6 +161,7 @@ class HealthSyncController extends Notifier<HealthSyncState> {
       if (!ref.mounted || userId != _userId) return;
       state = state.copyWith(syncing: false, lastSync: now);
       ref.invalidate(todayProvider);
+      invalidateHistory(ref);
     } on ApiException catch (e) {
       if (ref.mounted) state = state.copyWith(syncing: false, error: e.message);
     } on Object catch (e) {

@@ -57,7 +57,8 @@ plus steps/sleep from Apple Health / Health Connect and schedule reminders.
 - Health sync (`POST /health-sync/{daily-metrics,workouts,sleep}`, `HealthSyncService`): read-only, idempotent upserts.
   Keys: daily_metrics (user, day, source); workouts → exercise_entries and sleep → sleep_entries on (user, source,
   external_id). Bind `day` as a Carbon, not a string (SQLite stores text, MySQL DATE). A night counts on the day it ends.
-- Today = `GET /dashboard/today` (`DashboardService`): synced sleep wins over voice-logged sleep for the same day.
+- Today = `GET /dashboard/today` (`DashboardService`); Week = `GET /weeks/{date}` (`WeekService`, Mon–Sun totals +
+  averages). Synced sleep wins over voice-logged sleep for a day everywhere (`DashboardService::pickNight`).
 - Edits: `PATCH`/`DELETE /{meals,exercises,water,sleep}/{id}` via `EntryEditor` (`app/Services/Diary`). Meal kcal is
   recomputed by `FoodMatcher`; synced workouts/sleep are read-only (409 `synced_entry_read_only`). Entry JSON shapes
   live in `{Meal,Exercise,Water,Sleep}EntryResource::shape()`, shared by Day and Dashboard.
@@ -73,10 +74,9 @@ plus steps/sleep from Apple Health / Health Connect and schedule reminders.
 - No business logic in widgets. Repositories in `data/`, models in `domain/`, screens/widgets/controllers in `presentation/`.
 - All HTTP through `core/api/api_client.dart`; repositories throw only `ApiException` subtypes.
   Tests swap the network via `dioProvider` + `FakeApi` (`test/helpers/`), and boot the real app with `pumpApp`.
-- Session: `core/auth/session_controller.dart` owns token + cached user (secure storage). Any 401 signs out.
-  The router redirects purely from `SessionState` (`sessionRedirect`, unit-tested).
-- Today edits saved entries in bottom sheets (`dashboard/presentation/entry_editors.dart`) through
-  `EntryEditController` → `EntryRepository`; it invalidates `todayProvider`. Synced workouts are read-only.
+- Session: `core/auth/session_controller.dart` owns token + cached user. Any 401 signs out. Router redirects from `SessionState`.
+- Today + Week (`features/history`) edit entries in sheets (`entry_editors.dart`) via `EntryEditController`; every
+  write invalidates `todayProvider` + `invalidateHistory(ref)` (also logs, health sync). Synced workouts are read-only.
 - Profile → Privacy & data (`features/account`): policy summary (`privacyPoints`, must match the website),
   export via the share sheet, delete account. Share sheet + browser sit behind `DeviceActions` (fake in `pumpApp`).
 - Log tab: all card edits go through `LogController` (`voice_log/presentation`); models in `voice_log/domain`.

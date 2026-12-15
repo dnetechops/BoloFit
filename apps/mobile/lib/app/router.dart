@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/auth/session_controller.dart';
 import '../features/dashboard/presentation/today_screen.dart';
+import '../features/history/presentation/day_screen.dart';
+import '../features/history/presentation/week_screen.dart';
 import '../features/onboarding/presentation/login_screen.dart';
 import '../features/onboarding/presentation/onboarding_screen.dart';
 import '../features/onboarding/presentation/register_screen.dart';
@@ -22,6 +24,8 @@ abstract final class Routes {
   static const register = '/register';
   static const onboarding = '/onboarding';
   static const today = '/today';
+  static const week = '/week';
+  static String weekDay(String date) => '/week/day/$date';
   static const log = '/log';
   static const schedule = '/schedule';
   static const profile = '/profile';
@@ -72,6 +76,21 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: Routes.today,
                 builder: (_, _) => const TodayScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.week,
+                builder: (_, _) => const WeekScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'day/:date',
+                    builder: (_, state) =>
+                        DayScreen(date: state.pathParameters['date']!),
+                  ),
+                ],
               ),
             ],
           ),

@@ -24,10 +24,10 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('bottom nav has the four tabs', (tester) async {
+  testWidgets('bottom nav has the five tabs', (tester) async {
     await pumpApp(tester, api: api, storage: storage);
 
-    for (final tab in ['Today', 'Log', 'Schedule', 'Profile']) {
+    for (final tab in ['Today', 'Week', 'Log', 'Schedule', 'Profile']) {
       expect(find.text(tab), findsWidgets);
     }
     await tester.tap(find.text('Log'));

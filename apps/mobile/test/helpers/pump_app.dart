@@ -43,6 +43,10 @@ Future<void> pumpApp(
     api.on('GET /dashboard/today', 200, {'data': dashboardJson()});
   }
 
+  if (!api.routes.containsKey('GET /weeks/today')) {
+    api.on('GET /weeks/today', 200, {'data': weekJson()});
+  }
+
   if (!api.routes.containsKey('GET /schedules')) {
     api.on('GET /schedules', 200, {'data': <Object>[]});
   }

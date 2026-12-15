@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../voice_log/domain/draft_validators.dart';
 import '../data/entry_repository.dart';
 import 'today_controller.dart';
+import '../../history/presentation/history_controller.dart';
 
 /// One editable food row in the meal sheet.
 class FoodInput {
@@ -64,6 +65,7 @@ class EntryEditController {
   Future<void> _then(Future<void> call) async {
     await call;
     _ref.invalidate(todayProvider);
+    invalidateHistory(_ref);
   }
 }
 

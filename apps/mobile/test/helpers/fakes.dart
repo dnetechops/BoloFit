@@ -340,3 +340,52 @@ class FakeDeviceActions implements DeviceActions {
     return canOpen;
   }
 }
+
+/// GET /weeks/{date} body (`Week` in openapi.yaml). Mon 14 – Sun 20 Dec 2026,
+/// today Tuesday, nothing logged unless [days] overrides a day by index.
+Map<String, dynamic> weekJson({
+  String start = '2026-12-14',
+  bool isCurrent = true,
+  Map<int, Map<String, dynamic>> days = const {},
+  Map<String, dynamic>? averages,
+}) {
+  final s = DateTime.utc(
+    int.parse(start.substring(0, 4)),
+    int.parse(start.substring(5, 7)),
+    int.parse(start.substring(8, 10)),
+  );
+  String ymd(DateTime d) => d.toIso8601String().substring(0, 10);
+  return {
+    'start': start,
+    'end': ymd(s.add(const Duration(days: 6))),
+    'timezone': 'Asia/Kolkata',
+    'is_current': isCurrent,
+    'water_goal_ml': 2500,
+    'step_goal': 8000,
+    'days': [
+      for (var i = 0; i < 7; i++)
+        {
+          'date': ymd(s.add(Duration(days: i))),
+          'future': isCurrent && i > 1,
+          'kcal_in': 0,
+          'kcal_incomplete': false,
+          'meals': 0,
+          'water_ml': 0,
+          'exercise_min': 0,
+          'sleep_hours': null,
+          'steps': null,
+          'active_kcal': null,
+          ...?days[i],
+        },
+    ],
+    'averages':
+        averages ??
+        {
+          'kcal_in': null,
+          'water_ml': null,
+          'steps': null,
+          'sleep_hours': null,
+          'exercise_min': null,
+        },
+  };
+}
