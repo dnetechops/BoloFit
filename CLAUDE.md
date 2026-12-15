@@ -35,7 +35,8 @@ plus steps/sleep from Apple Health / Health Connect and schedule reminders.
 - Tests never call Groq: `Http::fake()`. `tests/Pest.php` calls `Http::preventStrayRequests()` for every Feature test.
   Only `php artisan voicelog:eval` hits real Groq (manual, or CI on main).
 - Groq key only in `.env`. Never commit secrets. Never log transcripts at info level or above.
-- Tests use SQLite `:memory:`. Code must be DB-agnostic or document a MySQL requirement. CI also runs `migrate:fresh` on MySQL.
+- App database is MySQL 8.4 (`.env.example`, `config/database.php` default, `infra/docker-compose.yml`). Tests use SQLite
+  `:memory:` (`phpunit.xml`), so code must be DB-agnostic or document a MySQL requirement. CI runs `migrate:fresh` on MySQL.
 - Gotcha: Laravel treats "food" as uncountable → always name the `foods` table explicitly.
 - Rate limiters live in `AppServiceProvider::boot()`: `voice-log` (10/min, 150/day per user),
   `login` (5/min per email+IP, 20/min per IP), `register` (10/h per IP).
@@ -92,7 +93,7 @@ cd apps/api && ./vendor/bin/pint --test && ./vendor/bin/pest
 cd apps/mobile && flutter analyze && flutter test
 ```
 MySQL migration check: `docker compose -f infra/docker-compose.yml up -d mysql`, then
-`DB_CONNECTION=mysql DB_DATABASE=health DB_PASSWORD=secret php artisan migrate:fresh` in `apps/api`.
+`php artisan migrate:fresh --seed` in `apps/api` (`.env` already points at it).
 
 ## Process
 - Work in milestones. One branch per milestone: `feat/m<N>-<slug>`. Conventional commits.

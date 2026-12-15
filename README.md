@@ -20,7 +20,7 @@ infra/            docker-compose (MySQL, Redis), setup.sh
 
 ## First-time setup
 
-**Needs:** PHP 8.3+, Composer 2, Flutter stable (3.50+), git. Docker for MySQL/Redis (optional: SQLite works out of the box). Xcode / Android Studio to run the app.
+**Needs:** PHP 8.3+, Composer 2, Flutter stable (3.50+), git. Docker for MySQL 8.4 (the app database) and Redis. Xcode / Android Studio to run the app.
 
 ```bash
 ./infra/scripts/setup.sh "BoloFit" com.dneco
@@ -32,11 +32,12 @@ Installs the latest Laravel into `apps/api` and creates the Flutter project in `
 ```bash
 cd apps/api
 composer install
+docker compose -f ../../infra/docker-compose.yml up -d mysql   # MySQL 8.4, db "health"
 cp .env.example .env && php artisan key:generate   # set GROQ_API_KEY in .env
-touch database/database.sqlite && php artisan migrate --seed   # --seed loads the starter food list
+php artisan migrate --seed                          # --seed loads the starter food list
 php artisan serve                                   # http://localhost:8000/api/v1/health
 ```
-MySQL instead of SQLite: `docker compose -f infra/docker-compose.yml up -d`, then set the `DB_*` values shown in `.env.example`.
+Tests don't need MySQL: Pest uses SQLite `:memory:` (`phpunit.xml`).
 
 **Mobile**
 ```bash
