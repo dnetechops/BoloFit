@@ -3,17 +3,21 @@
 it('serves the landing page', function () {
     $this->get('/')
         ->assertOk()
-        ->assertSee('Log your whole day in one sentence.')
-        ->assertSee(route('intro'), false)
+        ->assertSee('Just say it.')
+        ->assertSee('id="features"', false)
+        ->assertSee('id="how"', false)
+        ->assertSee('id="download"', false)
+        ->assertSee('/site.webmanifest', false)
         ->assertDontSee('Laravel');
 });
 
-it('serves the intro page', function () {
-    $this->get('/intro')
-        ->assertOk()
-        ->assertSee('How '.config('app.name').' works', false)
-        ->assertSee('Confirm once');
+it('sends the old intro page to the how-it-works section', function () {
+    $this->get('/intro')->assertStatus(301)->assertRedirect('/#how');
 });
+
+it('serves the brand icons and web manifest', function (string $path) {
+    expect(file_exists(public_path($path)))->toBeTrue();
+})->with(['favicon.ico', 'favicon.svg', 'site.webmanifest', 'images/apple-touch-icon.png', 'images/icon-192.png', 'images/icon-512.png', 'images/og-image.png', 'fonts/jakarta-latin.woff2']);
 
 it('sets no session cookie on the static pages', function () {
     $this->get('/')->assertCookieMissing(config('session.cookie'));
@@ -50,4 +54,4 @@ it('marks unset legal details as to confirm, and shows them once set', function 
 
 it('links privacy and terms from every page footer', function (string $path) {
     $this->get($path)->assertSee(route('privacy'), false)->assertSee(route('terms'), false);
-})->with(['/', '/intro', '/privacy', '/terms']);
+})->with(['/', '/privacy', '/terms']);

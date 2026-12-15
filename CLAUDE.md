@@ -8,7 +8,7 @@ plus steps/sleep from Apple Health / Health Connect and schedule reminders.
 
 ## Layout
 - `apps/api` Laravel 13 (PHP 8.3+) · `apps/mobile` Flutter (stable, Dart 3) · `packages/contracts` shared contracts
-- `design/` source assets → app-ready exports in `apps/mobile/assets/`
+- `design/` source assets → app-ready exports in `apps/mobile/assets/` (brand guide: `design/brand/README.md`)
 - `data/test-utterances.jsonl` parser eval set · `infra/` docker-compose + `setup.sh` · `docs/` PRFAQ, runbooks, ADRs
 
 ## Monorepo rules
@@ -41,8 +41,9 @@ plus steps/sleep from Apple Health / Health Connect and schedule reminders.
 - Rate limiters live in `AppServiceProvider::boot()`: `voice-log` (10/min, 150/day per user),
   `login` (5/min per email+IP, 20/min per IP), `register` (10/h per IP).
 - Responses: API Resources keep Laravel's `{"data": ...}` envelope (only `/health` is flat).
-- Web: `/`, `/intro`, `/privacy`, `/terms` are static Blade pages (`resources/views/site`), no session/cookies, so no DB
-  needed. Legal details come from `config/legal.php` (`LEGAL_*` in `.env`); unset ones render as "[to confirm]".
+- Web: a single landing page `/` (sells the app; `/intro` 301s to `/#how`) plus `/privacy` and `/terms`. Static Blade
+  (`resources/views/site`), self-hosted font, no JS, no session/cookies, so no DB needed.
+  Legal details come from `config/legal.php` (`LEGAL_*` in `.env`); unset ones render as "[to confirm]".
 - Users only ever see their own data: scope by `$request->user()`, never by an id from the request.
 - Timezones: run input through `TimezoneNormalizer` (legacy aliases → canonical) and validate with
   `App\Rules\IanaTimezone`. Don't use Laravel's `timezone` rule: it rejects zones phones report.
