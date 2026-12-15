@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Health App API
-  version: 0.9.0
+  version: 0.10.0
 servers:
   - url: http://localhost:8000/api/v1
 security:
@@ -215,17 +215,17 @@ components:
               meals: { type: integer }
               water_ml: { type: integer }
               exercise_min: { type: integer }
-              sleep_hours: { type: number, nullable: true }
-              steps: { type: integer, nullable: true }
-              active_kcal: { type: integer, nullable: true }
+              sleep_hours: { type: [number, "null"] }
+              steps: { type: [integer, "null"] }
+              active_kcal: { type: [integer, "null"] }
         averages:
           type: object
           properties:
-            kcal_in: { type: number, nullable: true }
-            water_ml: { type: number, nullable: true }
-            steps: { type: number, nullable: true }
-            sleep_hours: { type: number, nullable: true }
-            exercise_min: { type: number, nullable: true }
+            kcal_in: { type: [number, "null"] }
+            water_ml: { type: [number, "null"] }
+            steps: { type: [number, "null"] }
+            sleep_hours: { type: [number, "null"] }
+            exercise_min: { type: [number, "null"] }
     Schedule:
       type: object
       description: >
@@ -316,6 +316,7 @@ components:
       type: object
       description: Added in 0.8.0. Newest first; times in the user's timezone.
       required: [format_version, exported_at, profile, meals, exercises, water, sleep, schedules, daily_metrics, voice_logs]
+      # body_measurements, lab_results and health_consents added in 0.10.0 (still format_version 1: additive).
       properties:
         format_version: { type: integer, enum: [1] }
         exported_at: { type: string, format: date-time }
@@ -348,8 +349,74 @@ components:
               status: { type: string }
               confirmed: { type: [object, "null"], description: What the user saved from this log }
               created_at: { type: string, format: date-time }
+        body_measurements: { type: array, items: { $ref: "#/components/schemas/BodyMeasurement" } }
+        lab_results: { type: array, items: { $ref: "#/components/schemas/LabResult" } }
+        health_consents:
+          type: array
+          items:
+            type: object
+            properties:
+              purpose: { type: string, enum: [lab_results] }
+              policy_version: { type: string }
+              granted_at: { type: string, format: date-time }
+              withdrawn_at: { type: [string, "null"], format: date-time }
+    Biomarker:
+      type: object
+      description: >-
+        A lab test the user can record (added in 0.10.0). No normal ranges are shipped: the app compares
+        a value only with the range printed on the user's own report.
+      required: [key, name, group, standard_unit, units]
+      properties:
+        key: { type: string, example: vitamin_d }
+        name: { type: string, example: Vitamin D (25-OH) }
+        group: { type: string, enum: [vitamins, blood, iron, minerals, sugar, lipids, thyroid, other] }
+        standard_unit: { type: string, example: ng/mL }
+        units: { type: array, items: { type: string }, example: [ng/mL, nmol/L] }
+    HealthConsent:
+      type: object
+      description: The user's separate, explicit consent for lab results (added in 0.10.0).
+      required: [purpose, granted, granted_at, policy_version, current_version]
+      properties:
+        purpose: { type: string, enum: [lab_results] }
+        granted: { type: boolean }
+        granted_at: { type: [string, "null"], format: date-time }
+        policy_version: { type: [string, "null"], description: Consent text version the user agreed to }
+        current_version: { type: string, description: Latest consent text version }
+    LabResultInput:
+      type: object
+      properties:
+        marker: { type: string, description: A Biomarker key }
+        value: { type: number, exclusiveMinimum: 0 }
+        unit: { type: string, description: One of the marker's units }
+        taken_on: { type: string, format: date }
+        ref_low: { type: [number, "null"], description: Bottom of the range printed on the report }
+        ref_high: { type: [number, "null"], description: Top of the range printed on the report }
+        lab_name: { type: [string, "null"], maxLength: 100 }
+        note: { type: [string, "null"], maxLength: 500, description: Encrypted at rest }
+    LabResult:
+      allOf:
+        - { $ref: "#/components/schemas/LabResultInput" }
+        - type: object
+          properties:
+            id: { type: integer }
+            value_std: { type: number, description: "The value in standard_unit, for charts" }
+            standard_unit: { type: string }
+            flag: { type: [string, "null"], enum: [below, within, above, null], description: Against the report's own range only }
+            source: { type: string, enum: [manual] }
+    BodyMeasurement:
+      type: object
+      description: One value per kind per local day, always metric (added in 0.10.0).
+      required: [id, kind, value, unit, measured_on, source]
+      properties:
+        id: { type: integer }
+        kind: { type: string, enum: [weight, waist] }
+        value: { type: number }
+        unit: { type: string, enum: [kg, cm] }
+        measured_on: { type: string, format: date }
+        source: { type: string }
   responses:
     Unauthorized: { description: Missing or invalid token }
+    HealthConsentRequired: { description: "Lab results need consent first (code: health_consent_required)" }
     ValidationFailed:
       description: Validation failed
       content:
@@ -618,6 +685,155 @@ paths:
               schema: { type: object, properties: { data: { $ref: "#/components/schemas/Week" } } }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "422": { $ref: "#/components/responses/ValidationFailed" }
+  /biomarkers:
+    get:
+      summary: The lab tests a user can record, with their units (added in 0.10.0)
+      responses:
+        "200":
+          description: Catalog
+          content:
+            application/json:
+              schema: { type: object, properties: { data: { type: array, items: { $ref: "#/components/schemas/Biomarker" } } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+  /health-profile/consent:
+    get:
+      summary: My consent for lab results
+      responses:
+        "200":
+          description: Consent state
+          content:
+            application/json:
+              schema: { type: object, properties: { data: { $ref: "#/components/schemas/HealthConsent" } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+    post:
+      summary: Give explicit consent for lab results (idempotent)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [accept, adult]
+              properties:
+                accept: { type: boolean, const: true, description: User ticked "I agree" }
+                adult: { type: boolean, const: true, description: User confirmed they are 18 or older }
+      responses:
+        "201":
+          description: Consent recorded
+          content:
+            application/json:
+              schema: { type: object, properties: { data: { $ref: "#/components/schemas/HealthConsent" } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+    delete:
+      summary: Withdraw consent and erase every lab result
+      responses:
+        "204": { description: Withdrawn; lab results erased }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+  /lab-results:
+    get:
+      summary: My lab results, newest first
+      parameters:
+        - { name: marker, in: query, required: false, schema: { type: string } }
+      responses:
+        "200":
+          description: List
+          content:
+            application/json:
+              schema: { type: object, properties: { data: { type: array, items: { $ref: "#/components/schemas/LabResult" } } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/HealthConsentRequired" }
+    post:
+      summary: Add a lab result as printed on the report
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - { $ref: "#/components/schemas/LabResultInput" }
+                - { required: [marker, value, unit, taken_on] }
+      responses:
+        "201":
+          description: Saved
+          content:
+            application/json:
+              schema: { type: object, properties: { data: { $ref: "#/components/schemas/LabResult" } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/HealthConsentRequired" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+  /lab-results/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+    patch:
+      summary: Change a lab result (any subset; a new marker needs its unit)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LabResultInput" }
+      responses:
+        "200":
+          description: Saved
+          content:
+            application/json:
+              schema: { type: object, properties: { data: { $ref: "#/components/schemas/LabResult" } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/HealthConsentRequired" }
+        "404": { description: Not one of mine }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+    delete:
+      summary: Delete a lab result
+      responses:
+        "204": { description: Deleted }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/HealthConsentRequired" }
+        "404": { description: Not one of mine }
+  /body-measurements:
+    get:
+      summary: My weight or waist history, oldest first
+      parameters:
+        - { name: kind, in: query, required: false, schema: { type: string, enum: [weight, waist], default: weight } }
+        - { name: days, in: query, required: false, description: Only the last N days (7-3650), schema: { type: integer } }
+      responses:
+        "200":
+          description: History
+          content:
+            application/json:
+              schema: { type: object, properties: { data: { type: array, items: { $ref: "#/components/schemas/BodyMeasurement" } } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+    post:
+      summary: Record a weight or waist (same day replaces it; the newest weight updates the profile)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [kind, value]
+              properties:
+                kind: { type: string, enum: [weight, waist] }
+                value: { type: number }
+                unit: { type: string, enum: [kg, lb, cm, in], description: "Default kg / cm; stored metric" }
+                measured_on: { type: string, format: date, description: Default today in the profile timezone }
+      responses:
+        "201":
+          description: Recorded
+          content:
+            application/json:
+              schema: { type: object, properties: { data: { $ref: "#/components/schemas/BodyMeasurement" } } }
+        "200": { description: Replaced that day's value }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+  /body-measurements/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+    delete:
+      summary: Delete a measurement
+      responses:
+        "204": { description: Deleted }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { description: Not one of mine }
   /schedules:
     get:
       summary: My reminders, active first, then by time

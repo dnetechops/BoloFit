@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/auth/session_controller.dart';
 import '../features/dashboard/presentation/today_screen.dart';
+import '../features/health_profile/presentation/health_profile_screen.dart';
+import '../features/health_profile/presentation/lab_marker_screen.dart';
 import '../features/history/presentation/day_screen.dart';
 import '../features/history/presentation/week_screen.dart';
 import '../features/onboarding/presentation/login_screen.dart';
@@ -31,6 +33,7 @@ abstract final class Routes {
   static const profile = '/profile';
   static const editProfile = '/profile/edit';
   static const privacy = '/profile/privacy';
+  static const health = '/profile/health';
 }
 
 /// Where the session state allows [location] to go. Null = stay.
@@ -120,6 +123,18 @@ final routerProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'privacy',
                     builder: (_, _) => const PrivacyScreen(),
+                  ),
+                  GoRoute(
+                    path: 'health',
+                    builder: (_, _) => const HealthProfileScreen(),
+                    routes: [
+                      GoRoute(
+                        path: 'lab/:marker',
+                        builder: (_, state) => LabMarkerScreen(
+                          marker: state.pathParameters['marker']!,
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),

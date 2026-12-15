@@ -1,0 +1,377 @@
+import 'dart:convert';
+
+import 'package:bolofit/features/health_profile/domain/health_profile.dart';
+import 'package:bolofit/features/health_profile/presentation/health_profile_controller.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../helpers/fakes.dart';
+import '../../helpers/pump_app.dart';
+
+final _catalog = [
+  {
+    'key': 'vitamin_d',
+    'name': 'Vitamin D (25-OH)',
+    'group': 'vitamins',
+    'standard_unit': 'ng/mL',
+    'units': ['ng/mL', 'nmol/L'],
+  },
+  {
+    'key': 'vitamin_b12',
+    'name': 'Vitamin B12',
+    'group': 'vitamins',
+    'standard_unit': 'pg/mL',
+    'units': ['pg/mL', 'pmol/L'],
+  },
+];
+
+Map<String, dynamic> _consent(bool granted) => {
+  'purpose': 'lab_results',
+  'granted': granted,
+  'granted_at': granted ? '2026-12-18T10:00:00+05:30' : null,
+  'policy_version': granted ? '2026-12-18' : null,
+  'current_version': '2026-12-18',
+};
+
+Map<String, dynamic> _weight(int id, num kg, String day) => {
+  'id': id,
+  'kind': 'weight',
+  'value': kg,
+  'unit': 'kg',
+  'measured_on': day,
+  'source': 'manual',
+};
+
+Map<String, dynamic> _lab(
+  int id,
+  String marker,
+  num value,
+  String day, {
+  String unit = 'ng/mL',
+  String? flag = 'below',
+}) => {
+  'id': id,
+  'marker': marker,
+  'value': value,
+  'unit': unit,
+  'value_std': value,
+  'standard_unit': unit,
+  'ref_low': 30,
+  'ref_high': 100,
+  'flag': flag,
+  'taken_on': day,
+  'lab_name': 'City Lab',
+  'note': null,
+  'source': 'manual',
+};
+
+Future<FakeApi> _open(
+  WidgetTester tester, {
+  bool consent = false,
+  List<Map<String, dynamic>> weights = const [],
+  List<Map<String, dynamic>> labs = const [],
+}) async {
+  final api = FakeApi()
+    ..on('GET /me', 200, {'data': userJson()})
+    ..on('GET /biomarkers', 200, {'data': _catalog})
+    ..on('GET /health-profile/consent', 200, {'data': _consent(consent)})
+    ..on('GET /body-measurements', 200, {'data': weights})
+    ..on('GET /lab-results', 200, {'data': labs});
+  await pumpApp(
+    tester,
+    api: api,
+    storage: MemorySessionStorage(
+      token: '1|abc',
+      userJson: jsonEncode(userJson()),
+    ),
+  );
+  await tester.tap(find.text('Profile'));
+  await tester.pumpAndSettle();
+  await tester.scrollUntilVisible(
+    find.byKey(const Key('profile-health')),
+    200,
+    scrollable: find.byType(Scrollable).last,
+  );
+  await tester.tap(find.byKey(const Key('profile-health')));
+  await tester.pumpAndSettle();
+  return api;
+}
+
+Future<void> _scrollTo(WidgetTester tester, Key key) =>
+    tester.scrollUntilVisible(
+      find.byKey(key),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+
+void main() {
+  group('pure helpers', () {
+    test('weights, units and change', () {
+      expect(WeightUnit.forCountry('US'), WeightUnit.lb);
+      expect(WeightUnit.forCountry('IN'), WeightUnit.kg);
+      expect(WeightUnit.forCountry('CA'), WeightUnit.kg);
+      expect(formatWeight(68.04, WeightUnit.kg), '68 kg');
+      expect(formatWeight(68.04, WeightUnit.lb), '150 lb');
+      final h = [
+        BodyMeasurement.fromJson(_weight(1, 70, '2026-10-01')),
+        BodyMeasurement.fromJson(_weight(2, 68.8, '2026-12-18')),
+      ];
+      expect(weightChange(h, WeightUnit.kg), '−1.2 kg');
+      expect(weightChange(h.sublist(1), WeightUnit.kg), isNull);
+      expect(validateWeight('15', WeightUnit.kg), isNotNull);
+      expect(validateWeight('150', WeightUnit.lb), isNull);
+      expect(validateWeight('900', WeightUnit.lb), isNotNull);
+    });
+
+    test('lab helpers stay neutral and compare with the lab range only', () {
+      final r = LabResult.fromJson(_lab(1, 'vitamin_d', 18.5, '2026-12-10'));
+      expect(rangeLabel(r), '30–100 ng/mL');
+      expect(flagLabel(r.flag), "Below your lab's range");
+      expect(flagLabel(null), isNull);
+      expect(fmtLab(5.50), '5.5');
+      expect(longDate('2026-12-08'), '8 Dec 2026');
+
+      final catalog = [for (final c in _catalog) Biomarker.fromJson(c)];
+      final latest = latestPerMarker([
+        LabResult.fromJson(_lab(3, 'vitamin_b12', 150, '2026-12-10')),
+        LabResult.fromJson(_lab(2, 'vitamin_d', 25, '2026-12-01')),
+        LabResult.fromJson(_lab(1, 'vitamin_d', 12, '2026-06-01')),
+      ], catalog);
+      expect([for (final l in latest) l.id], [2, 3]);
+
+      expect(
+        const LabInput(
+          marker: 'vitamin_d',
+          value: '18,5',
+          unit: 'ng/mL',
+          takenOn: '2026-12-10',
+          refLow: '30',
+          refHigh: '',
+          labName: '  ',
+          note: 'retest',
+        ).toJson(),
+        {
+          'marker': 'vitamin_d',
+          'value': 18.5,
+          'unit': 'ng/mL',
+          'taken_on': '2026-12-10',
+          'ref_low': 30.0,
+          'ref_high': null,
+          'lab_name': null,
+          'note': 'retest',
+        },
+      );
+    });
+  });
+
+  testWidgets('empty profile: weight and lab results start off', (
+    tester,
+  ) async {
+    final api = await _open(tester);
+
+    expect(find.byKey(const Key('weight-empty')), findsOneWidget);
+    expect(find.byKey(const Key('labs-enable')), findsOneWidget);
+    expect(find.byKey(const Key('health-disclaimer')), findsOneWidget);
+    expect(api.calls('GET /lab-results'), isEmpty, reason: 'no consent yet');
+  });
+
+  testWidgets('add a weight in the region unit, then the profile refreshes', (
+    tester,
+  ) async {
+    final api = await _open(tester);
+    api.on('POST /body-measurements', 201, {
+      'data': _weight(5, 68.5, '2026-12-18'),
+    });
+    api.on('GET /body-measurements', 200, {
+      'data': [_weight(4, 70, '2026-10-01'), _weight(5, 68.5, '2026-12-18')],
+    });
+
+    await tester.tap(find.byKey(const Key('weight-add')));
+    await tester.pumpAndSettle();
+    // The test phone's region is US, so the sheet opens in lb.
+    expect(find.text('lb'), findsWidgets);
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const Key('weight-unit')),
+        matching: find.text('kg'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('weight-value')), '10');
+    await tester.tap(find.byKey(const Key('health-save')));
+    await tester.pumpAndSettle();
+    expect(find.text('Between 20 and 400 kg'), findsOneWidget);
+    expect(api.calls('POST /body-measurements'), isEmpty);
+
+    await tester.enterText(find.byKey(const Key('weight-value')), '68.5');
+    await tester.tap(find.byKey(const Key('health-save')));
+    await tester.pumpAndSettle();
+
+    final body = api.lastBody('POST /body-measurements') as Map;
+    expect(body['kind'], 'weight');
+    expect(body['value'], 68.5);
+    expect(body['unit'], 'kg');
+    expect(body['measured_on'], matches(RegExp(r'^\d{4}-\d{2}-\d{2}$')));
+    expect(find.byKey(const Key('weight-latest')), findsOneWidget);
+    expect(find.text('68.5 kg'), findsWidgets);
+    expect(find.textContaining('−1.5 kg since 1 Oct 2026'), findsOneWidget);
+    expect(api.calls('GET /me').length, greaterThanOrEqualTo(2));
+  });
+
+  testWidgets('switching to lb shows the history in pounds', (tester) async {
+    await _open(tester, weights: [_weight(4, 68.04, '2026-12-18')]);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byKey(const Key('weight-latest'))),
+    );
+    container.read(weightUnitProvider.notifier).set(WeightUnit.lb);
+    await tester.pumpAndSettle();
+
+    expect(find.text('150 lb'), findsWidgets);
+  });
+
+  testWidgets('delete a weight after confirming', (tester) async {
+    final api = await _open(tester, weights: [_weight(4, 70, '2026-12-18')]);
+    api.on('DELETE /body-measurements/4', 204);
+
+    await tester.tap(find.byKey(const Key('weight-delete-4')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('weight-delete-confirm')));
+    await tester.pumpAndSettle();
+
+    expect(api.calls('DELETE /body-measurements/4'), hasLength(1));
+  });
+
+  testWidgets('lab results need both consent boxes', (tester) async {
+    final api = await _open(tester);
+    api.on('POST /health-profile/consent', 201, {'data': _consent(true)});
+
+    await _scrollTo(tester, const Key('labs-enable'));
+    await tester.tap(find.byKey(const Key('labs-enable')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('not sent to our AI provider'), findsOneWidget);
+
+    Future<void> tapSave() async {
+      await tester.tap(find.byKey(const Key('health-save')));
+      await tester.pumpAndSettle();
+    }
+
+    await tapSave();
+    await tester.tap(find.byKey(const Key('consent-agree')));
+    await tester.pumpAndSettle();
+    await tapSave();
+    expect(api.calls('POST /health-profile/consent'), isEmpty);
+
+    api.on('GET /health-profile/consent', 200, {'data': _consent(true)});
+    await tester.tap(find.byKey(const Key('consent-adult')));
+    await tester.pumpAndSettle();
+    await tapSave();
+
+    expect(api.lastBody('POST /health-profile/consent'), {
+      'accept': true,
+      'adult': true,
+    });
+    expect(find.byKey(const Key('labs-empty')), findsOneWidget);
+    expect(find.byKey(const Key('lab-add')), findsOneWidget);
+  });
+
+  testWidgets('add a lab result with the lab range; server errors show', (
+    tester,
+  ) async {
+    final api = await _open(tester, consent: true);
+    api.on('POST /lab-results', 422, {
+      'message': 'Invalid',
+      'errors': {
+        'unit': ['Use one of: ng/mL, nmol/L.'],
+      },
+    });
+
+    await _scrollTo(tester, const Key('lab-add'));
+    await tester.tap(find.byKey(const Key('lab-add')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('lab-marker')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Vitamin D (25-OH)').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('lab-value')), '18.5');
+    await tester.enterText(find.byKey(const Key('lab-low')), '30');
+    await tester.enterText(find.byKey(const Key('lab-high')), '100');
+    await tester.tap(find.byKey(const Key('health-save')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Use one of: ng/mL, nmol/L.'), findsOneWidget);
+
+    api.on('POST /lab-results', 201, {
+      'data': _lab(9, 'vitamin_d', 18.5, '2026-12-18'),
+    });
+    api.on('GET /lab-results', 200, {
+      'data': [_lab(9, 'vitamin_d', 18.5, '2026-12-18')],
+    });
+    await tester.tap(find.byKey(const Key('health-save')));
+    await tester.pumpAndSettle();
+
+    final body = api.lastBody('POST /lab-results') as Map;
+    expect(body['marker'], 'vitamin_d');
+    expect(body['value'], 18.5);
+    expect(body['unit'], 'ng/mL');
+    expect(body['ref_low'], 30.0);
+    expect(body['ref_high'], 100.0);
+    expect(find.byKey(const Key('lab-vitamin_d')), findsOneWidget);
+    expect(find.textContaining("Below your lab's range"), findsOneWidget);
+  });
+
+  testWidgets('a test opens its history; results can be deleted', (
+    tester,
+  ) async {
+    final api = await _open(
+      tester,
+      consent: true,
+      labs: [
+        _lab(2, 'vitamin_d', 32, '2026-12-10', flag: 'within'),
+        _lab(1, 'vitamin_d', 14, '2026-06-01'),
+      ],
+    );
+    api.on('DELETE /lab-results/1', 204);
+
+    await _scrollTo(tester, const Key('lab-vitamin_d'));
+    await tester.tap(find.byKey(const Key('lab-vitamin_d')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Vitamin D (25-OH)'), findsOneWidget);
+    expect(find.byKey(const Key('marker-latest')), findsOneWidget);
+    expect(find.byKey(const Key('result-2')), findsOneWidget);
+    expect(find.byKey(const Key('result-1')), findsOneWidget);
+    expect(find.textContaining('lab range 30–100 ng/mL'), findsWidgets);
+
+    await tester.tap(find.byKey(const Key('result-delete-1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('result-delete-confirm')));
+    await tester.pumpAndSettle();
+    expect(api.calls('DELETE /lab-results/1'), hasLength(1));
+  });
+
+  testWidgets('turning lab results off erases them after a warning', (
+    tester,
+  ) async {
+    final api = await _open(
+      tester,
+      consent: true,
+      labs: [_lab(2, 'vitamin_d', 32, '2026-12-10')],
+    );
+    api.on('DELETE /health-profile/consent', 204);
+
+    await tester.tap(find.byKey(const Key('health-menu')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('labs-withdraw')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('erased now'), findsOneWidget);
+
+    api.on('GET /health-profile/consent', 200, {'data': _consent(false)});
+    await tester.tap(find.byKey(const Key('labs-withdraw-confirm')));
+    await tester.pumpAndSettle();
+
+    expect(api.calls('DELETE /health-profile/consent'), hasLength(1));
+    await _scrollTo(tester, const Key('labs-enable'));
+    expect(find.byKey(const Key('labs-enable')), findsOneWidget);
+  });
+}

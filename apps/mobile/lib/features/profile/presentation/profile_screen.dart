@@ -89,6 +89,14 @@ class ProfileScreen extends ConsumerWidget {
           ),
           const Divider(),
           ListTile(
+            key: const Key('profile-health'),
+            leading: const Icon(Icons.monitor_heart_outlined),
+            title: const Text('Health profile'),
+            subtitle: const Text('Weight history and lab results'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.go('/profile/health'),
+          ),
+          ListTile(
             key: const Key('profile-privacy'),
             leading: const Icon(Icons.shield_outlined),
             title: const Text('Privacy & data'),

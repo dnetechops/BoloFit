@@ -1,0 +1,142 @@
+import 'dart:ui';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/auth/auth_repository.dart';
+import '../../../core/auth/session_controller.dart';
+import '../../voice_log/domain/draft_validators.dart';
+import '../data/health_profile_repository.dart';
+import '../domain/health_profile.dart';
+
+/// The lab tests the app knows. Rarely changes: kept for the session.
+final biomarkersProvider = FutureProvider<List<Biomarker>>(
+  (ref) => ref.watch(healthProfileRepositoryProvider).biomarkers(),
+  retry: (_, _) => null,
+);
+
+final healthConsentProvider = FutureProvider.autoDispose<HealthConsent>(
+  (ref) => ref.watch(healthProfileRepositoryProvider).consent(),
+  retry: (_, _) => null,
+);
+
+/// Newest first. Only read after consent is granted.
+final labResultsProvider = FutureProvider.autoDispose<List<LabResult>>(
+  (ref) => ref.watch(healthProfileRepositoryProvider).labResults(),
+  retry: (_, _) => null,
+);
+
+/// The last year of weights, oldest first.
+final weightHistoryProvider = FutureProvider.autoDispose<List<BodyMeasurement>>(
+  (ref) => ref.watch(healthProfileRepositoryProvider).weights(),
+  retry: (_, _) => null,
+);
+
+/// kg or lb for showing and entering weight. Defaults from the phone's region.
+class WeightUnitController extends Notifier<WeightUnit> {
+  @override
+  WeightUnit build() =>
+      WeightUnit.forCountry(PlatformDispatcher.instance.locale.countryCode);
+
+  void set(WeightUnit unit) => state = unit;
+}
+
+final weightUnitProvider = NotifierProvider<WeightUnitController, WeightUnit>(
+  WeightUnitController.new,
+);
+
+/// One lab result being added or edited. Strings straight from the form.
+class LabInput {
+  const LabInput({
+    required this.marker,
+    required this.value,
+    required this.unit,
+    required this.takenOn,
+    this.refLow,
+    this.refHigh,
+    this.labName,
+    this.note,
+  });
+
+  final String marker;
+  final String value;
+  final String unit;
+  final String takenOn;
+  final String? refLow;
+  final String? refHigh;
+  final String? labName;
+  final String? note;
+
+  Map<String, Object?> toJson() {
+    String? text(String? s) => (s?.trim().isEmpty ?? true) ? null : s!.trim();
+    return {
+      'marker': marker,
+      'value': parseNumber(value),
+      'unit': unit,
+      'taken_on': takenOn,
+      'ref_low': parseNumber(refLow),
+      'ref_high': parseNumber(refHigh),
+      'lab_name': text(labName),
+      'note': text(note),
+    };
+  }
+}
+
+/// Every health-profile write. Throws ApiException; refreshes what changed.
+class HealthProfileActions {
+  HealthProfileActions(this._ref);
+
+  final Ref _ref;
+
+  HealthProfileRepository get _repo =>
+      _ref.read(healthProfileRepositoryProvider);
+
+  Future<void> grantConsent() async {
+    await _repo.grantConsent();
+    _ref.invalidate(healthConsentProvider);
+    _ref.invalidate(labResultsProvider);
+  }
+
+  /// Erases every lab result.
+  Future<void> withdrawConsent() async {
+    await _repo.withdrawConsent();
+    _ref.invalidate(healthConsentProvider);
+    _ref.invalidate(labResultsProvider);
+  }
+
+  Future<void> saveLab(LabInput input, {int? id}) async {
+    await (id == null
+        ? _repo.addLab(input.toJson())
+        : _repo.updateLab(id, input.toJson()));
+    _ref.invalidate(labResultsProvider);
+  }
+
+  Future<void> deleteLab(int id) async {
+    await _repo.deleteLab(id);
+    _ref.invalidate(labResultsProvider);
+  }
+
+  Future<void> addWeight(String value, WeightUnit unit, String day) async {
+    await _repo.addWeight(parseNumber(value)!, unit.name, day);
+    await _afterWeight();
+  }
+
+  Future<void> deleteWeight(int id) async {
+    await _repo.deleteMeasurement(id);
+    await _afterWeight();
+  }
+
+  /// The newest weight is also the profile weight: refresh the cached user.
+  Future<void> _afterWeight() async {
+    _ref.invalidate(weightHistoryProvider);
+    try {
+      final me = await _ref.read(authRepositoryProvider).me();
+      await _ref.read(sessionProvider.notifier).updateUser(me);
+    } on Object {
+      // The profile catches up on the next app start.
+    }
+  }
+}
+
+final healthProfileActionsProvider = Provider<HealthProfileActions>(
+  HealthProfileActions.new,
+);
