@@ -7,7 +7,8 @@ use Illuminate\Console\Command;
 
 /**
  * Reads USDA FoodData Central SR Legacy (public domain) CSVs and writes the values for the foods in
- * database/data/usda_foods.php to database/data/usda_nutrients.json, which UsdaFoodSeeder loads.
+ * database/data/usda_foods.php and the dish ingredients in database/data/dish_recipes.php to
+ * database/data/usda_nutrients.json, which UsdaFoodSeeder and DishRecipeSeeder load.
  * The CSVs (~40 MB) are not committed; the small JSON is.
  *
  *   curl -O https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip
@@ -18,7 +19,7 @@ class ExtractUsdaNutrients extends Command
 {
     protected $signature = 'foods:usda-extract {dir : Unzipped SR Legacy CSV folder} {--out= : Output JSON path}';
 
-    protected $description = 'Extract micronutrients for our mapped foods from USDA SR Legacy CSVs';
+    protected $description = 'Extract micronutrients for our mapped foods and dish ingredients from USDA SR Legacy CSVs';
 
     public function handle(): int
     {
@@ -32,7 +33,12 @@ class ExtractUsdaNutrients extends Command
         }
 
         $map = require database_path('data/usda_foods.php');
-        $ids = array_fill_keys([...array_values($map['existing']), ...array_column($map['new'], 'fdc')], true);
+        $recipes = require database_path('data/dish_recipes.php');
+        $ids = array_fill_keys([
+            ...array_values($map['existing']),
+            ...array_column($map['new'], 'fdc'),
+            ...array_filter(array_values($recipes['ingredients'])),
+        ], true);
 
         $wanted = [NutrientCatalog::USDA_KCAL => 'kcal'];
         foreach (NutrientCatalog::NUTRIENTS as $n) {

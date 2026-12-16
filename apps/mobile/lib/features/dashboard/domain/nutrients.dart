@@ -1,8 +1,8 @@
 import 'dashboard.dart';
 
 /// Micronutrients in what the user logged (`NutrientTotals` in openapi.yaml).
-/// USDA values for the foods we know; dishes we don't know are left out, never
-/// guessed. Amounts only: the app shows no target and gives no advice.
+/// USDA values for the foods we know, dishes from a typical home recipe; foods
+/// we don't know are left out, never guessed. Amounts only: the app shows no target and gives no advice.
 class NutrientTotal {
   const NutrientTotal({
     required this.key,

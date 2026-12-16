@@ -382,6 +382,13 @@ void main() {
             'serving_unit': null,
             'per_100g': 0.2,
           },
+          {
+            'name': 'egg curry',
+            'per_serving': 1.98,
+            'serving_unit': 'bowl',
+            'per_100g': 0.99,
+            'recipe': true,
+          },
         ],
       },
     });
@@ -396,6 +403,9 @@ void main() {
     expect(find.text('11.1 µg per piece'), findsOneWidget);
     expect(find.text('Fortified milk'), findsOneWidget);
     expect(find.text('0.2 µg per 100 g'), findsOneWidget);
+    expect(find.text('Egg curry *'), findsOneWidget);
+    expect(find.text('Salmon *'), findsNothing);
+    expect(find.textContaining('typical home recipe'), findsOneWidget);
     expect(find.textContaining('not advice for your result'), findsOneWidget);
   });
 

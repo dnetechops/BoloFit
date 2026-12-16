@@ -44,8 +44,8 @@ class NutrientsCard extends StatelessWidget {
             Text(
               [
                 if (partial) '+ some foods have no data for this yet.',
-                'From USDA FoodData Central. Amounts only, not a target '
-                    'or advice.',
+                'From USDA FoodData Central; dishes use a typical home '
+                    'recipe. Amounts only, not a target or advice.',
               ].join(' '),
               key: const Key('nutrients-note'),
               style: theme.textTheme.bodySmall,
