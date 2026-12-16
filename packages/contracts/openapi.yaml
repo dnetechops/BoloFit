@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Health App API
-  version: 0.14.0
+  version: 0.15.0
 servers:
   - url: http://localhost:8000/api/v1
 security:
@@ -51,7 +51,17 @@ components:
         unit: { type: [string, "null"] }
         food_id: { type: [integer, "null"], description: "Server-set. null = not in the food DB" }
         kcal: { type: [number, "null"], description: "Server-set from the food DB. null = unknown (never guessed)" }
-        kcal_source: { type: string, enum: [db, unmatched], description: Server-set }
+        kcal_source: { type: string, enum: [db, unmatched], description: "Server-set. Spelling variants (daal, panir) match too since 0.15.0" }
+        suggestion:
+          type: [object, "null"]
+          description: >-
+            Server-set, added in 0.15.0. A close known food when this one is unmatched (a typo away), with
+            its kcal for the same qty and unit. Only offered ("Did you mean ...?"), never applied by the server:
+            the app renames the item if the user taps it.
+          required: [name, kcal]
+          properties:
+            name: { type: string, example: biryani }
+            kcal: { type: [number, "null"], example: 450 }
     DraftEntry:
       type: object
       description: >

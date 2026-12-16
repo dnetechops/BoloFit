@@ -7,6 +7,7 @@ use App\Models\MealItem;
 use App\Models\User;
 use App\Models\VoiceLog;
 use App\Models\WaitlistSignup;
+use App\Services\VoiceLog\FoodSearch;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -19,6 +20,8 @@ class AdminStats
 {
     /** A food name is shown only once this many different people logged it (no one-person trails). */
     public const MIN_PEOPLE_PER_FOOD = 2;
+
+    public function __construct(private FoodSearch $search) {}
 
     /** @return array<string, mixed> */
     public function overview(): array
@@ -49,7 +52,11 @@ class AdminStats
         ];
     }
 
-    /** Food names with no calorie match, most-logged first, only when several people logged them. */
+    /**
+     * Food names with no calorie match, most-logged first, only when several people logged them.
+     * Each row adds `closest`: the food FoodSearch would match or suggest now (null if none), so the
+     * admin can add the name as its alias in one click.
+     */
     public function unmatchedFoods(int $days = 30, int $limit = 20): Collection
     {
         return DB::table('meal_items')
@@ -60,7 +67,11 @@ class AdminStats
             ->groupBy('meal_items.name')
             ->havingRaw('count(distinct meal_entries.user_id) >= ?', [self::MIN_PEOPLE_PER_FOOD])
             ->orderByDesc('times')->orderBy('meal_items.name')
-            ->limit($limit)->get();
+            ->limit($limit)->get()
+            ->each(function (object $row) {
+                $found = $this->search->resolve($row->name);
+                $row->closest = $found['food'] ?? $found['suggestion'];
+            });
     }
 
     public function users(?string $search): LengthAwarePaginator

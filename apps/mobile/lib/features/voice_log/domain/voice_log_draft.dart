@@ -14,6 +14,17 @@ enum KcalStatus {
   onSave,
 }
 
+/// A close known food the server offers for an unmatched item ("Did you
+/// mean biryani?"). Applied only if the user taps it.
+class FoodSuggestion {
+  const FoodSuggestion({required this.name, this.kcalPerQty});
+
+  final String name;
+
+  /// kcal for qty = 1. Null when the food has no calories for this unit.
+  final double? kcalPerQty;
+}
+
 class FoodItemDraft {
   const FoodItemDraft({
     required this.name,
@@ -21,12 +32,16 @@ class FoodItemDraft {
     this.unit,
     this.kcalPerQty,
     this.status = KcalStatus.onSave,
+    this.suggestion,
+    this.revision = 0,
   });
 
   factory FoodItemDraft.fromJson(Map<String, dynamic> json) {
     final qty = (json['qty'] as num?)?.toDouble();
     final kcal = (json['kcal'] as num?)?.toDouble();
     final matched = json['kcal_source'] == 'db' && kcal != null;
+    final s = json['suggestion'] as Map<String, dynamic>?;
+    final sKcal = (s?['kcal'] as num?)?.toDouble();
     return FoodItemDraft(
       name: json['name'] as String,
       qty: qty,
@@ -34,6 +49,12 @@ class FoodItemDraft {
       // FoodMatcher's kcal is linear in qty (null qty = 1 serving).
       kcalPerQty: matched ? kcal / (qty ?? 1) : null,
       status: matched ? KcalStatus.estimated : KcalStatus.notFound,
+      suggestion: matched || s == null
+          ? null
+          : FoodSuggestion(
+              name: s['name'] as String,
+              kcalPerQty: sKcal == null ? null : sKcal / (qty ?? 1),
+            ),
     );
   }
 
@@ -45,6 +66,14 @@ class FoodItemDraft {
   final double? kcalPerQty;
   final KcalStatus status;
 
+  /// "Did you mean ...?" for an unmatched item; dropped once the user edits
+  /// the name or unit.
+  final FoodSuggestion? suggestion;
+
+  /// Bumped when the app changes the name itself (a tapped suggestion), so
+  /// the name field shows the new text.
+  final int revision;
+
   /// Live kcal for the card. Null = unknown.
   double? get kcal => kcalPerQty == null ? null : kcalPerQty! * (qty ?? 1);
 
@@ -55,15 +84,39 @@ class FoodItemDraft {
     unit: unit,
     kcalPerQty: kcalPerQty,
     status: status,
+    suggestion: suggestion,
+    revision: revision,
   );
 
   FoodItemDraft withName(String name) => name.trim() == this.name
       ? this
-      : FoodItemDraft(name: name.trim(), qty: qty, unit: unit);
+      : FoodItemDraft(
+          name: name.trim(),
+          qty: qty,
+          unit: unit,
+          revision: revision,
+        );
 
   FoodItemDraft withUnit(String? unit) {
     final u = (unit == null || unit.trim().isEmpty) ? null : unit.trim();
-    return u == this.unit ? this : FoodItemDraft(name: name, qty: qty, unit: u);
+    return u == this.unit
+        ? this
+        : FoodItemDraft(name: name, qty: qty, unit: u, revision: revision);
+  }
+
+  /// The user tapped "Did you mean ...?": rename to the known food. The
+  /// server still recomputes calories on save.
+  FoodItemDraft acceptSuggestion() {
+    final s = suggestion;
+    if (s == null) return this;
+    return FoodItemDraft(
+      name: s.name,
+      qty: qty,
+      unit: unit,
+      kcalPerQty: s.kcalPerQty,
+      status: s.kcalPerQty == null ? KcalStatus.onSave : KcalStatus.estimated,
+      revision: revision + 1,
+    );
   }
 
   Map<String, dynamic> toJson() => {'name': name, 'qty': qty, 'unit': unit};

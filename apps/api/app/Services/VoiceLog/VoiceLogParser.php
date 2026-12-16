@@ -104,6 +104,7 @@ PROMPT;
                 $item['food_id'] = $match['food_id'];
                 $item['kcal'] = $match['kcal'];
                 $item['kcal_source'] = $match['source']; // 'db' | 'unmatched'
+                $item['suggestion'] = $match['suggestion'] ?? null; // "Did you mean ...?", never applied by itself
                 if ($match['kcal'] === null) {
                     $estimated = true;
                 } else {

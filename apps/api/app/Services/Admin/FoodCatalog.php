@@ -27,6 +27,14 @@ class FoodCatalog
         return $food;
     }
 
+    /** Teach FoodMatcher a name people use for this food (from the unmatched list). */
+    public function addAlias(Food $food, string $alias): Food
+    {
+        $food->update(['aliases' => array_values(array_unique([...($food->aliases ?? []), mb_strtolower(trim($alias))]))]);
+
+        return $food;
+    }
+
     /** "chapati, Phulka" -> ["chapati", "phulka"] */
     public static function aliases(?string $csv): array
     {

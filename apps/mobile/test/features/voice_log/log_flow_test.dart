@@ -190,6 +190,68 @@ void main() {
     expect(find.text('How many sets and reps of push-ups?'), findsOneWidget);
   });
 
+  testWidgets('"Did you mean ...?" renames an unknown food only when tapped', (
+    tester,
+  ) async {
+    api.on(
+      'POST /voice-logs',
+      200,
+      voiceLogJson(
+        transcript: '2 plates biriyani and briyani',
+        entries: [
+          entryJson({
+            'meal_slot': 'lunch',
+            'food_items': [
+              item(
+                'biriyani',
+                2,
+                'plate',
+                suggestion: {'name': 'biryani', 'kcal': 900},
+              ),
+              item(
+                'biriyani',
+                1,
+                'plate',
+                suggestion: {'name': 'biryani', 'kcal': 450},
+              ),
+            ],
+          }),
+        ],
+      ),
+    );
+    api.on('POST /voice-logs/7/confirm', 201, confirmedJson());
+    await openLog(tester);
+    await send(tester, '2 plates biriyani and briyani');
+
+    expect(find.text('Did you mean biryani?'), findsNWidgets(2));
+    expect(find.text('Not in food list · calories unknown'), findsNWidgets(2));
+
+    await tester.tap(find.byKey(const Key('item-suggest-0-0')));
+    await tester.pumpAndSettle();
+    expect(find.text('Did you mean biryani?'), findsOneWidget);
+    expect(find.text('900 kcal · estimated'), findsOneWidget);
+    final field = tester.widget<EditableText>(
+      find.descendant(
+        of: find.byKey(const Key('item-name-0-0')),
+        matching: find.byType(EditableText),
+      ),
+    );
+    expect(field.controller.text, 'biryani');
+
+    // Typing a name instead drops the suggestion; the server checks it.
+    await tester.enterText(find.byKey(const Key('item-name-0-1')), 'pulao');
+    await tester.pump();
+    expect(find.text('Did you mean biryani?'), findsNothing);
+    await save(tester);
+
+    final draft = api.lastBody('POST /voice-logs/7/confirm')['draft'] as Map;
+    final items = ((draft['entries'] as List)[0] as Map)['food_items'] as List;
+    expect(items, [
+      {'name': 'biryani', 'qty': 2.0, 'unit': 'plate'},
+      {'name': 'pulao', 'qty': 1.0, 'unit': 'plate'},
+    ]);
+  });
+
   testWidgets(
     'entries can be removed and items added; a blank item blocks saving',
     (tester) async {

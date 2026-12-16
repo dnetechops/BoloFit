@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Web\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Web\Admin\AddFoodAliasRequest;
 use App\Http\Requests\Web\Admin\SaveFoodRequest;
 use App\Models\Food;
 use App\Services\Admin\FoodCatalog;
@@ -37,5 +38,13 @@ class FoodController extends Controller
         $foods->update($food, $request->validated());
 
         return redirect()->route('admin.foods', ['q' => $food->name])->with('status', "Saved {$food->name}.");
+    }
+
+    public function addAlias(AddFoodAliasRequest $request, Food $food, FoodCatalog $foods): RedirectResponse
+    {
+        $alias = $request->validated('alias');
+        $foods->addAlias($food, $alias);
+
+        return redirect()->route('admin.dashboard')->with('status', "\"{$alias}\" now matches {$food->name}.");
     }
 }
