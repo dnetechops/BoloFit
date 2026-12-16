@@ -1,9 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../features/health_profile/data/incoming_files.dart';
+import '../features/health_profile/presentation/scan_report.dart';
 import '../features/health_sync/presentation/health_sync_controller.dart';
 import '../features/schedule/presentation/schedule_controller.dart';
+import 'router.dart';
 
 /// Bottom navigation for the signed-in app.
 class AppShell extends ConsumerStatefulWidget {
@@ -17,6 +22,8 @@ class AppShell extends ConsumerStatefulWidget {
 
 class _AppShellState extends ConsumerState<AppShell> {
   late final AppLifecycleListener _lifecycle;
+  StreamSubscription<void>? _arrivals;
+  bool _importing = false;
 
   @override
   void initState() {
@@ -27,10 +34,31 @@ class _AppShellState extends ConsumerState<AppShell> {
       onResume: () =>
           ref.read(healthSyncControllerProvider.notifier).onResume(),
     );
+    // A lab PDF opened with the app (also one that arrived before sign-in).
+    final incoming = ref.read(incomingFilesProvider);
+    _arrivals = incoming.arrivals.listen((_) => _importReport());
+    WidgetsBinding.instance.addPostFrameCallback((_) => _importReport());
+  }
+
+  /// Health profile -> consent if needed -> read the PDF -> check screen.
+  Future<void> _importReport() async {
+    if (_importing) return;
+    _importing = true;
+    try {
+      final path = await ref.read(incomingFilesProvider).take();
+      if (path == null || !mounted) return;
+      context.go(Routes.health);
+      await WidgetsBinding.instance.endOfFrame;
+      if (!mounted) return;
+      await importReceivedReport(context, ref, path);
+    } finally {
+      _importing = false;
+    }
   }
 
   @override
   void dispose() {
+    _arrivals?.cancel();
     _lifecycle.dispose();
     super.dispose();
   }

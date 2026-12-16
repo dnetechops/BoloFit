@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import 'package:bolofit/core/auth/token_storage.dart';
 import 'package:bolofit/features/account/data/device_actions.dart';
+import 'package:bolofit/features/health_profile/data/incoming_files.dart';
 import 'package:bolofit/features/health_profile/data/report_scanner.dart';
 import 'package:bolofit/features/health_profile/domain/report_parser.dart';
 import 'package:bolofit/features/health_sync/data/health_source.dart';
@@ -378,6 +379,44 @@ class FakeReportScanner implements ReportScanner {
     }
     return lines;
   }
+
+  /// PDFs handed to the app ("Open with" / Share).
+  final readPaths = <String>[];
+
+  @override
+  Future<List<OcrLine>?> readPdf(String path, {PasswordPrompt? askPassword}) {
+    readPaths.add(path);
+    return scan(ScanSource.pdf, askPassword: askPassword);
+  }
+}
+
+/// Stands in for the native "Open with" bridge.
+class FakeIncomingFiles implements IncomingFiles {
+  FakeIncomingFiles({this.waiting});
+
+  /// The file the native side is holding.
+  String? waiting;
+  final discarded = <String>[];
+  final _arrivals = StreamController<void>.broadcast();
+
+  /// A file arrives while the app is open.
+  void arrive(String path) {
+    waiting = path;
+    _arrivals.add(null);
+  }
+
+  @override
+  Future<String?> take() async {
+    final p = waiting;
+    waiting = null;
+    return p;
+  }
+
+  @override
+  Stream<void> get arrivals => _arrivals.stream;
+
+  @override
+  Future<void> discard(String path) async => discarded.add(path);
 }
 
 /// Report rows as OCR lines, one per row, 30 px apart.

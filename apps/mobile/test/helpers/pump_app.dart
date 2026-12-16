@@ -5,6 +5,7 @@ import 'package:bolofit/core/config/clock.dart';
 import 'package:bolofit/core/config/device_timezone.dart';
 import 'package:bolofit/core/config/env.dart';
 import 'package:bolofit/features/account/data/device_actions.dart';
+import 'package:bolofit/features/health_profile/data/incoming_files.dart';
 import 'package:bolofit/features/health_profile/data/report_scanner.dart';
 import 'package:bolofit/features/health_sync/data/health_source.dart';
 import 'package:bolofit/features/health_sync/data/health_sync_store.dart';
@@ -31,6 +32,7 @@ Future<void> pumpApp(
   MemoryHealthSyncStore? healthStore,
   FakeDeviceActions? device,
   FakeReportScanner? scanner,
+  FakeIncomingFiles? incoming,
   // Late in the day so no one-off "today" reminders are left to plan.
   DateTime? now,
 }) async {
@@ -83,6 +85,9 @@ Future<void> pumpApp(
         deviceActionsProvider.overrideWithValue(device ?? FakeDeviceActions()),
         // Never open the real camera or load the OCR model in tests.
         reportScannerProvider.overrideWithValue(scanner ?? FakeReportScanner()),
+        incomingFilesProvider.overrideWithValue(
+          incoming ?? FakeIncomingFiles(),
+        ),
       ],
       child: const App(),
     ),
