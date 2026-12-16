@@ -79,8 +79,8 @@ plus steps/sleep from Apple Health / Health Connect and schedule reminders.
 - Today + Week (`features/history`) edit entries in sheets (`entry_editors.dart`) via `EntryEditController`; every
   write invalidates `todayProvider` + `invalidateHistory(ref)` (also logs, health sync). Synced workouts are read-only.
 - Profile → Health profile (`features/health_profile`): weight (kg/lb by region), labs behind `ConsentSheet`. Scan:
-  ML Kit OCR on the phone (photo deleted, never uploaded) → pure `report_parser.dart` → user checks every value
-  (`FakeReportScanner` + `ocrRows` in tests). Never guess a unit or range.
+  photo → ML Kit OCR, or PDF → pdfrx text (`pdf_lines.dart`; OCR if image-only; password asked, never stored), all on
+  the phone, file deleted, never uploaded → pure `report_parser.dart` → user checks every value (`FakeReportScanner`).
 - Profile → Privacy & data (`features/account`): `privacyPoints` (must match the website), export, delete account.
   Share sheet + browser sit behind `DeviceActions` (fake in `pumpApp`).
 - Log tab: card edits go through `LogController` (`voice_log/presentation`). After a confirm, invalidate

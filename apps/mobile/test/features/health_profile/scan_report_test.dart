@@ -238,4 +238,52 @@ void main() {
     expect(find.textContaining("Scanning isn't available"), findsOneWidget);
     expect(find.byKey(const Key('lab-add')), findsOneWidget);
   });
+
+  testWidgets('a PDF report goes to the same check screen', (tester) async {
+    final (_, scanner) = await _open(tester);
+    await _scan(tester, source: const Key('scan-pdf'));
+
+    expect(scanner.sources, [ScanSource.pdf]);
+    expect(find.text('Check scanned results'), findsOneWidget);
+    expect(find.byKey(const Key('scan-row-vitamin_d')), findsOneWidget);
+  });
+
+  testWidgets('a locked PDF asks for the password, again if wrong', (
+    tester,
+  ) async {
+    final (_, scanner) = await _open(tester);
+    scanner.password = 'ASHA1990';
+    await _scan(tester, source: const Key('scan-pdf'));
+
+    expect(find.text('This PDF has a password'), findsOneWidget);
+    expect(find.text('Wrong password. Try again.'), findsNothing);
+    await tester.enterText(find.byKey(const Key('pdf-password')), 'asha');
+    await tester.tap(find.byKey(const Key('pdf-password-open')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Wrong password. Try again.'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('pdf-password')), 'ASHA1990');
+    await tester.tap(find.byKey(const Key('pdf-password-open')));
+    await tester.pumpAndSettle();
+
+    expect(scanner.typed, ['asha', 'ASHA1990']);
+    expect(find.text('Check scanned results'), findsOneWidget);
+  });
+
+  testWidgets('cancelling the password changes nothing', (tester) async {
+    final (api, scanner) = await _open(tester);
+    scanner.password = 'secret';
+    await _scan(tester, source: const Key('scan-pdf'));
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Check scanned results'), findsNothing);
+    expect(api.calls('POST /lab-results'), isEmpty);
+  });
+
+  testWidgets('a damaged PDF says so', (tester) async {
+    await _open(tester, error: const UnreadablePdfException());
+    await _scan(tester, source: const Key('scan-pdf'));
+    expect(find.textContaining("Couldn't open that PDF"), findsOneWidget);
+  });
 }
