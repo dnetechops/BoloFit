@@ -8,7 +8,7 @@
 <div class="grid">
     <div class="card kpi"><b>{{ number_format($s['users']) }}</b><span>users · {{ $s['users_new_7d'] }} new</span></div>
     <div class="card kpi"><b>{{ number_format($s['users_active_7d']) }}</b><span>active (logged something)</span></div>
-    <div class="card kpi"><b>{{ number_format($s['logs_7d']) }}</b><span>voice / text logs</span></div>
+    <div class="card kpi"><b>{{ number_format($s['logs_7d']) }}</b><span>voice / text logs · {{ number_format($s['repeat_logs_7d']) }} from usual meals</span></div>
     <div class="card kpi"><b>{{ $pct($s['parse_ok_rate_7d']) }}</b><span>logs parsed OK (target ≥ 90%)</span></div>
     <div class="card kpi"><b>{{ $pct($s['food_match_rate_7d']) }}</b><span>foods with calories ({{ number_format($s['meal_items_7d']) }} items)</span></div>
     <div class="card kpi"><b>{{ number_format($s['health_connected']) }}</b><span>users syncing Health (all time)</span></div>

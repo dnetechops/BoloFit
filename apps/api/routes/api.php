@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\V1\BodyMeasurementController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\DayController;
 use App\Http\Controllers\Api\V1\ExerciseController;
+use App\Http\Controllers\Api\V1\FrequentMealController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\HealthProfileController;
 use App\Http\Controllers\Api\V1\HealthSyncController;
@@ -39,6 +40,10 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
         Route::post('voice-logs', [VoiceLogController::class, 'store']);
     });
     Route::post('voice-logs/{voiceLog}/confirm', [VoiceLogController::class, 'confirm']);
+    // Usual meals (M19): one tap makes a draft from the user's own history. No Groq call.
+    Route::get('meals/frequent', [FrequentMealController::class, 'index']);
+    Route::post('meals/frequent/{key}/draft', [FrequentMealController::class, 'draft'])
+        ->where('key', '[0-9a-f]{12}')->middleware('throttle:60,1');
 
     // Diary: one local day of confirmed entries. {date} = YYYY-MM-DD or "today".
     Route::get('days/{date}', [DayController::class, 'show']);

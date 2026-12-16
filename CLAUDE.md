@@ -83,8 +83,8 @@ plus steps/sleep from Apple Health / Health Connect and schedule reminders.
   OCR if image-only; password never stored); on the phone, file deleted → `report_parser.dart` → user checks every value.
 - Profile → Privacy & data (`features/account`): `privacyPoints` (must match the website), export, delete account.
   Share sheet + browser sit behind `DeviceActions` (fake in `pumpApp`).
-- Log tab: card edits go through `LogController` (`voice_log/presentation`). After a confirm, invalidate
-  `todayProvider` + history (and `scheduleControllerProvider` if schedule changes were saved).
+- Log tab: card edits via `LogController`; usual-meal chips (`GET /meals/frequent`, `FrequentMeals`: own meals ≥2× in 30 d) make a
+  draft with no Groq (`origin: repeat`). After a confirm, invalidate `todayProvider`, `frequentMealsProvider`, history (+ schedules if changed).
 - Reminders are local (API stores schedules, phone fires them). `ScheduleController` re-plans ALL after every change or
   `todayProvider` update (`planReminders`, pure, ≤60 for iOS's 64) via `ReminderScheduler` (inexact; ask permission only
   when one is turned on; sign-out cancels all). Smart skip (`smart_skip.dart`): repeats start tomorrow, today's are

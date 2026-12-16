@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Health App API
-  version: 0.15.0
+  version: 0.16.0
 servers:
   - url: http://localhost:8000/api/v1
 security:
@@ -107,11 +107,33 @@ components:
       properties:
         id: { type: integer }
         source: { type: string, enum: [voice, text] }
+        origin: { type: [string, "null"], enum: [repeat, null], description: "Added in 0.16.0: repeat = made from a usual meal (no Groq)" }
         status: { type: string, enum: [parsing, draft, confirmed, failed, discarded] }
         transcript: { type: string }
         timezone: { type: [string, "null"], description: Canonical IANA zone the draft's local times are in }
         draft: { oneOf: [{ $ref: "#/components/schemas/Draft" }, { type: "null" }] }
         created_at: { type: string, format: date-time }
+    FrequentMeal:
+      type: object
+      description: >-
+        A usual meal (added in 0.16.0): the same foods, amounts and meal slot saved at least twice in the
+        last 30 days. Only the user's own.
+      required: [key, meal_slot, label, times, last_logged_at, items]
+      properties:
+        key: { type: string, pattern: "^[0-9a-f]{12}$", description: Stable for the same slot and foods }
+        meal_slot: { type: string, enum: [breakfast, lunch, dinner, snack] }
+        label: { type: string, example: "2 roti, dal, curd" }
+        times: { type: integer, example: 3 }
+        last_logged_at: { type: string, format: date-time }
+        items:
+          type: array
+          items:
+            type: object
+            required: [name, qty, unit]
+            properties:
+              name: { type: string }
+              qty: { type: [number, "null"] }
+              unit: { type: [string, "null"] }
     VoiceLogConfirmation:
       type: object
       required: [id, status, saved]
@@ -717,6 +739,46 @@ paths:
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { description: Already confirmed (or the parse had failed) }
         "422": { $ref: "#/components/responses/ValidationFailed" }
+  /meals/frequent:
+    get:
+      summary: The user's usual meals, for one-tap chips (added in 0.16.0)
+      description: >-
+        At most 5. The meal slot for the time of day comes first (breakfast 04:00-11:00, lunch -16:00,
+        snack -18:30, dinner otherwise, in `timezone`), then the most eaten, then the most recent.
+      parameters:
+        - { name: timezone, in: query, required: false, schema: { type: string, example: Asia/Kolkata }, description: "Device zone; default the profile's" }
+      responses:
+        "200":
+          description: Usual meals (may be empty)
+          content:
+            application/json:
+              schema: { type: object, properties: { data: { type: array, items: { $ref: "#/components/schemas/FrequentMeal" } } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+  /meals/frequent/{key}/draft:
+    post:
+      summary: Make a draft from a usual meal (added in 0.16.0)
+      description: >-
+        No Groq call. Returns a normal VoiceLog draft (origin repeat, logged now in `timezone`) for the
+        confirmation card; save it with POST /voice-logs/{id}/confirm. 404 if the key is not one of the
+        user's usual meals.
+      parameters:
+        - { name: key, in: path, required: true, schema: { type: string, pattern: "^[0-9a-f]{12}$" } }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { type: object, properties: { timezone: { type: string, example: Asia/Kolkata } } }
+      responses:
+        "200":
+          description: Draft (nothing saved yet)
+          content:
+            application/json:
+              schema: { type: object, properties: { data: { $ref: "#/components/schemas/VoiceLog" } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
   /days/{date}:
     get:
       summary: Confirmed entries for one local day

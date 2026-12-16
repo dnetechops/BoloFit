@@ -49,6 +49,66 @@ void main() {
     expect(sendBtn.onPressed, isNull, reason: 'nothing typed yet');
   });
 
+  testWidgets(
+    'a usual-meal chip makes a card without typing; saving reloads the chips',
+    (tester) async {
+      api.on('GET /meals/frequent', 200, {
+        'data': [
+          {
+            'key': 'abc123def456',
+            'meal_slot': 'lunch',
+            'label': '2 roti, dal, curd',
+            'times': 3,
+            'last_logged_at': '2026-12-15T07:30:00+00:00',
+            'items': [
+              {'name': 'roti', 'qty': 2, 'unit': 'piece'},
+              {'name': 'dal', 'qty': null, 'unit': null},
+              {'name': 'curd', 'qty': null, 'unit': null},
+            ],
+          },
+        ],
+      });
+      api.on(
+        'POST /meals/frequent/abc123def456/draft',
+        200,
+        voiceLogJson(
+          transcript: '2 roti, dal, curd',
+          entries: [lunchAndWalk().first],
+        ),
+      );
+      api.on('POST /voice-logs/7/confirm', 201, confirmedJson());
+      await openLog(tester);
+
+      expect(find.text('Your usual meals'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('usual-abc123def456')));
+      await tester.pumpAndSettle();
+
+      expect(api.calls('POST /voice-logs'), isEmpty, reason: 'no Groq parse');
+      expect(api.lastBody('POST /meals/frequent/abc123def456/draft'), {
+        'timezone': 'Asia/Kolkata',
+      });
+      expect(find.text('roti'), findsOneWidget);
+      expect(find.byKey(const Key('usual-meals')), findsNothing);
+
+      await save(tester);
+      expect(api.calls('POST /voice-logs/7/confirm'), hasLength(1));
+      expect(api.calls('GET /meals/frequent'), hasLength(2));
+    },
+  );
+
+  testWidgets('no usual meals yet, or an error: no chip row', (tester) async {
+    await openLog(tester); // GET /meals/frequent is unrouted here (an error)
+    expect(find.byKey(const Key('usual-meals')), findsNothing);
+    expect(find.text('Your usual meals'), findsNothing);
+
+    api.on('GET /meals/frequent', 200, {'data': <Object>[]});
+    await tester.tap(find.text('Today'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Log'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('usual-meals')), findsNothing);
+  });
+
   testWidgets('type -> card -> edit -> save -> Today shows it', (tester) async {
     api.on('POST /voice-logs', 200, voiceLogJson());
     api.on('POST /voice-logs/7/confirm', 201, confirmedJson());

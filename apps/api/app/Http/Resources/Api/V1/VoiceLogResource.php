@@ -20,6 +20,7 @@ class VoiceLogResource extends JsonResource
         return [
             'id' => $this->id,
             'source' => $this->source,
+            'origin' => $this->origin, // "repeat" = a tapped usual meal (no Groq); null otherwise
             'status' => $this->status,
             'transcript' => $this->transcript,
             'timezone' => $this->timezone,

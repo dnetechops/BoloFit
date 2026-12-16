@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/router.dart';
 import '../../../core/widgets/form_error_banner.dart';
 import 'confirmation_card.dart';
+import '../data/voice_log_repository.dart';
 import 'log_controller.dart';
 import 'voice_button.dart';
 
@@ -130,6 +131,7 @@ class _Composer extends ConsumerWidget {
         ),
         const SizedBox(height: 24),
         if (error != null) FormErrorBanner(error),
+        if (!busy) const _UsualMeals(),
         if (parsing) ...[
           const LinearProgressIndicator(key: Key('log-parsing')),
           const SizedBox(height: 8),
@@ -176,6 +178,46 @@ class _Composer extends ConsumerWidget {
             style: theme.textTheme.bodySmall,
           ),
       ],
+    );
+  }
+}
+
+/// "Your usual meals": one tap makes a draft from the user's own history.
+/// Hidden while loading, on error, or when there are none yet.
+class _UsualMeals extends ConsumerWidget {
+  const _UsualMeals();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final meals = ref.watch(frequentMealsProvider).value ?? const [];
+    if (meals.isEmpty) return const SizedBox.shrink();
+    final controller = ref.read(logControllerProvider.notifier);
+    return Padding(
+      key: const Key('usual-meals'),
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Your usual meals',
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final m in meals)
+                ActionChip(
+                  key: Key('usual-${m.key}'),
+                  avatar: const Icon(Icons.restaurant, size: 18),
+                  label: Text(m.chipText),
+                  onPressed: () => controller.useUsual(m),
+                ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
