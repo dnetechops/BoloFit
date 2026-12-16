@@ -92,6 +92,7 @@ class LabMarkerScreen extends ConsumerWidget {
                     ),
                   ),
                 ),
+              _FoodsCard(marker: marker),
               const SizedBox(height: 8),
               const Text(
                 "Not medical advice. Compared only with your lab's own range.",
@@ -121,5 +122,62 @@ class LabMarkerScreen extends ConsumerWidget {
             .showSnackBar(SnackBar(content: Text(e.message)));
       }
     }
+  }
+}
+
+/// Foods with the nutrient this test relates to. Shown the same way whatever
+/// the result: information, never a recommendation.
+class _FoodsCard extends ConsumerWidget {
+  const _FoodsCard({required this.marker});
+
+  final String marker;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = ref.watch(foodSourcesProvider(marker)).value;
+    if (s == null || s.nutrientName == null || s.foods.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    final theme = Theme.of(context);
+    return Card(
+      key: const Key('marker-foods'),
+      margin: const EdgeInsets.only(top: 16),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Foods with ${s.inSentence}',
+              style: theme.textTheme.titleMedium,
+            ),
+            const SizedBox(height: 4),
+            for (final f in s.foods)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(
+                  children: [
+                    Expanded(child: Text(f.title)),
+                    Text(
+                      f.amount(s.unit!),
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            const SizedBox(height: 8),
+            Text(
+              'General nutrition facts from ${s.source}, not advice for '
+              'your result. Ask your doctor before changing your diet or '
+              'taking supplements.',
+              key: const Key('marker-foods-note'),
+              style: theme.textTheme.bodySmall,
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }

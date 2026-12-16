@@ -1,0 +1,321 @@
+{
+    "source": "USDA, Agricultural Research Service. FoodData Central: SR Legacy, April 2018. Public domain.",
+    "per": "100 g edible portion",
+    "foods": {
+        "168463": {
+            "description": "Spinach, cooked, boiled, drained, without salt",
+            "kcal": 23,
+            "vitamin_d_mcg": 0,
+            "vitamin_b12_mcg": 0,
+            "folate_mcg": 146,
+            "iron_mg": 3.57,
+            "calcium_mg": 136
+        },
+        "169097": {
+            "description": "Oranges, raw, all commercial varieties",
+            "kcal": 47,
+            "vitamin_d_mcg": 0,
+            "vitamin_b12_mcg": 0,
+            "folate_mcg": 30,
+            "iron_mg": 0.1,
+            "calcium_mg": 40
+        },
+        "169098": {
+            "description": "Orange juice, raw (Includes foods for USDA's Food Distribution Program)",
+            "kcal": 45,
+            "vitamin_d_mcg": 0,
+            "vitamin_b12_mcg": 0,
+            "folate_mcg": 30,
+            "iron_mg": 0.2,
+            "calcium_mg": 11
+        },
+        "169252": {
+            "description": "Mushrooms, white, cooked, boiled, drained, without salt",
+            "kcal": 28,
+            "vitamin_d_mcg": 0.2,
+            "vitamin_b12_mcg": 0,
+            "folate_mcg": 18,
+            "iron_mg": 1.74,
+            "calcium_mg": 6
+        },
+        "169704": {
+            "description": "Rice, brown, long-grain, cooked (Includes foods for USDA's Food Distribution Program)",
+            "kcal": 123,
+            "vitamin_d_mcg": 0,
+            "vitamin_b12_mcg": 0,
+            "folate_mcg": 9,
+            "iron_mg": 0.56,
+            "calcium_mg": 3
+        },
+        "169757": {
+            "description": "Rice, white, long-grain, regular, unenriched, cooked without salt",
+            "kcal": 130,
+            "vitamin_d_mcg": 0,
+            "vitamin_b12_mcg": 0,
+            "folate_mcg": 3,
+            "iron_mg": 0.2,
+            "calcium_mg": 10
+        },
+        "169910": {
+            "description": "Mangos, raw",
+            "kcal": 60,
+            "vitamin_d_mcg": 0,
+            "vitamin_b12_mcg": 0,
+            "folate_mcg": 43,
+            "iron_mg": 0.16,
+            "calcium_mg": 11
+        },
+        "169926": {
+            "description": "Papayas, raw",
+            "kcal": 43,
+            "vitamin_d_mcg": 0,
+            "vitamin_b12_mcg": 0,
+            "folate_mcg": 37,
+            "iron_mg": 0.25,
+            "calcium_mg": 20
+        },
+        "169967": {
+            "description": "Broccoli, cooked, boiled, drained, without salt",
+            "kcal": 35,
+            "vitamin_d_mcg": 0,
+            "vitamin_b12_mcg": 0,
+            "folate_mcg": 108,
+            "iron_mg": 0.67,
+            "calcium_mg": 40
+        },
+        "170150": {
+            "description": "Seeds, sesame seeds, whole, dried",
+            "kcal": 573,
+            "vitamin_d_mcg": 0,
+            "vitamin_b12_mcg": 0,
+            "folate_mcg": 97,
+            "iron_mg": 14.55,
+            "calcium_mg": 975
+        },
+        "170174": {
+            "description": "Nuts, coconut water (liquid from coconuts)",
+            "kcal": 19,
+            "vitamin_d_mcg": 0,
+            "vitamin_b12_mcg": 0,
+            "folate_mcg": 3,
+            "iron_mg": 0.29,
+            "calcium_mg": 24
+        },
+        "170567": {
+            "description": "Nuts, almonds",
+            "kcal": 579,
+            "vitamin_d_mcg": 0,
+            "vitamin_b12_mcg": 0,
+            "folate_mcg": 44,
+            "iron_mg": 3.71,
+            "calcium_mg": 269
+        },
+        "171061": {
+            "description": "Chicken, liver, all classes, cooked, simmered",
+            "kcal": 167,
+            "vitamin_d_mcg": 0,
+            "vitamin_b12_mcg": 16.85,
+            "folate_mcg": 578,
+            "iron_mg": 11.63,
+            "calcium_mg": 11
+        },
+        "171267": {
+            "description": "Milk, reduced fat, fluid, 2% milkfat, with added vitamin A and vitamin D",
+            "kcal": 50,
+            "vitamin_d_mcg": 1.2,
+            "vitamin_b12_mcg": 0.53,
+            "folate_mcg": 5,
+            "iron_mg": 0.02,
+            "calcium_mg": 120
+        },
+        "171284": {
+            "description": "Yogurt, plain, whole milk",
+            "kcal": 61,
+            "vitamin_d_mcg": 0.1,
+            "vitamin_b12_mcg": 0.37,
+            "folate_mcg": 7,
+            "iron_mg": 0.05,
+            "calcium_mg": 121
+        },
+        "171477": {
+            "description": "Chicken, broilers or fryers, breast, meat only, cooked, roasted",
+            "kcal": 165,
+            "vitamin_d_mcg": 0.1,
+            "vitamin_b12_mcg": 0.34,
+            "folate_mcg": 4,
+            "iron_mg": 1.04,
+            "calcium_mg": 15
+        },
+        "171688": {
+            "description": "Apples, raw, with skin (Includes foods for USDA's Food Distribution Program)",
+            "kcal": 52,
+            "vitamin_d_mcg": 0,
+            "vitamin_b12_mcg": 0,
+            "folate_mcg": 3,
+            "iron_mg": 0.12,
+            "calcium_mg": 6
+        },
+        "171726": {
+            "description": "Dates, deglet noor",
+            "kcal": 282,
+            "vitamin_d_mcg": 0,
+            "vitamin_b12_mcg": 0,
+            "folate_mcg": 19,
+            "iron_mg": 1.02,
+            "calcium_mg": 39
+        },
+        "172217": {
+            "description": "Milk, whole, 3.25% milkfat, without added vitamin A and vitamin D",
+            "kcal": 61,
+            "vitamin_d_mcg": 0.1,
+            "vitamin_b12_mcg": 0.45,
+            "folate_mcg": 5,
+            "iron_mg": 0.03,
+            "calcium_mg": 113
+        },
+        "172421": {
+            "description": "Lentils, mature seeds, cooked, boiled, without salt",
+            "kcal": 116,
+            "vitamin_d_mcg": 0,
+            "vitamin_b12_mcg": 0,
+            "folate_mcg": 181,
+            "iron_mg": 3.33,
+            "calcium_mg": 19
+        },
+        "172430": {
+            "description": "Peanuts, all types, raw",
+            "kcal": 567,
+            "vitamin_d_mcg": 0,
+            "vitamin_b12_mcg": 0,
+            "folate_mcg": 240,
+            "iron_mg": 4.58,
+            "calcium_mg": 92
+        },
+        "172437": {
+            "description": "Pigeon peas (red gram), mature seeds, cooked, boiled, without salt",
+            "kcal": 121,
+            "vitamin_d_mcg": 0,
+            "vitamin_b12_mcg": 0,
+            "folate_mcg": 111,
+            "iron_mg": 1.11,
+            "calcium_mg": 43
+        },
+        "172475": {
+            "description": "Tofu, raw, firm, prepared with calcium sulfate",
+            "kcal": 144,
+            "vitamin_d_mcg": 0,
+            "vitamin_b12_mcg": 0,
+            "folate_mcg": 29,
+            "iron_mg": 2.66,
+            "calcium_mg": 683
+        },
+        "173414": {
+            "description": "Cheese, cheddar (Includes foods for USDA's Food Distribution Program)",
+            "kcal": 403,
+            "vitamin_d_mcg": 0.6,
+            "vitamin_b12_mcg": 1.1,
+            "folate_mcg": 27,
+            "iron_mg": 0.14,
+            "calcium_mg": 710
+        },
+        "173424": {
+            "description": "Egg, whole, cooked, hard-boiled",
+            "kcal": 155,
+            "vitamin_d_mcg": 2.2,
+            "vitamin_b12_mcg": 1.11,
+            "folate_mcg": 44,
+            "iron_mg": 1.19,
+            "calcium_mg": 50
+        },
+        "173709": {
+            "description": "Fish, tuna, light, canned in water, drained solids (Includes foods for USDA's Food Distribution Program)",
+            "kcal": 86,
+            "vitamin_d_mcg": 1.2,
+            "vitamin_b12_mcg": 2.55,
+            "folate_mcg": 4,
+            "iron_mg": 1.63,
+            "calcium_mg": 17
+        },
+        "173757": {
+            "description": "Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt",
+            "kcal": 164,
+            "vitamin_d_mcg": 0,
+            "vitamin_b12_mcg": 0,
+            "folate_mcg": 172,
+            "iron_mg": 2.89,
+            "calcium_mg": 49
+        },
+        "173905": {
+            "description": "Cereals, oats, regular and quick, unenriched, cooked with water (includes boiling and microwaving), without salt",
+            "kcal": 71,
+            "vitamin_d_mcg": 0,
+            "vitamin_b12_mcg": 0,
+            "folate_mcg": 6,
+            "iron_mg": 0.9,
+            "calcium_mg": 9
+        },
+        "173944": {
+            "description": "Bananas, raw",
+            "kcal": 89,
+            "vitamin_d_mcg": 0,
+            "vitamin_b12_mcg": 0,
+            "folate_mcg": 20,
+            "iron_mg": 0.26,
+            "calcium_mg": 5
+        },
+        "174075": {
+            "description": "Bread, chapati or roti, whole wheat, commercially prepared, frozen",
+            "kcal": 299,
+            "vitamin_d_mcg": 0,
+            "vitamin_b12_mcg": 0,
+            "folate_mcg": 45,
+            "iron_mg": 2.2,
+            "calcium_mg": 36
+        },
+        "175120": {
+            "description": "Fish, mackerel, Atlantic, cooked, dry heat",
+            "kcal": 262,
+            "vitamin_d_mcg": null,
+            "vitamin_b12_mcg": 19,
+            "folate_mcg": 2,
+            "iron_mg": 1.57,
+            "calcium_mg": 15
+        },
+        "175139": {
+            "description": "Fish, sardine, Atlantic, canned in oil, drained solids with bone",
+            "kcal": 208,
+            "vitamin_d_mcg": 4.8,
+            "vitamin_b12_mcg": 8.94,
+            "folate_mcg": 10,
+            "iron_mg": 2.92,
+            "calcium_mg": 382
+        },
+        "175168": {
+            "description": "Fish, salmon, Atlantic, farmed, cooked, dry heat",
+            "kcal": 206,
+            "vitamin_d_mcg": 13.1,
+            "vitamin_b12_mcg": 2.8,
+            "folate_mcg": 34,
+            "iron_mg": 0.34,
+            "calcium_mg": 15
+        },
+        "175180": {
+            "description": "Crustaceans, shrimp, cooked",
+            "kcal": 99,
+            "vitamin_d_mcg": null,
+            "vitamin_b12_mcg": null,
+            "folate_mcg": null,
+            "iron_mg": 0.51,
+            "calcium_mg": 70
+        },
+        "175194": {
+            "description": "Beans, kidney, red, mature seeds, cooked, boiled, without salt",
+            "kcal": 127,
+            "vitamin_d_mcg": 0,
+            "vitamin_b12_mcg": 0,
+            "folate_mcg": 130,
+            "iron_mg": 2.94,
+            "calcium_mg": 28
+        }
+    }
+}
