@@ -221,6 +221,7 @@ class FakeHealthSource implements HealthSource {
   List<WorkoutRecord> workoutRecords = const [];
   List<SleepSample> sleepSamples = const [];
   List<BodyDay> bodyDays = const [];
+  List<VitalSample> vitalSamples = const [];
   final windows = <(DateTime, DateTime)>[];
 
   @override
@@ -260,6 +261,18 @@ class FakeHealthSource implements HealthSource {
 
   @override
   Future<List<BodyDay>> body(DateTime from, DateTime to) async => bodyDays;
+
+  @override
+  Future<bool> requestVitalsAccess() async {
+    calls.add('request-vitals');
+    return grant;
+  }
+
+  @override
+  Future<List<VitalSample>> vitals(DateTime from, DateTime to) async {
+    calls.add('read-vitals');
+    return vitalSamples;
+  }
 }
 
 class MemoryHealthSyncStore implements HealthSyncStore {

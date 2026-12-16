@@ -26,13 +26,14 @@ final _catalog = [
   },
 ];
 
-Map<String, dynamic> _consent(bool granted) => {
-  'purpose': 'lab_results',
-  'granted': granted,
-  'granted_at': granted ? '2026-12-18T10:00:00+05:30' : null,
-  'policy_version': granted ? '2026-12-18' : null,
-  'current_version': '2026-12-18',
-};
+Map<String, dynamic> _consent(bool granted, [String purpose = 'lab_results']) =>
+    {
+      'purpose': purpose,
+      'granted': granted,
+      'granted_at': granted ? '2026-12-18T10:00:00+05:30' : null,
+      'policy_version': granted ? '2026-12-18' : null,
+      'current_version': '2026-12-18',
+    };
 
 Map<String, dynamic> _weight(int id, num kg, String day) => {
   'id': id,
@@ -66,18 +67,49 @@ Map<String, dynamic> _lab(
   'source': 'manual',
 };
 
+/// Lab and vitals consents share a path; the `purpose` query picks one.
+void _consents(FakeApi api, {bool labs = false, bool vitals = false}) =>
+    api.routes['GET /health-profile/consent'] = (o) => (
+      200,
+      {
+        'data': o.queryParameters['purpose'] == 'vitals'
+            ? _consent(vitals, 'vitals')
+            : _consent(labs),
+      },
+    );
+
+Map<String, dynamic> _vital(
+  int id,
+  String kind,
+  num value,
+  String at, {
+  num? value2,
+  String unit = 'mmHg',
+}) => {
+  'id': id,
+  'kind': kind,
+  'value': value,
+  'value2': value2,
+  'unit': unit,
+  'measured_at': at,
+  'source': 'healthkit',
+};
+
 Future<FakeApi> _open(
   WidgetTester tester, {
   bool consent = false,
+  bool vitalsConsent = false,
   List<Map<String, dynamic>> weights = const [],
   List<Map<String, dynamic>> labs = const [],
+  List<Map<String, dynamic>> vitals = const [],
 }) async {
   final api = FakeApi()
     ..on('GET /me', 200, {'data': userJson()})
     ..on('GET /biomarkers', 200, {'data': _catalog})
-    ..on('GET /health-profile/consent', 200, {'data': _consent(consent)})
     ..on('GET /body-measurements', 200, {'data': weights})
-    ..on('GET /lab-results', 200, {'data': labs});
+    ..on('GET /lab-results', 200, {'data': labs})
+    ..on('GET /vitals', 200, {'data': vitals});
+  _consents(api, labs: consent, vitals: vitalsConsent);
   await pumpApp(
     tester,
     api: api,
@@ -262,7 +294,7 @@ void main() {
     await tapSave();
     expect(api.calls('POST /health-profile/consent'), isEmpty);
 
-    api.on('GET /health-profile/consent', 200, {'data': _consent(true)});
+    _consents(api, labs: true);
     await tester.tap(find.byKey(const Key('consent-adult')));
     await tester.pumpAndSettle();
     await tapSave();
@@ -270,6 +302,7 @@ void main() {
     expect(api.lastBody('POST /health-profile/consent'), {
       'accept': true,
       'adult': true,
+      'purpose': 'lab_results',
     });
     expect(find.byKey(const Key('labs-empty')), findsOneWidget);
     expect(find.byKey(const Key('lab-add')), findsOneWidget);
@@ -448,12 +481,91 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('erased now'), findsOneWidget);
 
-    api.on('GET /health-profile/consent', 200, {'data': _consent(false)});
+    _consents(api);
     await tester.tap(find.byKey(const Key('labs-withdraw-confirm')));
     await tester.pumpAndSettle();
 
     expect(api.calls('DELETE /health-profile/consent'), hasLength(1));
     await _scrollTo(tester, const Key('labs-enable'));
     expect(find.byKey(const Key('labs-enable')), findsOneWidget);
+  });
+
+  testWidgets('vitals: own consent; turning on asks the OS for vitals only', (
+    tester,
+  ) async {
+    final api = await _open(tester);
+    api.on('POST /health-profile/consent', 201, {
+      'data': _consent(true, 'vitals'),
+    });
+
+    await _scrollTo(tester, const Key('vitals-enable'));
+    await tester.tap(find.byKey(const Key('vitals-enable')));
+    await tester.pumpAndSettle();
+    expect(find.text('Turn on vitals'), findsWidgets);
+    expect(find.textContaining('raw values only'), findsOneWidget);
+
+    _consents(api, vitals: true);
+    await tester.tap(find.byKey(const Key('consent-agree')));
+    await tester.tap(find.byKey(const Key('consent-adult')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('health-save')));
+    await tester.pumpAndSettle();
+
+    expect(api.lastBody('POST /health-profile/consent'), {
+      'accept': true,
+      'adult': true,
+      'purpose': 'vitals',
+    });
+    await _scrollTo(tester, const Key('vitals-empty'));
+    expect(find.byKey(const Key('vitals-empty')), findsOneWidget);
+    // Lab results stay off: separate consent.
+    await _scrollTo(tester, const Key('labs-enable'));
+    expect(find.byKey(const Key('labs-enable')), findsOneWidget);
+  });
+
+  testWidgets('vitals show the latest of each kind, raw, with no flags', (
+    tester,
+  ) async {
+    await _open(
+      tester,
+      vitalsConsent: true,
+      vitals: [
+        _vital(3, 'bp', 128, '2026-12-15T08:05:00+05:30', value2: 82),
+        _vital(2, 'glucose', 104, '2026-12-15T07:30:00+05:30', unit: 'mg/dL'),
+        _vital(1, 'bp', 135, '2026-12-14T08:00:00+05:30', value2: 88),
+        _vital(4, 'spo2', 96.5, '2026-12-14T23:59:00+05:30', unit: '%'),
+      ],
+    );
+    await _scrollTo(tester, const Key('vital-spo2'));
+
+    expect(find.text('128/82 mmHg'), findsOneWidget);
+    expect(find.text('135/88 mmHg'), findsNothing, reason: 'latest only');
+    expect(find.text('104 mg/dL'), findsOneWidget);
+    expect(find.text('96.5%'), findsOneWidget);
+    expect(find.textContaining('daily average'), findsOneWidget);
+    for (final word in ['high', 'low', 'normal']) {
+      expect(find.textContaining(word), findsNothing, reason: word);
+    }
+  });
+
+  testWidgets('turning vitals off erases them after a warning', (tester) async {
+    final api = await _open(tester, vitalsConsent: true);
+    api.on('DELETE /health-profile/consent', 204);
+
+    await tester.tap(find.byKey(const Key('health-menu')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('labs-withdraw')), findsNothing);
+    await tester.tap(find.byKey(const Key('vitals-withdraw')));
+    await tester.pumpAndSettle();
+
+    _consents(api);
+    await tester.tap(find.byKey(const Key('vitals-withdraw-confirm')));
+    await tester.pumpAndSettle();
+
+    expect(api.lastBody('DELETE /health-profile/consent'), {
+      'purpose': 'vitals',
+    });
+    await _scrollTo(tester, const Key('vitals-enable'));
+    expect(find.byKey(const Key('vitals-enable')), findsOneWidget);
   });
 }

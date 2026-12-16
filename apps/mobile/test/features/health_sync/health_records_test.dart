@@ -185,4 +185,41 @@ void main() {
       ],
     );
   });
+
+  test('vitals: daily SpO2 average as a percent, BP paired, spot readings', () {
+    final spo2 = dailyAverages('spo2', [
+      NumericSample(DateTime(2026, 12, 14, 2), 0.96),
+      NumericSample(DateTime(2026, 12, 14, 4), 0.98),
+    ]);
+    expect(spo2.single.toJson(), {
+      'external_id': 'spo2-2026-12-14',
+      'kind': 'spo2',
+      'value': 97.0,
+      'value2': null,
+      'measured_at': startsWith('2026-12-14T23:59:00'),
+    });
+    // Health Connect already sends a percent.
+    expect(
+      dailyAverages('spo2', [
+        NumericSample(DateTime(2026, 12, 14), 95),
+      ]).single.value,
+      95,
+    );
+
+    final t = DateTime(2026, 12, 15, 8, 5);
+    final bp = pairBloodPressure(
+      [
+        NumericSample(t, 128),
+        NumericSample(t.add(const Duration(hours: 1)), 140),
+      ],
+      [NumericSample(t, 82)],
+    );
+    expect(bp, hasLength(1), reason: 'a half without its pair is dropped');
+    expect(bp.single.toJson(), containsPair('value2', 82.0));
+    expect(bp.single.externalId, 'bp-${t.toUtc().millisecondsSinceEpoch}');
+
+    final g = spotReadings('glucose', [NumericSample(t, 104)]).single;
+    expect(g.kind, 'glucose');
+    expect(g.toJson()['value'], 104.0);
+  });
 }

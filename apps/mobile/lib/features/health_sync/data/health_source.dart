@@ -45,6 +45,14 @@ abstract class HealthSource {
 
   /// A smart scale's weight and body fat, one row per local day.
   Future<List<BodyDay>> body(DateTime from, DateTime to);
+
+  /// OS permission sheet for the vitals types only. Asked when the user turns
+  /// vitals on (after consent), never at connect.
+  Future<bool> requestVitalsAccess();
+
+  /// SpO2, breathing rate, temperature, blood pressure, glucose. Only read
+  /// while the user's vitals consent is on.
+  Future<List<VitalSample>> vitals(DateTime from, DateTime to);
 }
 
 class UnsupportedHealthSource implements HealthSource {
@@ -71,6 +79,11 @@ class UnsupportedHealthSource implements HealthSource {
   Future<List<SleepSample>> sleep(DateTime from, DateTime to) async => const [];
   @override
   Future<List<BodyDay>> body(DateTime from, DateTime to) async => const [];
+  @override
+  Future<bool> requestVitalsAccess() async => false;
+  @override
+  Future<List<VitalSample>> vitals(DateTime from, DateTime to) async =>
+      const [];
 }
 
 /// HealthKit (iOS) / Health Connect (Android) via the `health` plugin.
@@ -129,6 +142,45 @@ class PluginHealthSource implements HealthSource {
   List<HealthDataAccess> get _read => [
     for (final _ in _types) HealthDataAccess.READ,
   ];
+
+  /// Read only with the user's vitals consent; asked for separately.
+  static const _vitalTypes = [
+    HealthDataType.BLOOD_OXYGEN,
+    HealthDataType.RESPIRATORY_RATE,
+    HealthDataType.BODY_TEMPERATURE,
+    HealthDataType.BLOOD_PRESSURE_SYSTOLIC,
+    HealthDataType.BLOOD_PRESSURE_DIASTOLIC,
+    HealthDataType.BLOOD_GLUCOSE,
+  ];
+
+  @override
+  Future<bool> requestVitalsAccess() async {
+    await _ready();
+    return _health.requestAuthorization(
+      _vitalTypes,
+      permissions: [for (final _ in _vitalTypes) HealthDataAccess.READ],
+    );
+  }
+
+  @override
+  Future<List<VitalSample>> vitals(DateTime from, DateTime to) async {
+    await _ready();
+    Future<List<NumericSample>> read(HealthDataType t) async =>
+        await _samples(t, from, to) ?? const [];
+    return [
+      ...dailyAverages('spo2', await read(HealthDataType.BLOOD_OXYGEN)),
+      ...dailyAverages(
+        'resp_rate',
+        await read(HealthDataType.RESPIRATORY_RATE),
+      ),
+      ...spotReadings('body_temp', await read(HealthDataType.BODY_TEMPERATURE)),
+      ...pairBloodPressure(
+        await read(HealthDataType.BLOOD_PRESSURE_SYSTOLIC),
+        await read(HealthDataType.BLOOD_PRESSURE_DIASTOLIC),
+      ),
+      ...spotReadings('glucose', await read(HealthDataType.BLOOD_GLUCOSE)),
+    ];
+  }
 
   @override
   Future<HealthAvailability> availability() async {

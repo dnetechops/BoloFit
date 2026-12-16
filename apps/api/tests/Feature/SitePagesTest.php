@@ -56,9 +56,11 @@ it('links privacy and terms from every page footer', function (string $path) {
     $this->get($path)->assertSee(route('privacy'), false)->assertSee(route('terms'), false);
 })->with(['/', '/privacy', '/terms']);
 
-it('covers lab results, consent and all three countries in the privacy policy', function () {
+it('covers lab results, vitals, consent and all three countries in the privacy policy', function () {
     $this->get('/privacy')->assertOk()
-        ->assertSee('Lab results and weight history')
+        ->assertSee('Lab results, vitals and weight history')
+        ->assertSee('Turn off vitals')
+        ->assertSee('no ranges, no flags, no advice')
         ->assertSee('Separate consent')
         ->assertSee('Law 25')
         ->assertSee('My Health My Data Act')

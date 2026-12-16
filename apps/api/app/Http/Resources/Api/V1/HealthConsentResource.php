@@ -9,6 +9,11 @@ use Illuminate\Http\Resources\Json\JsonResource;
 /** Schema HealthConsent. Wraps the active consent, or null when there is none. */
 class HealthConsentResource extends JsonResource
 {
+    public function __construct(?HealthConsent $consent, public string $purpose = 'lab_results')
+    {
+        parent::__construct($consent);
+    }
+
     /** @return array<string, mixed> */
     public function toArray(Request $request): array
     {
@@ -16,7 +21,7 @@ class HealthConsentResource extends JsonResource
         $c = $this->resource;
 
         return [
-            'purpose' => 'lab_results',
+            'purpose' => $this->purpose,
             'granted' => $c !== null,
             'granted_at' => $c?->granted_at?->toIso8601String(),
             'policy_version' => $c?->policy_version,

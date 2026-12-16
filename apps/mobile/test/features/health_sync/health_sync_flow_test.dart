@@ -28,7 +28,8 @@ void main() {
       ..on('POST /health-sync/daily-metrics', 200, ok)
       ..on('POST /health-sync/workouts', 200, ok)
       ..on('POST /health-sync/sleep', 200, ok)
-      ..on('POST /health-sync/body', 200, ok);
+      ..on('POST /health-sync/body', 200, ok)
+      ..on('POST /health-sync/vitals', 200, ok);
     storage = MemorySessionStorage(token: '1|abc', userJson: jsonEncode(user));
     final today = startOfDay(DateTime.now());
     health = FakeHealthSource()
@@ -127,6 +128,59 @@ void main() {
     expect(body['measurements'], [
       {'day': formatDay(today), 'weight_kg': 71.24, 'body_fat_pct': 22.5},
     ]);
+  });
+
+  testWidgets('vitals are read only after the user turned them on', (
+    tester,
+  ) async {
+    health.vitalSamples = [
+      VitalSample(
+        externalId: 'bp-1',
+        kind: 'bp',
+        value: 128,
+        value2: 82,
+        at: DateTime.now().subtract(const Duration(hours: 1)),
+      ),
+    ];
+    store.marks[userId] = const HealthSyncMark(connected: true);
+    await boot(tester);
+    expect(health.calls, isNot(contains('read-vitals')));
+    expect(api.calls('POST /health-sync/vitals'), isEmpty);
+  });
+
+  testWidgets('vitals on: uploaded with the rest; a 403 turns them off', (
+    tester,
+  ) async {
+    health.vitalSamples = [
+      VitalSample(
+        externalId: 'g-1',
+        kind: 'glucose',
+        value: 104,
+        at: DateTime.now().subtract(const Duration(hours: 1)),
+      ),
+    ];
+    store.marks[userId] = const HealthSyncMark(connected: true, vitals: true);
+    await boot(tester);
+    final r =
+        (api.lastBody('POST /health-sync/vitals')['readings'] as List).single
+            as Map;
+    expect(r['kind'], 'glucose');
+    expect(store.marks[userId]!.vitals, isTrue);
+
+    // Consent withdrawn on another phone: the API refuses; stop reading.
+    api.on('POST /health-sync/vitals', 403, {
+      'message': 'Turn on your health profile first.',
+      'code': 'health_consent_required',
+    });
+    await tester.fling(
+      find.byType(Scrollable).first,
+      const Offset(0, 400),
+      1000,
+    );
+    await tester.pumpAndSettle();
+    expect(api.calls('POST /health-sync/vitals'), hasLength(2));
+    expect(store.marks[userId]!.vitals, isFalse);
+    expect(find.textContaining("Couldn't read"), findsNothing);
   });
 
   testWidgets('no scale: no body upload', (tester) async {

@@ -13,7 +13,7 @@
         <li><a href="#collect">What we collect</a></li>
         <li><a href="#voice">Voice and text logging</a></li>
         <li><a href="#health">Apple Health and Health Connect</a></li>
-        <li><a href="#labs">Lab results and weight history</a></li>
+        <li><a href="#labs">Lab results, vitals and weight history</a></li>
         <li><a href="#use">How we use your data</a></li>
         <li><a href="#share">Who we share it with</a></li>
         <li><a href="#keep">How long we keep it</a></li>
@@ -35,6 +35,7 @@
     <tr><td>Profile (optional)</td><td>Height, weight, date of birth, sex, timezone, water and step goals</td><td>Showing your progress against your goals, in your local day</td></tr>
     <tr><td>Your logs</td><td>Meals and calories, exercise, water, sleep, and the text of what you said or typed</td><td>Your health log and Today screen</td></tr>
     <tr><td>Health profile (optional)</td><td>Weight and waist over time; lab results you add, such as vitamin D, B12, iron, haemoglobin, blood sugar, cholesterol and thyroid values, with the test date, the lab's range, the lab name and your notes</td><td>Showing how your numbers change over time (see section 5). Lab results need your separate consent</td></tr>
+    <tr><td>Vitals (optional)</td><td>Blood pressure, blood glucose, blood oxygen (SpO2), respiratory rate and body temperature, read from Apple Health or Health Connect, with the time of each reading</td><td>Showing your latest readings (see section 5). Vitals need their own separate consent</td></tr>
     <tr><td>Health data you allow</td><td>Steps, active energy, distance, floors, heart rate, resting heart rate, heart rate variability, weight and body fat (from a smart scale), sleep sessions, workouts</td><td>Showing your activity next to your logs (see section 4)</td></tr>
     <tr><td>Reminders</td><td>Reminder type, days and times</td><td>Syncing your schedule; the phone fires the notifications</td></tr>
     <tr><td>Waitlist (website)</td><td>Email, which phone you use, which form you used</td><td>Telling you when {{ config('app.name') }} launches (see below)</td></tr>
@@ -62,7 +63,7 @@
 </ul>
 <p>{{ config('app.name') }}'s use of information received from Health Connect follows the <a href="https://support.google.com/googleplay/android-developer/answer/12991134" rel="noopener">Health Connect Permissions policy</a>, including its Limited Use requirements.</p>
 
-<h2 id="labs">5. Lab results and weight history</h2>
+<h2 id="labs">5. Lab results, vitals and weight history</h2>
 <p>You can keep a history of your weight and waist, and add results from blood tests and other lab reports. These are sensitive health data, so we treat them with extra care:</p>
 <ul>
     <li><strong>Separate consent.</strong> Lab results are off until you turn them on in the app and tick two boxes: that you agree to this section, and that you are 18 or older. We record when you agreed and to which version of this text.</li>
@@ -70,6 +71,7 @@
     <li><strong>No diagnosis.</strong> {{ config('app.name') }} only compares a value with the range printed on your own report, and shows how it changes over time. It doesn't tell you what a value means for your health (see our <a href="{{ route('terms') }}#not-medical">Terms</a>).</li>
     <li><strong>Who sees them.</strong> Only you. Lab results are not sent to our AI provider, not shown to our staff in our admin tools, never sold, never used for advertising, and never used to decide eligibility for insurance, credit or employment. Your notes are encrypted in our database.</li>
     <li><strong>Turning it off.</strong> In the app, choose Turn off lab results. We stop processing them and erase all of them straight away. We keep only a record that you gave and withdrew consent, as proof, until you delete your account.</li>
+    <li id="vitals"><strong>Vitals.</strong> If you turn them on, separately from lab results, with the same two boxes, {{ config('app.name') }} reads blood pressure, blood glucose, blood oxygen, respiratory rate and body temperature from Apple Health or Health Connect (your phone asks for that permission too, only then). Blood oxygen and respiratory rate are kept as one average per day. We show the values as recorded: no ranges, no flags, no advice. The same protections as lab results apply: only you see them, they never go to our AI provider or our admin tools, and choosing Turn off vitals stops reading them and erases them all straight away.</li>
     <li>Weight history works like the rest of your profile: it doesn't need separate consent, and the newest weight is also your profile weight.</li>
 </ul>
 
@@ -80,7 +82,7 @@
     <li>To fix and improve it: error logs and aggregated usage. We don't log what you said at normal log levels.</li>
     <li>To contact you about your account, or about changes to these documents.</li>
 </ul>
-<p>We process your data based on your consent, which you give when you sign up and when you allow each permission (microphone, camera and photos, notifications, health data), and separately for lab results (section 5). For sensitive health data this is express consent, as PIPEDA, Quebec's Law 25 and US consumer health data laws require. You can withdraw consent at any time (section 10).</p>
+<p>We process your data based on your consent, which you give when you sign up and when you allow each permission (microphone, camera and photos, notifications, health data), and separately for lab results and for vitals (section 5). For sensitive health data this is express consent, as PIPEDA, Quebec's Law 25 and US consumer health data laws require. You can withdraw consent at any time (section 10).</p>
 
 <h2 id="share">7. Who we share it with</h2>
 <p>We don't sell your personal data. We share it only with service providers that process it for us under contract:</p>
@@ -96,6 +98,7 @@
     <li>Audio: not kept (section 3).</li>
     <li>Account, profile, logs, weight history and synced health data: for as long as your account is active.</li>
     <li>Lab results: until you delete them, turn lab results off, or delete your account. Each of these erases them straight away.</li>
+    <li>Vitals: until you turn vitals off or delete your account, which erases them straight away.</li>
     <li>After you ask us to delete your account, we delete your personal data within 30 days, except what the law requires us to keep.</li>
     <li>Technical logs: kept for a short period for security, then deleted.</li>
 </ul>
@@ -110,7 +113,7 @@
     <li>correct or update it (most of it you can edit in the app);</li>
     <li>delete your account and data;</li>
     <li>withdraw consent, for example by turning off health access, the microphone, the camera, photos or notifications in your phone's settings;</li>
-    <li>withdraw consent for lab results, which erases them (section 5);</li>
+    <li>withdraw consent for lab results or for vitals, which erases them (section 5);</li>
     <li>nominate someone to exercise your rights if you die or become incapacitated (India);</li>
     <li>in the US, where state law gives you these rights: confirm whether we hold your consumer health data, get the list of every third party and affiliate we share it with, and appeal if we refuse a request (see our <a href="{{ route('consumer-health') }}">Consumer Health Data Privacy Policy</a>);</li>
     <li>have a grievance addressed (section 13).</li>

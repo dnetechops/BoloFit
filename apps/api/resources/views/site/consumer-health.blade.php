@@ -12,6 +12,7 @@
     <li>Meals and calories, exercise, water and sleep you log, and the text of what you said or typed to log them.</li>
     <li>Height, weight, date of birth and sex in your profile, and your weight and waist history.</li>
     <li>Steps, active energy, distance, floors, heart rate, resting heart rate, heart rate variability, weight, body fat, sleep and workouts, if you connect Apple Health or Health Connect.</li>
+    <li>Vitals, after giving separate consent: blood pressure, blood glucose, blood oxygen, respiratory rate and body temperature from Apple Health or Health Connect.</li>
     <li>Lab results you add after giving separate consent: the test, value, unit, date, the lab's printed range, the lab name and your notes.</li>
 </ul>
 
@@ -22,12 +23,12 @@
 <p>Only to run {{ config('app.name') }} for you: to turn your sentences into log entries, show your day, week and trends, and compare a lab value with the range on your own report. We never use it for advertising, never sell it, and never use it to decide eligibility for insurance, credit, housing or employment. We don't use precise location or geofencing.</p>
 
 <h2 id="consent">4. Consent</h2>
-<p>You consent to the collection described here when you create your account and when you allow each feature (microphone, camera, health data). Lab results need a separate, explicit consent in the app. We will ask again, separately, before sharing consumer health data for any purpose not described here. We do not sell consumer health data; we would need your signed authorization to do so, and we don't ask for it.</p>
+<p>You consent to the collection described here when you create your account and when you allow each feature (microphone, camera, health data). Lab results and vitals each need a separate, explicit consent in the app. We will ask again, separately, before sharing consumer health data for any purpose not described here. We do not sell consumer health data; we would need your signed authorization to do so, and we don't ask for it.</p>
 
 <h2 id="share">5. Who we share it with</h2>
 <table>
     <tr><th>Recipient</th><th>What</th><th>Why</th></tr>
-    <tr><td>Groq, Inc. (USA)</td><td>Voice clips and the text of your logs (not lab results)</td><td>Speech-to-text, and turning sentences into entries</td></tr>
+    <tr><td>Groq, Inc. (USA)</td><td>Voice clips and the text of your logs (not lab results or vitals)</td><td>Speech-to-text, and turning sentences into entries</td></tr>
     <tr><td><x-legal key="hosting" label="hosting provider" /></td><td>All data stored by the service</td><td>Servers and database</td></tr>
 </table>
 <p>Both process data only on our instructions, under contract. We have no affiliates that receive consumer health data. We may disclose data if the law requires it.</p>
@@ -36,7 +37,7 @@
 <ul>
     <li><strong>Confirm and access:</strong> ask whether we hold your consumer health data and get a copy. In the app, Profile → Privacy &amp; data → Export my data gives you everything at once.</li>
     <li><strong>Third parties:</strong> get the list of every third party and affiliate we share it with (section 5) and how to contact them.</li>
-    <li><strong>Withdraw consent:</strong> turn off health access in your phone's settings, or turn off lab results in the app (which erases them).</li>
+    <li><strong>Withdraw consent:</strong> turn off health access in your phone's settings, or turn off lab results or vitals in the app (which erases them).</li>
     <li><strong>Delete:</strong> delete your account in the app, which deletes all your data straight away, or ask us by email. We also tell our processors to delete it.</li>
     <li><strong>Appeal:</strong> if we decline a request, email us with "Appeal" in the subject. We answer within 45 days. If you're still not satisfied, you can contact your state attorney general (in Washington, the Washington State Attorney General's Office).</li>
 </ul>
