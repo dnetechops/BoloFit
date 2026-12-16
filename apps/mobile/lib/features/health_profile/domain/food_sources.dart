@@ -42,6 +42,7 @@ class FoodSource {
     required this.perServing,
     required this.servingUnit,
     required this.per100g,
+    this.recipe = false,
   });
 
   factory FoodSource.fromJson(Map<String, dynamic> j) => FoodSource(
@@ -49,6 +50,7 @@ class FoodSource {
     perServing: (j['per_serving'] as num?)?.toDouble(),
     servingUnit: j['serving_unit'] as String?,
     per100g: (j['per_100g'] as num).toDouble(),
+    recipe: j['recipe'] == true,
   );
 
   final String name;
@@ -56,11 +58,16 @@ class FoodSource {
   final String? servingUnit;
   final double per100g;
 
+  /// A dish worked out from a typical home recipe, not a single food.
+  final bool recipe;
+
   /// "11.1 µg per piece", or per 100 g when the serving size is unknown.
   String amount(String unit) => perServing == null
       ? '${fmt1(per100g)} $unit per 100 g'
       : '${fmt1(perServing!)} $unit per ${servingUnit ?? 'serving'}';
 
   /// "fortified milk" -> "Fortified milk".
-  String get title => name[0].toUpperCase() + name.substring(1);
+  /// "palak paneer" (a recipe) -> "Palak paneer *".
+  String get title =>
+      name[0].toUpperCase() + name.substring(1) + (recipe ? ' *' : '');
 }

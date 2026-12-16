@@ -66,7 +66,7 @@ plus steps/sleep from Apple Health / Health Connect and schedule reminders.
   weight mirrors `users.weight_kg`). Lab results need active consent (`HealthConsentService`, 403
   `health_consent_required`); withdrawing erases them. `BiomarkerCatalog` has units only, NEVER normal ranges or
   advice (not a medical device): compare only with the report's own range. Labs never go to Groq, admin or logs. `GET /biomarkers/{m}/foods`:
-  USDA micronutrients (`database/data/usda_foods.php`: reviewed map, unfortified, dishes null), info only, never advice.
+  USDA micronutrients (`usda_foods.php`: reviewed map, unfortified; dishes: `dish_recipes.php` → `DishRecipes`), info only.
 - Audio MIME is sniffed (Android m4a = `video/mp4`; `StoreVoiceLogRequest::AUDIO_TYPES`, fixtures in
   `tests/fixtures/audio`). Whisper silence phrases ("Thank you.") = heard nothing (`TranscriptFilter`).
 

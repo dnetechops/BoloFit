@@ -169,9 +169,13 @@ class _FoodsCard extends ConsumerWidget {
               ),
             const SizedBox(height: 8),
             Text(
-              'General nutrition facts from ${s.source}, not advice for '
-              'your result. Ask your doctor before changing your diet or '
-              'taking supplements.',
+              [
+                if (s.foods.any((f) => f.recipe))
+                  '* Dish, from a typical home recipe; yours may differ.',
+                'General nutrition facts from ${s.source}, not advice for '
+                    'your result. Ask your doctor before changing your diet '
+                    'or taking supplements.',
+              ].join(' '),
               key: const Key('marker-foods-note'),
               style: theme.textTheme.bodySmall,
             ),

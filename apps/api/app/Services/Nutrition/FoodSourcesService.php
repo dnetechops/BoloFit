@@ -7,6 +7,7 @@ use App\Models\Food;
 /**
  * Foods in our database that contain the nutrient a lab test relates to, richest per serving first.
  * General nutrition information: the same list for every user, whatever their result.
+ * Dishes (recipe = true) are worked out from a typical home recipe (DishRecipes), so the app says so.
  */
 class FoodSourcesService
 {
@@ -15,7 +16,7 @@ class FoodSourcesService
 
     /**
      * @return array{marker: string, nutrient: array{key: string, name: string, unit: string}|null,
-     *     foods: list<array{name: string, per_serving: float|null, serving_unit: string|null, per_100g: float}>}
+     *     foods: list<array{name: string, per_serving: float|null, serving_unit: string|null, per_100g: float, recipe: bool}>}
      */
     public function forMarker(string $marker, int $limit = 8): array
     {
@@ -26,7 +27,7 @@ class FoodSourcesService
 
         $foods = Food::query()
             ->where($n['column'], '>', 0)
-            ->get(['name', 'kcal_per_100', 'kcal_per_serving', 'serving_unit', $n['column']])
+            ->get(['name', 'kcal_per_100', 'kcal_per_serving', 'serving_unit', 'nutrient_ref', $n['column']])
             ->map(function (Food $f) use ($n) {
                 $per100 = (float) $f->{$n['column']};
                 // A serving's weight follows from its kcal; unknown when either kcal is missing.
@@ -39,6 +40,7 @@ class FoodSourcesService
                     'per_serving' => $perServing,
                     'serving_unit' => $perServing === null ? null : $f->serving_unit,
                     'per_100g' => $per100,
+                    'recipe' => str_starts_with((string) $f->nutrient_ref, 'recipe:'),
                 ];
             })
             ->sortByDesc(fn (array $f) => [$f['per_serving'] ?? -1, $f['per_100g']])

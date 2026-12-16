@@ -16,7 +16,7 @@ it('lists foods rich in vitamin D, per serving and per 100 g, from USDA', functi
         ->assertJsonPath('data.source', 'USDA FoodData Central')
         ->json('data.foods');
 
-    expect($r[0])->toBe(['name' => 'salmon', 'per_serving' => 11.14, 'serving_unit' => 'piece', 'per_100g' => 13.1]);
+    expect($r[0])->toBe(['name' => 'salmon', 'per_serving' => 11.14, 'serving_unit' => 'piece', 'per_100g' => 13.1, 'recipe' => false]);
     $names = array_column($r, 'name');
     expect($names)->toContain('sardines', 'fortified milk', 'egg')
         ->and(count($r))->toBeLessThanOrEqual(8);
@@ -42,8 +42,8 @@ it('404s an unknown test and needs a login', function () {
     $this->withToken('nope')->getJson('/api/v1/biomarkers/vitamin_d/foods')->assertUnauthorized();
 });
 
-it('never guesses: mixed dishes stay unknown, generic milk is the unfortified kind', function () {
-    expect(Food::where('name', 'biryani')->value('vitamin_d_mcg'))->toBeNull()
+it('never guesses: dishes without a recipe stay unknown, generic milk is the unfortified kind', function () {
+    expect(Food::where('name', 'pizza')->value('vitamin_d_mcg'))->toBeNull()
         ->and((float) Food::where('name', 'milk')->value('vitamin_d_mcg'))->toBe(0.1)
         ->and((float) Food::where('name', 'fortified milk')->value('vitamin_d_mcg'))->toBe(1.2)
         ->and(Food::where('name', 'mackerel')->value('vitamin_d_mcg'))->toBeNull() // not analysed by USDA
@@ -65,11 +65,12 @@ it('gives every name and alias to exactly one food', function () {
     expect($all->duplicates()->all())->toBe([]);
 });
 
-it('extracts the mapped foods from USDA CSVs, keeping unknown values null', function () {
+it('extracts the mapped foods and dish ingredients from USDA CSVs, keeping unknown values null', function () {
     $dir = sys_get_temp_dir().'/usda-'.uniqid();
     mkdir($dir);
     $map = require database_path('data/usda_foods.php');
-    $ids = [...array_values($map['existing']), ...array_column($map['new'], 'fdc')];
+    $recipes = require database_path('data/dish_recipes.php');
+    $ids = [...array_values($map['existing']), ...array_column($map['new'], 'fdc'), ...array_filter($recipes['ingredients'])];
 
     $food = fopen("{$dir}/food.csv", 'w');
     fputcsv($food, ['fdc_id', 'data_type', 'description', 'food_category_id', 'publication_date'], escape: '');
@@ -87,7 +88,7 @@ it('extracts the mapped foods from USDA CSVs, keeping unknown values null', func
 
     $this->artisan('foods:usda-extract', ['dir' => $dir, '--out' => "{$dir}/out.json"])->assertSuccessful();
     $out = json_decode(file_get_contents("{$dir}/out.json"), true)['foods'];
-    expect($out)->toHaveCount(count(array_unique($ids)))->not->toHaveKey(999)
+    expect($out)->toHaveCount(count(array_unique($ids)))->not->toHaveKey(999)->toHaveKey(171411) // oil, a recipe ingredient
         ->and($out[173424])->toMatchArray(['description' => 'Food 173424, raw', 'kcal' => 155, 'vitamin_d_mcg' => 2.2, 'iron_mg' => null]);
 
     unlink("{$dir}/food.csv");

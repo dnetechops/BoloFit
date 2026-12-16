@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Health App API
-  version: 0.13.0
+  version: 0.14.0
 servers:
   - url: http://localhost:8000/api/v1
 security:
@@ -379,8 +379,8 @@ components:
     NutrientTotals:
       type: array
       description: >-
-        Micronutrients in the day's logged foods (USDA FoodData Central values; grams derived from each
-        item's kcal). Only foods with a known value count: foods_counted of foods_total. Amounts only,
+        Micronutrients in the day's logged foods (USDA FoodData Central values; mixed dishes added up from a
+        typical home recipe of USDA ingredients since 0.14.0; grams derived from each item's kcal). Only foods with a known value count: foods_counted of foods_total. Amounts only,
         never a target or advice.
       items:
         type: object
@@ -414,6 +414,7 @@ components:
               per_serving: { type: [number, "null"], description: "In the nutrient's unit; null when the serving size is unknown" }
               serving_unit: { type: [string, "null"], example: cup }
               per_100g: { type: number }
+              recipe: { type: boolean, description: "Added in 0.14.0: a dish worked out from a typical home recipe, not a single USDA food" }
     Biomarker:
       type: object
       description: >-
@@ -754,8 +755,8 @@ paths:
     get:
       summary: Foods that contain the nutrient a lab test relates to (added in 0.12.0)
       description: >-
-        General nutrition information from USDA FoodData Central, the same for every user whatever their
-        result. Not advice. No lab-results consent needed. Tests with no single dietary nutrient
+        General nutrition information from USDA FoodData Central (dishes from a typical home recipe of USDA
+        ingredients, flagged recipe), the same for every user whatever their result. Not advice. No lab-results consent needed. Tests with no single dietary nutrient
         (e.g. hba1c, ldl, tsh) return nutrient null and no foods.
       parameters:
         - { name: marker, in: path, required: true, schema: { type: string }, description: A Biomarker key }
