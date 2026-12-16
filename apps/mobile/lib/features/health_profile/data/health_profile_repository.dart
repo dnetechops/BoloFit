@@ -45,8 +45,10 @@ class HealthProfileRepository {
       _api.deleteJson('/health-profile/consent', data: {'purpose': purpose});
 
   /// Newest first, last [days] days. 403 without vitals consent.
-  Future<List<VitalReading>> vitals({int days = 90}) async => [
-    for (final j in _list(await _api.getJson('/vitals', query: {'days': days})))
+  Future<List<VitalReading>> vitals({String? kind, int days = 90}) async => [
+    for (final j in _list(
+      await _api.getJson('/vitals', query: {'days': days, 'kind': ?kind}),
+    ))
       VitalReading.fromJson(j),
   ];
 

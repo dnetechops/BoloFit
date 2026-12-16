@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:bolofit/features/health_profile/domain/health_profile.dart';
+import 'package:bolofit/features/health_profile/domain/vitals.dart';
 import 'package:bolofit/features/health_profile/presentation/health_profile_controller.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -139,6 +140,27 @@ Future<void> _scrollTo(WidgetTester tester, Key key) =>
 
 void main() {
   group('pure helpers', () {
+    test('vitalStats: average, lowest, highest; diastolic separately', () {
+      final rs = [
+        VitalReading.fromJson(
+          _vital(1, 'bp', 120, '2026-12-14T08:00:00Z', value2: 80),
+        ),
+        VitalReading.fromJson(
+          _vital(2, 'bp', 130, '2026-12-15T08:00:00Z', value2: 90),
+        ),
+        VitalReading.fromJson(
+          _vital(3, 'bp', 140, '2026-12-16T08:00:00Z', value2: 85),
+        ),
+      ];
+      final s = vitalStats(rs)!;
+      expect((s.avg, s.min, s.max), (130, 120, 140));
+      final d = vitalStats(rs, second: true)!;
+      expect((d.avg, d.min, d.max), (85, 80, 90));
+      expect(vitalStats(const []), isNull);
+      expect(vitalNumber('glucose', 104, GlucoseUnit.mmolL), '5.8');
+      expect(vitalUnit('glucose', GlucoseUnit.mgDl), 'mg/dL');
+    });
+
     test('weights, units and change', () {
       expect(WeightUnit.forCountry('US'), WeightUnit.lb);
       expect(WeightUnit.forCountry('IN'), WeightUnit.kg);
@@ -567,5 +589,85 @@ void main() {
     });
     await _scrollTo(tester, const Key('vitals-enable'));
     expect(find.byKey(const Key('vitals-enable')), findsOneWidget);
+  });
+
+  testWidgets(
+    'tapping a vital opens its history: chart, stats, period switch',
+    (tester) async {
+      final bp = [
+        _vital(3, 'bp', 128, '2026-12-15T08:05:00+05:30', value2: 82),
+        _vital(1, 'bp', 136, '2026-12-14T08:00:00+05:30', value2: 88),
+        _vital(5, 'bp', 120, '2026-12-10T08:00:00+05:30', value2: 76),
+      ];
+      final api = await _open(
+        tester,
+        vitalsConsent: true,
+        vitals: bp.take(1).toList(),
+      );
+      api.routes['GET /vitals'] = (o) => (
+        200,
+        {'data': o.queryParameters['kind'] == 'bp' ? bp : bp.take(1).toList()},
+      );
+      await _scrollTo(tester, const Key('vital-bp'));
+      await tester.tap(find.byKey(const Key('vital-bp')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Blood pressure'), findsWidgets);
+      expect(find.byKey(const Key('vital-latest')), findsOneWidget);
+      expect(find.byKey(const Key('vital-chart')), findsOneWidget);
+      expect(find.text('Average 128/82'), findsOneWidget);
+      expect(find.text('Lowest 120/76'), findsOneWidget);
+      expect(find.text('Highest 136/88'), findsOneWidget);
+      expect(find.text('3 readings'), findsOneWidget);
+      final q = api.calls('GET /vitals').last.queryParameters;
+      expect((q['kind'], q['days']), ('bp', 90));
+      for (final word in ['high ', 'low ', 'normal', 'elevated']) {
+        expect(find.textContaining(word), findsNothing, reason: word);
+      }
+
+      await tester.tap(find.text('1 year'));
+      await tester.pumpAndSettle();
+      expect(api.calls('GET /vitals').last.queryParameters['days'], 365);
+    },
+  );
+
+  testWidgets('a period with no readings says so', (tester) async {
+    final api = await _open(
+      tester,
+      vitalsConsent: true,
+      vitals: [
+        _vital(2, 'glucose', 104, '2026-12-15T07:30:00+05:30', unit: 'mg/dL'),
+      ],
+    );
+    api.routes['GET /vitals'] = (o) => (
+      200,
+      {
+        'data': o.queryParameters['days'] == 30
+            ? <Object>[]
+            : [
+                _vital(
+                  2,
+                  'glucose',
+                  104,
+                  '2026-12-15T07:30:00+05:30',
+                  unit: 'mg/dL',
+                ),
+              ],
+      },
+    );
+    await _scrollTo(tester, const Key('vital-glucose'));
+    await tester.tap(find.byKey(const Key('vital-glucose')));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const Key('vital-chart')),
+      findsNothing,
+      reason: 'one point',
+    );
+    expect(find.text('1 reading'), findsOneWidget);
+
+    await tester.tap(find.text('30 days'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('vital-history-empty')), findsOneWidget);
+    expect(find.byKey(const Key('vital-disclaimer')), findsOneWidget);
   });
 }

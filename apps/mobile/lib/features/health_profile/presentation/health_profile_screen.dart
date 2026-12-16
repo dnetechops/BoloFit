@@ -202,6 +202,8 @@ class _VitalList extends ConsumerWidget {
                       formatVital(r, unit),
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
+                    onTap: () =>
+                        context.push('/profile/health/vital/${r.kind}'),
                   ),
               ],
             );
