@@ -52,7 +52,7 @@ plus steps/sleep from Apple Health / Health Connect and schedule reminders.
 - Voice log: the LLM extracts, `FoodMatcher` adds kcal (unknown food = null kcal + `kcal_incomplete`, never guessed).
   Confirm goes through `VoiceLogConfirmer` (row lock → exactly once, 409 after) and `DraftReconciler`
   (recomputes kcal server-side, converts local `logged_at` to UTC with `voice_logs.timezone`). Store times in UTC;
-  `DayService` converts the user's local day. Seed foods with `php artisan db:seed` (`FoodSeeder`, upsert on name).
+  `DayService` converts the user's local day. Seed foods: `db:seed` (`FoodSeeder`, then `UsdaFoodSeeder`).
 - Health sync (`POST /health-sync/{daily-metrics,workouts,sleep}`, `HealthSyncService`): read-only, idempotent upserts.
   Keys: daily_metrics (user, day, source); workouts → exercise_entries and sleep → sleep_entries on (user, source,
   external_id). Bind `day` as a Carbon, not a string (SQLite stores text, MySQL DATE). A night counts on the day it ends.
@@ -65,7 +65,8 @@ plus steps/sleep from Apple Health / Health Connect and schedule reminders.
 - Health profile (`app/Services/HealthProfile`): weight/waist history (`body_measurements`, metric, 1/day, newest
   weight mirrors `users.weight_kg`). Lab results need active consent (`HealthConsentService`, 403
   `health_consent_required`); withdrawing erases them. `BiomarkerCatalog` has units only, NEVER normal ranges or
-  advice (not a medical device): compare only with the report's own range. Labs never go to Groq, admin or logs.
+  advice (not a medical device): compare only with the report's own range. Labs never go to Groq, admin or logs. `GET /biomarkers/{m}/foods`:
+  USDA micronutrients (`database/data/usda_foods.php`: reviewed map, unfortified, dishes null), info only, never advice.
 - Audio MIME is sniffed (Android m4a = `video/mp4`; `StoreVoiceLogRequest::AUDIO_TYPES`, fixtures in
   `tests/fixtures/audio`). Whisper silence phrases ("Thank you.") = heard nothing (`TranscriptFilter`).
 
@@ -96,8 +97,7 @@ plus steps/sleep from Apple Health / Health Connect and schedule reminders.
   mono 16 kHz, 64 kbps, max 60 s). Tests override `voiceRecorderProvider` with `FakeVoiceRecorder` (`pumpApp`
   does it by default). Delete the clip after upload, success or failure. Audio is never stored, here or on the API.
 - Forms: server 422s via `InputDecoration.errorText` + `serverFieldError()`. Never `forceErrorText` (blocks resubmit).
-- Config via `--dart-define`: `API_BASE_URL` (default emulator/simulator localhost `:8000/api/v1`) and `APP_NAME`.
-- Material 3, one theme file: `lib/app/theme.dart`, colours from the generated palette.
+- `--dart-define`: `API_BASE_URL` (default emulator localhost `:8000/api/v1`), `APP_NAME`. M3 theme: `lib/app/theme.dart`.
 - Icons/splash: replace PNGs in `assets/branding/`, run `dart run flutter_launcher_icons` + `flutter_native_splash:create`,
   then revert any `project.pbxproj` change (the tool clobbers a Swift asset-symbol setting).
 

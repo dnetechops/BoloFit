@@ -64,6 +64,7 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
     // Health profile (M10). Weight/waist history needs no extra consent; lab results need the
     // user's separate, explicit consent (403 health_consent_required). Withdrawing erases them.
     Route::get('biomarkers', [HealthProfileController::class, 'biomarkers']);
+    Route::get('biomarkers/{marker}/foods', [HealthProfileController::class, 'foods']);
     Route::get('health-profile/consent', [HealthProfileController::class, 'consent']);
     Route::post('health-profile/consent', [HealthProfileController::class, 'grant']);
     Route::delete('health-profile/consent', [HealthProfileController::class, 'withdraw']);

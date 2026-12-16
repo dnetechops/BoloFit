@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Health App API
-  version: 0.11.0
+  version: 0.12.0
 servers:
   - url: http://localhost:8000/api/v1
 security:
@@ -360,6 +360,28 @@ components:
               policy_version: { type: string }
               granted_at: { type: string, format: date-time }
               withdrawn_at: { type: [string, "null"], format: date-time }
+    FoodSources:
+      type: object
+      required: [marker, nutrient, foods, source]
+      properties:
+        marker: { type: string, example: ferritin }
+        nutrient:
+          type: [object, "null"]
+          properties:
+            key: { type: string, enum: [vitamin_d, vitamin_b12, folate, iron, calcium] }
+            name: { type: string, example: Iron }
+            unit: { type: string, example: mg }
+        source: { type: string, example: USDA FoodData Central }
+        foods:
+          type: array
+          items:
+            type: object
+            required: [name, per_serving, serving_unit, per_100g]
+            properties:
+              name: { type: string, example: spinach }
+              per_serving: { type: [number, "null"], description: "In the nutrient's unit; null when the serving size is unknown" }
+              serving_unit: { type: [string, "null"], example: cup }
+              per_100g: { type: number }
     Biomarker:
       type: object
       description: >-
@@ -696,6 +718,23 @@ paths:
             application/json:
               schema: { type: object, properties: { data: { type: array, items: { $ref: "#/components/schemas/Biomarker" } } } }
         "401": { $ref: "#/components/responses/Unauthorized" }
+  /biomarkers/{marker}/foods:
+    get:
+      summary: Foods that contain the nutrient a lab test relates to (added in 0.12.0)
+      description: >-
+        General nutrition information from USDA FoodData Central, the same for every user whatever their
+        result. Not advice. No lab-results consent needed. Tests with no single dietary nutrient
+        (e.g. hba1c, ldl, tsh) return nutrient null and no foods.
+      parameters:
+        - { name: marker, in: path, required: true, schema: { type: string }, description: A Biomarker key }
+      responses:
+        "200":
+          description: Foods, richest per serving first (at most 8)
+          content:
+            application/json:
+              schema: { type: object, properties: { data: { $ref: "#/components/schemas/FoodSources" } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { description: Unknown test }
   /health-profile/consent:
     get:
       summary: My consent for lab results

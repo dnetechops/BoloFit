@@ -350,6 +350,78 @@ void main() {
     expect(api.calls('DELETE /lab-results/1'), hasLength(1));
   });
 
+  testWidgets('a test screen lists foods with its nutrient, as information', (
+    tester,
+  ) async {
+    final api = await _open(
+      tester,
+      consent: true,
+      labs: [_lab(2, 'vitamin_d', 14, '2026-12-10')],
+    );
+    api.on('GET /biomarkers/vitamin_d/foods', 200, {
+      'data': {
+        'marker': 'vitamin_d',
+        'nutrient': {'key': 'vitamin_d', 'name': 'Vitamin D', 'unit': 'µg'},
+        'source': 'USDA FoodData Central',
+        'foods': [
+          {
+            'name': 'salmon',
+            'per_serving': 11.14,
+            'serving_unit': 'piece',
+            'per_100g': 13.1,
+          },
+          {
+            'name': 'fortified milk',
+            'per_serving': 2.93,
+            'serving_unit': 'glass',
+            'per_100g': 1.2,
+          },
+          {
+            'name': 'mushrooms',
+            'per_serving': null,
+            'serving_unit': null,
+            'per_100g': 0.2,
+          },
+        ],
+      },
+    });
+
+    await _scrollTo(tester, const Key('lab-vitamin_d'));
+    await tester.tap(find.byKey(const Key('lab-vitamin_d')));
+    await tester.pumpAndSettle();
+    await _scrollTo(tester, const Key('marker-foods-note'));
+
+    expect(find.text('Foods with vitamin D'), findsOneWidget);
+    expect(find.text('Salmon'), findsOneWidget);
+    expect(find.text('11.1 µg per piece'), findsOneWidget);
+    expect(find.text('Fortified milk'), findsOneWidget);
+    expect(find.text('0.2 µg per 100 g'), findsOneWidget);
+    expect(find.textContaining('not advice for your result'), findsOneWidget);
+  });
+
+  testWidgets('tests without a dietary nutrient show no food list', (
+    tester,
+  ) async {
+    final api = await _open(
+      tester,
+      consent: true,
+      labs: [_lab(3, 'vitamin_b12', 300, '2026-12-10', unit: 'pg/mL')],
+    );
+    api.on('GET /biomarkers/vitamin_b12/foods', 200, {
+      'data': {
+        'marker': 'vitamin_b12',
+        'nutrient': null,
+        'source': 'USDA FoodData Central',
+        'foods': <Object>[],
+      },
+    });
+    await _scrollTo(tester, const Key('lab-vitamin_b12'));
+    await tester.tap(find.byKey(const Key('lab-vitamin_b12')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('marker-foods')), findsNothing);
+    expect(api.calls('GET /biomarkers/vitamin_b12/foods'), hasLength(1));
+  });
+
   testWidgets('turning lab results off erases them after a warning', (
     tester,
   ) async {

@@ -8,6 +8,7 @@ import '../../../core/config/clock.dart';
 import '../../voice_log/domain/draft_validators.dart';
 import '../data/health_profile_repository.dart';
 import '../data/report_scanner.dart';
+import '../domain/food_sources.dart';
 import '../domain/health_profile.dart';
 import '../domain/report_parser.dart';
 
@@ -16,6 +17,14 @@ final biomarkersProvider = FutureProvider<List<Biomarker>>(
   (ref) => ref.watch(healthProfileRepositoryProvider).biomarkers(),
   retry: (_, _) => null,
 );
+
+/// Foods containing the nutrient a test relates to. Same for every user.
+final foodSourcesProvider = FutureProvider.autoDispose
+    .family<FoodSources, String>(
+      (ref, marker) =>
+          ref.watch(healthProfileRepositoryProvider).foodSources(marker),
+      retry: (_, _) => null,
+    );
 
 final healthConsentProvider = FutureProvider.autoDispose<HealthConsent>(
   (ref) => ref.watch(healthProfileRepositoryProvider).consent(),

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_client.dart';
+import '../domain/food_sources.dart';
 import '../domain/health_profile.dart';
 
 /// Weight history, lab results and the consent lab results need.
@@ -17,6 +18,11 @@ class HealthProfileRepository {
     for (final j in _list(await _api.getJson('/biomarkers')))
       Biomarker.fromJson(j),
   ];
+
+  Future<FoodSources> foodSources(String marker) async => FoodSources.fromJson(
+    (await _api.getJson('/biomarkers/$marker/foods'))['data']
+        as Map<String, dynamic>,
+  );
 
   Future<HealthConsent> consent() async => HealthConsent.fromJson(
     (await _api.getJson('/health-profile/consent'))['data']
