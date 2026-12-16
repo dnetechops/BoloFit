@@ -30,6 +30,7 @@ class DashboardResource extends JsonResource
             'kcal_incomplete' => $day['totals']['kcal_incomplete'],
             'water_ml' => $day['totals']['water_ml'],
             'water_goal_ml' => $day['totals']['water_goal_ml'],
+            'nutrients' => $day['nutrients'],
             'sleep' => $sleep === null ? null : [
                 'id' => $sleep['id'],
                 'hours' => $sleep['hours'],

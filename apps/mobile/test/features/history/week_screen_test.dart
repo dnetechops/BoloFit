@@ -19,6 +19,7 @@ Map<String, dynamic> _dayJson() => {
     'exercise_min': 30,
     'sleep_hours': 7.5,
   },
+  'nutrients': [nutrientJson('iron', 'Iron', 'mg', 0, counted: 0)],
   'meals': [
     {
       'id': 21,
@@ -184,6 +185,9 @@ void main() {
     expect(find.byKey(const Key('day-meal-21')), findsOneWidget);
     expect(find.text('1 plate biryani'), findsOneWidget);
     expect(find.byKey(const Key('day-water-51')), findsOneWidget);
+    // Biryani has no USDA values: shown as unknown, never as zero.
+    expect(find.byKey(const Key('day-nutrients')), findsOneWidget);
+    expect(find.text('—'), findsOneWidget);
 
     // Synced workout: no editor.
     await tester.tap(find.byKey(const Key('day-exercise-31')));

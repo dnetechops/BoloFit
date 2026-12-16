@@ -22,6 +22,7 @@ class WeekResource extends JsonResource
             'step_goal' => $w['step_goal'],
             'days' => $w['days']->values(),
             'averages' => $w['averages'],
+            'nutrient_averages' => $w['nutrient_averages'],
         ];
     }
 }

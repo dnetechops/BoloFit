@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../dashboard/domain/dashboard.dart';
 import '../../dashboard/domain/day_summary.dart';
 import '../../dashboard/presentation/entry_editors.dart';
+import '../../dashboard/presentation/nutrients_card.dart';
 import '../domain/week.dart';
 import 'history_controller.dart';
 import 'week_screen.dart';
@@ -95,6 +96,13 @@ class _DayView extends StatelessWidget {
               ),
               onTap: () => showMealEditor(context, m),
             ),
+          ),
+        if (d.nutrients.any((n) => n.foodsTotal > 0))
+          NutrientsCard(
+            key: const Key('day-nutrients'),
+            title: 'Vitamins & minerals',
+            rows: [for (final n in d.nutrients) (n.name, n.label)],
+            partial: d.nutrients.any((n) => n.foodsCounted < n.foodsTotal),
           ),
         if (d.exercises.isNotEmpty) header('Exercise'),
         for (final e in d.exercises)

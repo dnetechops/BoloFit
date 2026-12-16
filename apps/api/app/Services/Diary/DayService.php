@@ -4,6 +4,7 @@ namespace App\Services\Diary;
 
 use App\Models\User;
 use App\Services\Dashboard\DashboardService;
+use App\Services\Nutrition\NutrientTotals;
 use Carbon\CarbonImmutable;
 
 /**
@@ -12,6 +13,8 @@ use Carbon\CarbonImmutable;
  */
 class DayService
 {
+    public function __construct(private NutrientTotals $nutrients) {}
+
     /** @param  string  $date  YYYY-MM-DD or "today" */
     public function forDate(User $user, string $date): array
     {
@@ -44,6 +47,7 @@ class DayService
             'exercise_min' => (float) $exercises->sum(fn ($e) => (float) $e->duration_min),
             // A synced night wins over a voice-logged one, as on Today and in the week view.
             'sleep_hours' => (float) DashboardService::pickNight($sleep)->sum(fn ($s) => (float) $s->hours),
+            'nutrients' => $this->nutrients->forMeals($meals),
             'meals' => $meals,
             'exercises' => $exercises,
             'water' => $water,

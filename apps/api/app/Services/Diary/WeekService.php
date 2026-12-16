@@ -4,6 +4,8 @@ namespace App\Services\Diary;
 
 use App\Models\User;
 use App\Services\Dashboard\DashboardService;
+use App\Services\Nutrition\NutrientCatalog;
+use App\Services\Nutrition\NutrientTotals;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 
@@ -14,6 +16,8 @@ use Illuminate\Support\Collection;
  */
 class WeekService
 {
+    public function __construct(private NutrientTotals $nutrients) {}
+
     /** @param  string  $date  any day in the week: YYYY-MM-DD or "today" */
     public function week(User $user, string $date): array
     {
@@ -26,7 +30,7 @@ class WeekService
 
         $in = fn ($relation) => $relation->where('logged_at', '>=', $window[0])->where('logged_at', '<', $window[1])->get()
             ->groupBy(fn ($e) => $e->logged_at->copy()->setTimezone($tz)->toDateString());
-        $meals = $in($user->mealEntries());
+        $meals = $in($user->mealEntries()->with('items'));
         $exercises = $in($user->exerciseEntries());
         $water = $in($user->waterEntries());
         $sleep = $in($user->sleepEntries());
@@ -64,6 +68,7 @@ class WeekService
             'step_goal' => (int) $user->daily_step_goal,
             'days' => $days,
             'averages' => $this->averages($days),
+            'nutrient_averages' => $this->nutrientAverages($meals),
         ];
     }
 
@@ -83,5 +88,22 @@ class WeekService
             'sleep_hours' => $avg('sleep_hours', fn ($d) => $d['sleep_hours'] !== null),
             'exercise_min' => $avg('exercise_min', fn ($d) => $d['exercise_min'] > 0),
         ];
+    }
+
+    /**
+     * Average per day over the days with meals. `incomplete` when any of those days had a food
+     * we have no value for, so the real intake may be higher.
+     */
+    private function nutrientAverages(Collection $mealsByDay): array
+    {
+        $perDay = $mealsByDay->filter(fn ($m) => $m->isNotEmpty())->map(fn ($m) => collect($this->nutrients->forMeals($m))->keyBy('key'));
+
+        return collect(NutrientCatalog::NUTRIENTS)->map(fn ($n, $key) => [
+            'key' => $key,
+            'name' => $n['name'],
+            'unit' => $n['unit'],
+            'amount' => $perDay->isEmpty() ? null : round($perDay->avg(fn ($d) => $d[$key]['amount']), 2),
+            'incomplete' => $perDay->contains(fn ($d) => $d[$key]['foods_counted'] < $d[$key]['foods_total']),
+        ])->values()->all();
     }
 }

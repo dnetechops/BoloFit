@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/router.dart';
 import '../../dashboard/domain/dashboard.dart';
 import '../../dashboard/domain/day_summary.dart';
+import '../../dashboard/presentation/nutrients_card.dart';
 import '../domain/week.dart';
 import 'history_controller.dart';
 
@@ -172,6 +173,13 @@ class _WeekView extends StatelessWidget {
             ),
           ),
         ),
+        if (week.nutrients.any((n) => n.amount != null))
+          NutrientsCard(
+            key: const Key('week-nutrients'),
+            title: 'Vitamins & minerals, daily average',
+            rows: [for (final n in week.nutrients) (n.name, n.label)],
+            partial: week.nutrients.any((n) => n.incomplete),
+          ),
         if (week.isEmpty)
           const Padding(
             padding: EdgeInsets.all(16),

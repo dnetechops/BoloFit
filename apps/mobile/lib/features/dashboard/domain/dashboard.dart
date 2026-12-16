@@ -1,4 +1,5 @@
 import 'day_summary.dart';
+import 'nutrients.dart';
 
 /// GET /dashboard/today (`Dashboard` in openapi.yaml).
 class Dashboard {
@@ -17,6 +18,7 @@ class Dashboard {
     required this.nextReminder,
     required this.healthSyncedAt,
     this.water = const [],
+    this.nutrients = const [],
   });
 
   factory Dashboard.fromJson(Map<String, dynamic> j) {
@@ -46,6 +48,7 @@ class Dashboard {
         for (final w in j['water'] as List? ?? const [])
           LoggedWater.fromJson(w as Map<String, dynamic>),
       ],
+      nutrients: nutrientTotals(j['nutrients']),
     );
   }
 
@@ -65,6 +68,9 @@ class Dashboard {
 
   /// Today's water entries (each can be edited or deleted).
   final List<LoggedWater> water;
+
+  /// Vitamins and minerals in today's meals.
+  final List<NutrientTotal> nutrients;
 
   /// Nothing the user logged themselves today (synced steps, sleep and
   /// workouts don't count): nudge them to the mic.
