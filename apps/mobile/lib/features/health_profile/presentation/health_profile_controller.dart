@@ -12,6 +12,8 @@ import '../data/report_scanner.dart';
 import '../domain/food_sources.dart';
 import '../domain/health_profile.dart';
 import '../domain/report_parser.dart';
+import '../domain/vitals.dart';
+import '../../health_sync/presentation/health_sync_controller.dart';
 
 /// The lab tests the app knows. Rarely changes: kept for the session.
 final biomarkersProvider = FutureProvider<List<Biomarker>>(
@@ -43,6 +45,21 @@ final bodyFatHistoryProvider =
     FutureProvider.autoDispose<List<BodyMeasurement>>(
       (ref) => ref.watch(healthProfileRepositoryProvider).bodyFat(),
     );
+
+final vitalsConsentProvider = FutureProvider.autoDispose<HealthConsent>(
+  (ref) =>
+      ref.watch(healthProfileRepositoryProvider).consent(purpose: 'vitals'),
+);
+
+/// Newest first. Only read after vitals consent is granted.
+final vitalsProvider = FutureProvider.autoDispose<List<VitalReading>>(
+  (ref) => ref.watch(healthProfileRepositoryProvider).vitals(),
+);
+
+final glucoseUnitProvider = Provider<GlucoseUnit>(
+  (ref) =>
+      GlucoseUnit.forCountry(PlatformDispatcher.instance.locale.countryCode),
+);
 
 /// The last year of weights, oldest first.
 final weightHistoryProvider = FutureProvider.autoDispose<List<BodyMeasurement>>(
@@ -125,6 +142,22 @@ class HealthProfileActions {
     await _repo.withdrawConsent();
     _ref.invalidate(healthConsentProvider);
     _ref.invalidate(labResultsProvider);
+  }
+
+  /// Vitals consent, then the OS permission for those types, then a sync.
+  Future<void> grantVitals() async {
+    await _repo.grantConsent(purpose: 'vitals');
+    _ref.invalidate(vitalsConsentProvider);
+    await _ref.read(healthSyncControllerProvider.notifier).enableVitals();
+    _ref.invalidate(vitalsProvider);
+  }
+
+  /// Erases every vital reading and stops reading them on this phone.
+  Future<void> withdrawVitals() async {
+    await _repo.withdrawConsent(purpose: 'vitals');
+    await _ref.read(healthSyncControllerProvider.notifier).disableVitals();
+    _ref.invalidate(vitalsConsentProvider);
+    _ref.invalidate(vitalsProvider);
   }
 
   Future<void> saveLab(LabInput input, {int? id}) async {

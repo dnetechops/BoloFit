@@ -36,7 +36,7 @@ it('lists the lab tests with their units and no normal ranges', function () {
 
 it('needs consent before any lab result is read or written', function () {
     $this->getJson('/api/v1/health-profile/consent')->assertOk()
-        ->assertJsonPath('data.granted', false)->assertJsonPath('data.current_version', '2026-12-18');
+        ->assertJsonPath('data.granted', false)->assertJsonPath('data.current_version', '2026-12-22');
     $this->getJson('/api/v1/lab-results')->assertForbidden()->assertJsonPath('code', 'health_consent_required');
     $this->postJson('/api/v1/lab-results', vitD())->assertForbidden();
 });
@@ -54,7 +54,7 @@ it('records consent with its policy version, once', function () {
     expect(HealthConsent::count())->toBe(1);
     $this->getJson('/api/v1/health-profile/consent')
         ->assertJsonPath('data.granted', true)
-        ->assertJsonPath('data.policy_version', '2026-12-18');
+        ->assertJsonPath('data.policy_version', '2026-12-22');
 });
 
 it('withdrawing consent erases every lab result but keeps proof of the consent', function () {
@@ -228,7 +228,7 @@ it('exports and deletes the health profile with the account', function () {
         ->assertJsonPath('data.lab_results.0.marker', 'vitamin_d')
         ->assertJsonPath('data.lab_results.0.note', 'retest in March')
         ->assertJsonPath('data.body_measurements.0.value', 69)
-        ->assertJsonPath('data.health_consents.0.policy_version', '2026-12-18');
+        ->assertJsonPath('data.health_consents.0.policy_version', '2026-12-22');
 
     $this->deleteJson('/api/v1/me', ['password' => 'password'])->assertNoContent();
     expect(LabResult::count() + BodyMeasurement::count() + HealthConsent::count())->toBe(0);

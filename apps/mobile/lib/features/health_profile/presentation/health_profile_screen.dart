@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/api/api_exception.dart';
 import '../../dashboard/domain/day_summary.dart' show formatNumber;
 import '../domain/health_profile.dart';
+import '../domain/vitals.dart';
 import 'health_profile_controller.dart';
 import 'health_sheets.dart';
 import 'scan_report.dart';
@@ -16,21 +17,31 @@ class HealthProfileScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final consent = ref.watch(healthConsentProvider).value;
+    final labs = ref.watch(healthConsentProvider).value?.granted ?? false;
+    final vitals = ref.watch(vitalsConsentProvider).value?.granted ?? false;
     return Scaffold(
       appBar: AppBar(
         title: const Text('Health profile'),
         actions: [
-          if (consent?.granted ?? false)
+          if (labs || vitals)
             PopupMenuButton<String>(
               key: const Key('health-menu'),
-              onSelected: (_) => _withdraw(context, ref),
-              itemBuilder: (_) => const [
-                PopupMenuItem(
-                  key: Key('labs-withdraw'),
-                  value: 'withdraw',
-                  child: Text('Turn off lab results'),
-                ),
+              onSelected: (v) => v == 'vitals'
+                  ? _withdrawVitals(context, ref)
+                  : _withdraw(context, ref),
+              itemBuilder: (_) => [
+                if (labs)
+                  const PopupMenuItem(
+                    key: Key('labs-withdraw'),
+                    value: 'withdraw',
+                    child: Text('Turn off lab results'),
+                  ),
+                if (vitals)
+                  const PopupMenuItem(
+                    key: Key('vitals-withdraw'),
+                    value: 'vitals',
+                    child: Text('Turn off vitals'),
+                  ),
               ],
             ),
         ],
@@ -41,6 +52,8 @@ class HealthProfileScreen extends ConsumerWidget {
           ref.invalidate(bodyFatHistoryProvider);
           ref.invalidate(healthConsentProvider);
           ref.invalidate(labResultsProvider);
+          ref.invalidate(vitalsConsentProvider);
+          ref.invalidate(vitalsProvider);
         },
         child: ListView(
           padding: const EdgeInsets.all(16),
@@ -48,11 +61,13 @@ class HealthProfileScreen extends ConsumerWidget {
             _WeightCard(),
             SizedBox(height: 8),
             _LabsCard(),
+            SizedBox(height: 8),
+            _VitalsCard(),
             SizedBox(height: 16),
             Text(
               "Not medical advice. Lab values are compared only with the range "
-              'printed on your own report. Talk to your doctor about what they '
-              'mean for you.',
+              'printed on your own report, and vitals are shown as recorded. '
+              'Talk to your doctor about what they mean for you.',
               key: Key('health-disclaimer'),
               textAlign: TextAlign.center,
             ),
@@ -81,6 +96,117 @@ class HealthProfileScreen extends ConsumerWidget {
             .showSnackBar(SnackBar(content: Text(e.message)));
       }
     }
+  }
+}
+
+Future<void> _withdrawVitals(BuildContext context, WidgetRef ref) async {
+  final ok = await confirmDialog(
+    context,
+    title: 'Turn off vitals?',
+    body:
+        'All your vitals will be erased now and no longer read from your '
+        'phone. This cannot be undone. Export your data first if you want a '
+        'copy.',
+    action: 'Erase and turn off',
+    confirmKey: const Key('vitals-withdraw-confirm'),
+  );
+  if (!ok) return;
+  try {
+    await ref.read(healthProfileActionsProvider).withdrawVitals();
+  } on ApiException catch (e) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(e.message)));
+    }
+  }
+}
+
+/// Vitals from Health, behind their own consent. Latest of each, raw values.
+class _VitalsCard extends ConsumerWidget {
+  const _VitalsCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final consent = ref.watch(vitalsConsentProvider);
+    final theme = Theme.of(context);
+    return Card(
+      key: const Key('vitals-card'),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: consent.when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (e, _) => _ErrorTile(
+            "Couldn't load your vitals",
+            () => ref.invalidate(vitalsConsentProvider),
+          ),
+          data: (c) => Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Vitals', style: theme.textTheme.titleMedium),
+              const SizedBox(height: 8),
+              if (!c.granted) ...[
+                const Text(
+                  'Bring in blood pressure, blood glucose, blood oxygen, '
+                  'breathing rate and body temperature from your devices, '
+                  'through Apple Health or Health Connect.',
+                ),
+                const SizedBox(height: 12),
+                FilledButton(
+                  key: const Key('vitals-enable'),
+                  onPressed: () => showConsentSheet(context, vitals: true),
+                  child: const Text('Turn on vitals'),
+                ),
+              ] else
+                const _VitalList(),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _VitalList extends ConsumerWidget {
+  const _VitalList();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final unit = ref.watch(glucoseUnitProvider);
+    return ref
+        .watch(vitalsProvider)
+        .when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (e, _) => _ErrorTile(
+            "Couldn't load your vitals",
+            () => ref.invalidate(vitalsProvider),
+          ),
+          data: (all) {
+            final latest = latestByKind(all);
+            if (latest.isEmpty) {
+              return const Text(
+                'No readings yet. They appear here after your next sync '
+                'from Apple Health or Health Connect.',
+                key: Key('vitals-empty'),
+              );
+            }
+            return Column(
+              children: [
+                for (final r in latest)
+                  ListTile(
+                    key: Key('vital-${r.kind}'),
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(vitalKinds[r.kind]!),
+                    subtitle: Text(vitalWhen(r)),
+                    trailing: Text(
+                      formatVital(r, unit),
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                  ),
+              ],
+            );
+          },
+        );
   }
 }
 

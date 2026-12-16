@@ -273,3 +273,79 @@ String isoWithOffset(DateTime t) {
 }
 
 String _pad(int n) => n.toString().padLeft(2, '0');
+
+/// One vital reading for POST /health-sync/vitals (`VitalKind` in openapi.yaml):
+/// spo2 %, resp_rate breaths/min, body_temp °C, bp mmHg, glucose mg/dL.
+class VitalSample {
+  const VitalSample({
+    required this.externalId,
+    required this.kind,
+    required this.value,
+    required this.at,
+    this.value2,
+  });
+
+  final String externalId;
+  final String kind;
+  final double value;
+
+  /// Diastolic, for bp only.
+  final double? value2;
+  final DateTime at;
+
+  Map<String, dynamic> toJson() => {
+    'external_id': externalId,
+    'kind': kind,
+    'value': _round(value, 1),
+    'value2': _round(value2, 1),
+    'measured_at': isoWithOffset(at),
+  };
+}
+
+/// Watches sample SpO2 and breathing rate many times a day: send one average
+/// per local day, keyed by kind and day so a later sync updates it.
+List<VitalSample> dailyAverages(String kind, List<NumericSample> samples) {
+  final byDay = aggregateByDay(samples, DayAgg.average);
+  final days = byDay.keys.toList()..sort();
+  return [
+    for (final d in days)
+      VitalSample(
+        externalId: '$kind-${formatDay(d)}',
+        kind: kind,
+        // HealthKit reports SpO2 as a fraction (0.97).
+        value: kind == 'spo2' && byDay[d]! <= 1 ? byDay[d]! * 100 : byDay[d]!,
+        at: DateTime(d.year, d.month, d.day, 23, 59),
+      ),
+  ];
+}
+
+/// Blood pressure arrives as two series (systolic, diastolic) taken at the
+/// same moment. Pairs them by time; a half without its other half is dropped.
+List<VitalSample> pairBloodPressure(
+  List<NumericSample> systolic,
+  List<NumericSample> diastolic,
+) {
+  final dia = {for (final d in diastolic) d.at.millisecondsSinceEpoch: d.value};
+  return [
+    for (final s in systolic)
+      if (dia[s.at.millisecondsSinceEpoch] case final d?)
+        VitalSample(
+          externalId: 'bp-${s.at.toUtc().millisecondsSinceEpoch}',
+          kind: 'bp',
+          value: s.value,
+          value2: d,
+          at: s.at,
+        ),
+  ];
+}
+
+/// Single readings (temperature, glucose), keyed by kind and time.
+List<VitalSample> spotReadings(String kind, List<NumericSample> samples) => [
+  for (final s in samples)
+    VitalSample(
+      externalId: '$kind-${s.at.toUtc().millisecondsSinceEpoch}',
+      kind: kind,
+      value: s.value,
+      at: s.at,
+    ),
+];

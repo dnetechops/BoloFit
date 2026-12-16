@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\V1\MealController;
 use App\Http\Controllers\Api\V1\MeController;
 use App\Http\Controllers\Api\V1\ScheduleController;
 use App\Http\Controllers\Api\V1\SleepController;
+use App\Http\Controllers\Api\V1\VitalController;
 use App\Http\Controllers\Api\V1\VoiceLogController;
 use App\Http\Controllers\Api\V1\WaterController;
 use Illuminate\Support\Facades\Route;
@@ -65,15 +66,18 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
         Route::post('workouts', [HealthSyncController::class, 'workouts']);
         Route::post('sleep', [HealthSyncController::class, 'sleep']);
         Route::post('body', [HealthSyncController::class, 'body']);
+        Route::post('vitals', [HealthSyncController::class, 'vitals']);
     });
 
     // Health profile (M10). Weight/waist history needs no extra consent; lab results need the
     // user's separate, explicit consent (403 health_consent_required). Withdrawing erases them.
+    // Vitals (M21) have their own consent (?purpose=vitals), same rules.
     Route::get('biomarkers', [HealthProfileController::class, 'biomarkers']);
     Route::get('biomarkers/{marker}/foods', [HealthProfileController::class, 'foods']);
     Route::get('health-profile/consent', [HealthProfileController::class, 'consent']);
     Route::post('health-profile/consent', [HealthProfileController::class, 'grant']);
     Route::delete('health-profile/consent', [HealthProfileController::class, 'withdraw']);
+    Route::get('vitals', [VitalController::class, 'index']);
     Route::get('lab-results', [LabResultController::class, 'index']);
     Route::post('lab-results', [LabResultController::class, 'store']);
     Route::patch('lab-results/{id}', [LabResultController::class, 'update'])->whereNumber('id');

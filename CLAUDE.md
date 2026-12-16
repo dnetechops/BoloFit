@@ -63,8 +63,8 @@ plus steps/sleep from Apple Health / Health Connect and schedule reminders.
   live in `{Meal,Exercise,Water,Sleep}EntryResource::shape()`, shared by Day and Dashboard.
 - Account (`AccountService`): `GET /me/export` (JSON, 10/h) and `DELETE /me` (password, tokens + FK cascade, 5/min).
 - Health profile (`app/Services/HealthProfile`): weight/waist history (`body_measurements`, metric, 1/day, newest
-  weight mirrors `users.weight_kg`). Lab results need active consent (`HealthConsentService`, 403
-  `health_consent_required`); withdrawing erases them. `BiomarkerCatalog` has units only, NEVER normal ranges or
+  weight mirrors `users.weight_kg`). Lab results and vitals (`VitalService`) each need their own consent
+  (`HealthConsentService` purpose `lab_results`|`vitals`, 403 `health_consent_required`); withdrawing erases them. `BiomarkerCatalog` has units only, NEVER normal ranges or
   advice (not a medical device): compare only with the report's own range. Labs never go to Groq, admin or logs. `GET /biomarkers/{m}/foods`:
   USDA micronutrients (`usda_foods.php`: reviewed map, unfortified; dishes: `dish_recipes.php` → `DishRecipes`), info only.
 - Audio MIME is sniffed (Android m4a = `video/mp4`; `StoreVoiceLogRequest::AUDIO_TYPES`, fixtures in
@@ -90,7 +90,7 @@ plus steps/sleep from Apple Health / Health Connect and schedule reminders.
   when one is turned on; sign-out cancels all). Smart skip (`smart_skip.dart`): repeats start tomorrow, today's are
   one-offs (id x8) dropped once done (meal slot/workout/water). Tests: `FakeReminderScheduler`, clock 23:59 (`pumpApp`).
 - Health: `HealthSource` (`health_sync/data`) wraps the `health` plugin, READ only (activity, heart, weight/body fat,
-  sleep, workouts; manifest + Info.plist must match `_types`). `HealthSyncController` syncs on open, resume (5-min
+  sleep, workouts; vitals only once consented, `HealthSyncMark.vitals`; manifest + Info.plist must match). `HealthSyncController` syncs on open, resume (5-min
   throttle) and pull-to-refresh (forced); pure logic (`mergeSleep`, `syncWindow`) lives in `health_sync/domain`.
   Tests get `FakeHealthSource` + `MemoryHealthSyncStore` from `pumpApp`. Today reads `todayProvider` (dashboard).
 - Voice: the mic is behind `VoiceRecorder` (`voice_log/data/voice_recorder.dart`, `record` package: AAC m4a,

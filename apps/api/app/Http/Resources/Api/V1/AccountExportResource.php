@@ -46,6 +46,7 @@ class AccountExportResource extends JsonResource
             ])->values(),
             'body_measurements' => $d['body_measurements']->map(fn ($m) => BodyMeasurementResource::shape($m))->values(),
             'lab_results' => $d['lab_results']->map(fn ($r) => LabResultResource::shape($r))->values(),
+            'vital_readings' => $d['vital_readings']->map(fn ($r) => VitalReadingResource::shape($r, $tz))->values(),
             'health_consents' => $d['health_consents']->map(fn ($c) => [
                 'purpose' => $c->purpose,
                 'policy_version' => $c->policy_version,

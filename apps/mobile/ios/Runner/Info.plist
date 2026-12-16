@@ -3,7 +3,7 @@
 <plist version="1.0">
 	<dict>
 		<key>NSHealthShareUsageDescription</key>
-		<string>$(APP_DISPLAY_NAME) reads your steps, active energy, distance, floors, heart rate, resting heart rate, heart rate variability, weight, body fat, sleep and workouts from Apple Health to show them on your Today, Week and Health profile screens. It never writes to Apple Health.</string>
+		<string>$(APP_DISPLAY_NAME) reads your steps, active energy, distance, floors, heart rate, resting heart rate, heart rate variability, weight, body fat, sleep and workouts from Apple Health to show them on your Today, Week and Health profile screens. If you turn on vitals, it also reads blood pressure, blood glucose, blood oxygen, respiratory rate and body temperature. It never writes to Apple Health.</string>
 		<key>NSCameraUsageDescription</key>
 		<string>$(APP_DISPLAY_NAME) uses the camera only when you scan a lab report. The photo is read on your phone, never uploaded, and deleted right after.</string>
 		<key>NSPhotoLibraryUsageDescription</key>

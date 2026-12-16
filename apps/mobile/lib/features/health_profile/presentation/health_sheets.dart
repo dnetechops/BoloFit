@@ -18,8 +18,8 @@ Future<void> _sheet(BuildContext context, Widget child) =>
 Future<void> showWeightSheet(BuildContext context) =>
     _sheet(context, const WeightSheet());
 
-Future<void> showConsentSheet(BuildContext context) =>
-    _sheet(context, const ConsentSheet());
+Future<void> showConsentSheet(BuildContext context, {bool vitals = false}) =>
+    _sheet(context, ConsentSheet(vitals: vitals));
 
 Future<void> showLabSheet(
   BuildContext context, {
@@ -215,9 +215,12 @@ class _WeightSheetState extends ConsumerState<WeightSheet>
   }
 }
 
-/// Explicit consent for lab results: two boxes, both required.
+/// Explicit consent for lab results (or vitals): two boxes, both required.
 class ConsentSheet extends ConsumerStatefulWidget {
-  const ConsentSheet({super.key});
+  const ConsentSheet({this.vitals = false, super.key});
+
+  /// Vitals from Apple Health / Health Connect instead of lab results.
+  final bool vitals;
 
   @override
   ConsumerState<ConsentSheet> createState() => _ConsentSheetState();
@@ -231,15 +234,21 @@ class _ConsentSheetState extends ConsumerState<ConsentSheet>
   @override
   Widget build(BuildContext context) {
     final body = Theme.of(context).textTheme.bodyMedium;
+    final vitals = widget.vitals;
+    final what = vitals ? 'vitals' : 'lab results';
     return frame(
-      'Turn on lab results',
+      'Turn on $what',
       [
         Text(
-          'Lab results are sensitive health data. If you turn this on:',
+          vitals
+              ? 'Blood pressure, blood glucose, blood oxygen, breathing rate '
+                    'and body temperature are sensitive health data. If you '
+                    'turn this on:'
+              : 'Lab results are sensitive health data. If you turn this on:',
           style: body,
         ),
         const SizedBox(height: 8),
-        for (final line in labConsentPoints)
+        for (final line in vitals ? vitalsConsentPoints : labConsentPoints)
           Padding(
             padding: const EdgeInsets.only(bottom: 6),
             child: Row(
@@ -256,8 +265,8 @@ class _ConsentSheetState extends ConsumerState<ConsentSheet>
           controlAffinity: ListTileControlAffinity.leading,
           value: _agree,
           onChanged: (v) => setState(() => _agree = v ?? false),
-          title: const Text(
-            'I agree to how my lab results are used, as described here and in '
+          title: Text(
+            'I agree to how my $what are used, as described here and in '
             'the Privacy Policy (section 5).',
           ),
         ),
@@ -273,7 +282,10 @@ class _ConsentSheetState extends ConsumerState<ConsentSheet>
       action: saveButton(
         label: 'Turn on',
         _agree && _adult
-            ? () => submit(actions.grantConsent, validate: false)
+            ? () => submit(
+                vitals ? actions.grantVitals : actions.grantConsent,
+                validate: false,
+              )
             : null,
       ),
     );
@@ -288,6 +300,16 @@ const labConsentPoints = [
   'Only you can see them. They are not sent to our AI provider, never sold '
       'and never used for ads, insurance, credit or jobs.',
   'Turn it off any time: we erase all your lab results straight away.',
+];
+
+/// What the vitals consent sheet promises. Must match privacy.blade.php section 5.
+const vitalsConsentPoints = [
+  'We read them from Apple Health or Health Connect, only after you allow '
+      'it there too. We never write to them.',
+  "We show the raw values only. This isn't a diagnosis or medical advice.",
+  'Only you can see them. They are not sent to our AI provider, never sold '
+      'and never used for ads, insurance, credit or jobs.',
+  'Turn it off any time: we erase all your vitals straight away.',
 ];
 
 /// Add or edit one lab result.

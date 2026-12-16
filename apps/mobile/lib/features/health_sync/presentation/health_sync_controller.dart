@@ -19,6 +19,7 @@ class HealthSyncState {
     this.syncing = false,
     this.lastSync,
     this.error,
+    this.vitals = false,
   });
 
   /// Null until checked.
@@ -27,6 +28,9 @@ class HealthSyncState {
   final bool syncing;
   final DateTime? lastSync;
   final String? error;
+
+  /// Vitals consent is on for this phone: they are read and uploaded too.
+  final bool vitals;
 
   bool get canConnect =>
       availability != null &&
@@ -40,12 +44,14 @@ class HealthSyncState {
     DateTime? lastSync,
     String? error,
     bool clearError = false,
+    bool? vitals,
   }) => HealthSyncState(
     availability: availability ?? this.availability,
     connected: connected ?? this.connected,
     syncing: syncing ?? this.syncing,
     lastSync: lastSync ?? this.lastSync,
     error: clearError ? null : (error ?? this.error),
+    vitals: vitals ?? this.vitals,
   );
 }
 
@@ -79,7 +85,7 @@ class HealthSyncController extends Notifier<HealthSyncState> {
       if (mark.connected && availability == HealthAvailability.available) {
         // Android can tell us if the user revoked access in Settings.
         if (await _source.hasAccess() == false) {
-          mark = HealthSyncMark(connected: false, lastSync: mark.lastSync);
+          mark = mark.copyWith(connected: false);
           await _store.write(userId, mark);
         }
       }
@@ -89,6 +95,7 @@ class HealthSyncController extends Notifier<HealthSyncState> {
         connected:
             mark.connected && availability == HealthAvailability.available,
         lastSync: mark.lastSync,
+        vitals: mark.vitals,
       );
       if (state.connected) await sync();
     } on Object catch (e) {
@@ -118,7 +125,11 @@ class HealthSyncController extends Notifier<HealthSyncState> {
     }
     await _store.write(
       userId,
-      HealthSyncMark(connected: true, lastSync: state.lastSync),
+      HealthSyncMark(
+        connected: true,
+        lastSync: state.lastSync,
+        vitals: state.vitals,
+      ),
     );
     state = state.copyWith(connected: true, clearError: true);
     await sync(force: true);
@@ -128,6 +139,27 @@ class HealthSyncController extends Notifier<HealthSyncState> {
   Future<void> onResume() async {
     if (!state.connected) return _start();
     await sync();
+  }
+
+  /// After the user gives vitals consent: ask the OS for the vitals types,
+  /// remember it on this phone, then read them now if Health is connected.
+  Future<void> enableVitals() async {
+    final userId = _userId;
+    if (userId == null) return;
+    if (state.connected) await _source.requestVitalsAccess();
+    state = state.copyWith(vitals: true);
+    final mark = await _store.read(userId);
+    await _store.write(userId, mark.copyWith(vitals: true));
+    if (state.connected) await sync(force: true);
+  }
+
+  /// After the user withdraws vitals consent: stop reading them.
+  Future<void> disableVitals() async {
+    final userId = _userId;
+    if (userId == null) return;
+    state = state.copyWith(vitals: false);
+    final mark = await _store.read(userId);
+    await _store.write(userId, mark.copyWith(vitals: false));
   }
 
   Future<void> sync({bool force = false}) async {
@@ -155,10 +187,11 @@ class HealthSyncController extends Notifier<HealthSyncState> {
       if (workouts.isNotEmpty) await repo.workouts(source, workouts);
       if (sleep.isNotEmpty) await repo.sleep(source, sleep);
       if (body.isNotEmpty) await repo.body(source, body);
+      if (state.vitals) await _syncVitals(userId, w.from, w.to);
 
       await _store.write(
         userId,
-        HealthSyncMark(connected: true, lastSync: now),
+        HealthSyncMark(connected: true, lastSync: now, vitals: state.vitals),
       );
       if (!ref.mounted || userId != _userId) return;
       state = state.copyWith(syncing: false, lastSync: now);
@@ -174,6 +207,21 @@ class HealthSyncController extends Notifier<HealthSyncState> {
           error: "Couldn't read ${_source.displayName}. Pull to retry.",
         );
       }
+    }
+  }
+
+  /// Vitals ride along with every sync while consent is on. A 403 means it
+  /// was turned off (maybe on another phone): stop reading them, quietly.
+  Future<void> _syncVitals(int userId, DateTime from, DateTime to) async {
+    final readings = await _source.vitals(from, to);
+    if (readings.isEmpty) return;
+    try {
+      await ref
+          .read(healthSyncRepositoryProvider)
+          .vitals(_source.source, readings);
+    } on ServerException catch (e) {
+      if (e.statusCode != 403) rethrow;
+      state = state.copyWith(vitals: false);
     }
   }
 }

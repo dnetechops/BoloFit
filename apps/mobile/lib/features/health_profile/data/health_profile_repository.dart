@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/api/api_client.dart';
 import '../domain/food_sources.dart';
 import '../domain/health_profile.dart';
+import '../domain/vitals.dart';
 
 /// Weight history, lab results and the consent lab results need.
 class HealthProfileRepository {
@@ -24,18 +25,30 @@ class HealthProfileRepository {
         as Map<String, dynamic>,
   );
 
-  Future<HealthConsent> consent() async => HealthConsent.fromJson(
-    (await _api.getJson('/health-profile/consent'))['data']
-        as Map<String, dynamic>,
-  );
+  /// [purpose]: `lab_results` or `vitals` (each has its own consent).
+  Future<HealthConsent> consent({String purpose = 'lab_results'}) async =>
+      HealthConsent.fromJson(
+        (await _api.getJson(
+              '/health-profile/consent',
+              query: {'purpose': purpose},
+            ))['data']
+            as Map<String, dynamic>,
+      );
 
-  Future<void> grantConsent() => _api.postJson(
+  Future<void> grantConsent({String purpose = 'lab_results'}) => _api.postJson(
     '/health-profile/consent',
-    data: {'accept': true, 'adult': true},
+    data: {'accept': true, 'adult': true, 'purpose': purpose},
   );
 
-  /// Erases every lab result on the server.
-  Future<void> withdrawConsent() => _api.deleteJson('/health-profile/consent');
+  /// Erases every lab result (or vital reading) on the server.
+  Future<void> withdrawConsent({String purpose = 'lab_results'}) =>
+      _api.deleteJson('/health-profile/consent', data: {'purpose': purpose});
+
+  /// Newest first, last [days] days. 403 without vitals consent.
+  Future<List<VitalReading>> vitals({int days = 90}) async => [
+    for (final j in _list(await _api.getJson('/vitals', query: {'days': days})))
+      VitalReading.fromJson(j),
+  ];
 
   /// Newest first.
   Future<List<LabResult>> labResults() async => [

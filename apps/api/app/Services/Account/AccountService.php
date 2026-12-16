@@ -6,6 +6,7 @@ use App\Models\BodyMeasurement;
 use App\Models\HealthConsent;
 use App\Models\LabResult;
 use App\Models\User;
+use App\Models\VitalReading;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
@@ -32,6 +33,7 @@ class AccountService
             'voice_logs' => $user->voiceLogs()->orderByDesc('created_at')->orderByDesc('id')->get(),
             'body_measurements' => BodyMeasurement::where('user_id', $user->id)->orderByDesc('measured_on')->orderBy('kind')->get(),
             'lab_results' => LabResult::where('user_id', $user->id)->orderByDesc('taken_on')->orderByDesc('id')->get(),
+            'vital_readings' => VitalReading::where('user_id', $user->id)->orderByDesc('measured_at')->get(),
             'health_consents' => HealthConsent::where('user_id', $user->id)->orderByDesc('granted_at')->get(),
         ];
     }

@@ -47,6 +47,16 @@ class HealthSyncRepository {
     (r) => r.toJson(),
   );
 
+  /// 403 health_consent_required when vitals consent is off.
+  Future<void> vitals(HealthSourceId source, List<VitalSample> rows) => _send(
+    '/health-sync/vitals',
+    'readings',
+    source,
+    rows,
+    500,
+    (r) => r.toJson(),
+  );
+
   Future<void> _send<T>(
     String path,
     String key,
