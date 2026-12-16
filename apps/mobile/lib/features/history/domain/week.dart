@@ -32,6 +32,8 @@ class Week {
         steps: n('steps'),
         sleepHours: n('sleep_hours'),
         exerciseMin: n('exercise_min'),
+        distanceKm: n('distance_km'),
+        restingHr: n('resting_hr'),
       ),
       nutrients: nutrientAverages(j['nutrient_averages']),
     );
@@ -68,6 +70,8 @@ class WeekDay {
     this.sleepHours,
     this.steps,
     this.activeKcal,
+    this.distanceKm,
+    this.restingHr,
   });
 
   factory WeekDay.fromJson(Map<String, dynamic> j) => WeekDay(
@@ -81,6 +85,8 @@ class WeekDay {
     sleepHours: (j['sleep_hours'] as num?)?.toDouble(),
     steps: (j['steps'] as num?)?.toInt(),
     activeKcal: (j['active_kcal'] as num?)?.toInt(),
+    distanceKm: (j['distance_km'] as num?)?.toDouble(),
+    restingHr: (j['resting_hr'] as num?)?.toInt(),
   );
 
   final String date;
@@ -93,6 +99,8 @@ class WeekDay {
   final double? sleepHours;
   final int? steps;
   final int? activeKcal;
+  final double? distanceKm;
+  final int? restingHr;
 
   bool get hasData =>
       meals > 0 ||
@@ -109,6 +117,8 @@ class WeekAverages {
     this.steps,
     this.sleepHours,
     this.exerciseMin,
+    this.distanceKm,
+    this.restingHr,
   });
 
   final double? kcalIn;
@@ -116,6 +126,8 @@ class WeekAverages {
   final double? steps;
   final double? sleepHours;
   final double? exerciseMin;
+  final double? distanceKm;
+  final double? restingHr;
 }
 
 const _days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];

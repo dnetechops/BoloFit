@@ -5,22 +5,123 @@ library;
 /// `healthkit` or `health_connect` (HealthSource in openapi.yaml).
 typedef HealthSourceId = String;
 
-/// Steps and active energy for one LOCAL calendar day.
+/// What the phone recorded for one LOCAL calendar day. Every number is
+/// optional: a phone without a watch has no heart data, and the user can deny
+/// any single permission.
 class DailyMetric {
-  const DailyMetric({required this.day, this.steps, this.activeKcal});
+  const DailyMetric({
+    required this.day,
+    this.steps,
+    this.activeKcal,
+    this.distanceKm,
+    this.floors,
+    this.restingHr,
+    this.avgHr,
+    this.hrvMs,
+  });
 
   /// Local midnight of the day.
   final DateTime day;
   final int? steps;
   final double? activeKcal;
+  final double? distanceKm;
+  final int? floors;
+
+  /// Beats per minute.
+  final int? restingHr;
+  final int? avgHr;
+
+  /// SDNN on iOS, RMSSD on Android (the API knows which from the source).
+  final double? hrvMs;
+
+  bool get isEmpty =>
+      steps == null &&
+      activeKcal == null &&
+      distanceKm == null &&
+      floors == null &&
+      restingHr == null &&
+      avgHr == null &&
+      hrvMs == null;
 
   Map<String, dynamic> toJson() => {
     'day': formatDay(day),
     'steps': steps,
-    'active_kcal': activeKcal == null
-        ? null
-        : double.parse(activeKcal!.toStringAsFixed(1)),
+    'active_kcal': _round(activeKcal, 1),
+    'distance_km': _round(distanceKm, 2),
+    'floors': floors,
+    'resting_hr': restingHr,
+    'avg_hr': avgHr,
+    'hrv_ms': _round(hrvMs, 1),
   };
+}
+
+double? _round(double? v, int digits) =>
+    v == null ? null : double.parse(v.toStringAsFixed(digits));
+
+/// One timestamped number (a heart-rate reading, a floor count, a weighing).
+class NumericSample {
+  const NumericSample(this.at, this.value);
+
+  final DateTime at;
+  final double value;
+}
+
+enum DayAgg { sum, average, last }
+
+/// Groups samples by LOCAL day: total, mean or the day's last reading.
+Map<DateTime, double> aggregateByDay(List<NumericSample> samples, DayAgg agg) {
+  final byDay = <DateTime, List<NumericSample>>{};
+  for (final s in samples) {
+    byDay.putIfAbsent(startOfDay(s.at.toLocal()), () => []).add(s);
+  }
+  return {
+    for (final e in byDay.entries)
+      e.key: switch (agg) {
+        DayAgg.sum => e.value.fold(0.0, (t, s) => t + s.value),
+        DayAgg.average =>
+          e.value.fold(0.0, (t, s) => t + s.value) / e.value.length,
+        DayAgg.last =>
+          e.value.reduce((a, b) => b.at.isBefore(a.at) ? a : b).value,
+      },
+  };
+}
+
+/// A smart scale's readings for one local day (the day's last of each).
+class BodyDay {
+  const BodyDay({required this.day, this.weightKg, this.bodyFatPct});
+
+  final DateTime day;
+  final double? weightKg;
+  final double? bodyFatPct;
+
+  Map<String, dynamic> toJson() => {
+    'day': formatDay(day),
+    'weight_kg': _round(weightKg, 2),
+    'body_fat_pct': _round(bodyFatPct, 1),
+  };
+}
+
+/// Raw weighings -> one row per day. Body fat may arrive as a fraction (0.22,
+/// HealthKit) or a percent (22, Health Connect): always sent as a percent.
+List<BodyDay> dailyBody({
+  required List<NumericSample> weightKg,
+  required List<NumericSample> bodyFat,
+}) {
+  final w = aggregateByDay(weightKg, DayAgg.last);
+  final f = aggregateByDay(bodyFat, DayAgg.last);
+  final days = {...w.keys, ...f.keys}.toList()..sort();
+  return [
+    for (final d in days)
+      BodyDay(
+        day: d,
+        weightKg: w[d],
+        bodyFatPct: switch (f[d]) {
+          null => null,
+          final v when v <= 1 => v * 100,
+          final v => v,
+        },
+      ),
+  ];
 }
 
 class WorkoutRecord {

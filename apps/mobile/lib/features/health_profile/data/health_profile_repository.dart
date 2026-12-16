@@ -52,11 +52,18 @@ class HealthProfileRepository {
   Future<void> deleteLab(int id) => _api.deleteJson('/lab-results/$id');
 
   /// Oldest first.
-  Future<List<BodyMeasurement>> weights({int days = 365}) async => [
+  Future<List<BodyMeasurement>> weights({int days = 365}) =>
+      _measurements('weight', days);
+
+  /// Only from a smart scale, via Health sync.
+  Future<List<BodyMeasurement>> bodyFat({int days = 365}) =>
+      _measurements('body_fat', days);
+
+  Future<List<BodyMeasurement>> _measurements(String kind, int days) async => [
     for (final j in _list(
       await _api.getJson(
         '/body-measurements',
-        query: {'kind': 'weight', 'days': days},
+        query: {'kind': kind, 'days': days},
       ),
     ))
       BodyMeasurement.fromJson(j),

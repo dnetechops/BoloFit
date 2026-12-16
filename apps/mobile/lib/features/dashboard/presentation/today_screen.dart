@@ -238,6 +238,10 @@ class _DashboardView extends StatelessWidget {
             );
           },
         ),
+        if (!d.heart.isEmpty) ...[
+          const SizedBox(height: 8),
+          _HeartCard(d.heart),
+        ],
         if (d.kcalIncomplete)
           Padding(
             padding: const EdgeInsets.only(top: 8),
@@ -363,6 +367,75 @@ class _DashboardView extends StatelessWidget {
     );
   }
 }
+
+/// Distance, floors and heart numbers from Health. Raw values, no ranges or
+/// advice: BoloFit is not a medical device.
+class _HeartCard extends StatelessWidget {
+  const _HeartCard(this.h);
+
+  final HeartActivity h;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final items = heartActivityLabels(h);
+    return Card(
+      key: const Key('today-heart'),
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Activity & heart', style: theme.textTheme.titleSmall),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 16,
+              runSpacing: 8,
+              children: [
+                for (final (icon, text) in items)
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(icon, size: 18, color: theme.colorScheme.primary),
+                      const SizedBox(width: 6),
+                      Text(text),
+                    ],
+                  ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'From your phone or watch. For your information only, '
+              'not medical advice.',
+              style: theme.textTheme.bodySmall,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// "4.8 km", "7 floors", "58 bpm resting", "74 bpm average", "41 ms HRV (SDNN)".
+List<(IconData, String)> heartActivityLabels(HeartActivity h) => [
+  if (h.distanceKm != null)
+    (Icons.straighten, '${formatNumber(h.distanceKm!)} km'),
+  if (h.floors != null)
+    (
+      Icons.stairs_outlined,
+      '${h.floors} ${h.floors == 1 ? 'floor' : 'floors'}',
+    ),
+  if (h.restingHr != null)
+    (Icons.favorite_border, '${h.restingHr} bpm resting'),
+  if (h.avgHr != null) (Icons.monitor_heart_outlined, '${h.avgHr} bpm average'),
+  if (h.hrvMs != null)
+    (
+      Icons.timeline,
+      '${h.hrvMs!.round()} ms HRV'
+          '${h.hrvMethod == null ? '' : ' (${h.hrvMethod!.toUpperCase()})'}',
+    ),
+];
 
 class _Tile extends StatelessWidget {
   const _Tile({

@@ -167,6 +167,17 @@ class _WeekView extends StatelessWidget {
                       Icons.fitness_center,
                       avg(a.exerciseMin, (v) => '${formatNumber(v)} min'),
                     ),
+                    // Only with a watch / Health data: no empty chips otherwise.
+                    if (a.distanceKm != null)
+                      _Stat(
+                        Icons.straighten,
+                        '${formatNumber(a.distanceKm!)} km',
+                      ),
+                    if (a.restingHr != null)
+                      _Stat(
+                        Icons.favorite_border,
+                        '${a.restingHr!.round()} bpm resting',
+                      ),
                   ],
                 ),
               ],
@@ -213,6 +224,7 @@ String daySummaryLine(WeekDay d) {
     if (d.exerciseMin > 0) '${d.exerciseMin} min',
     if (d.sleepHours != null) '${formatNumber(d.sleepHours!)} h sleep',
     if (d.steps != null) '${formatThousands(d.steps!)} steps',
+    if (d.distanceKm != null) '${formatNumber(d.distanceKm!)} km',
   ];
   return parts.isEmpty ? 'Nothing logged' : parts.join(' · ');
 }

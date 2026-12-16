@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Health App API
-  version: 0.16.0
+  version: 0.17.0
 servers:
   - url: http://localhost:8000/api/v1
 security:
@@ -265,6 +265,9 @@ components:
               sleep_hours: { type: [number, "null"] }
               steps: { type: [integer, "null"] }
               active_kcal: { type: [integer, "null"] }
+              distance_km: { type: [number, "null"], description: Added in 0.17.0 }
+              resting_hr: { type: [integer, "null"], description: Added in 0.17.0 }
+              hrv_ms: { type: [number, "null"], description: "Added in 0.17.0. See Dashboard.hrv_method" }
         averages:
           type: object
           properties:
@@ -273,6 +276,8 @@ components:
             steps: { type: [number, "null"] }
             sleep_hours: { type: [number, "null"] }
             exercise_min: { type: [number, "null"] }
+            distance_km: { type: [number, "null"], description: Added in 0.17.0 }
+            resting_hr: { type: [number, "null"], description: Added in 0.17.0 }
     Schedule:
       type: object
       description: >
@@ -320,6 +325,17 @@ components:
         steps: { type: [integer, "null"] }
         step_goal: { type: integer }
         active_kcal: { type: [number, "null"] }
+        distance_km: { type: [number, "null"], description: "Walking + running distance (0.17.0). Counts take the larger source" }
+        floors: { type: [integer, "null"], description: Floors climbed (0.17.0) }
+        resting_hr: { type: [integer, "null"], description: "Resting heart rate, bpm (0.17.0). Heart numbers come from the busiest source, never mixed" }
+        avg_hr: { type: [integer, "null"], description: "Average heart rate over the day, bpm (0.17.0)" }
+        hrv_ms:
+          type: [number, "null"]
+          description: Heart rate variability in ms (0.17.0). Raw value only, no ranges (not a medical device)
+        hrv_method:
+          type: [string, "null"]
+          enum: [sdnn, rmssd, null]
+          description: "HealthKit measures SDNN, Health Connect RMSSD: the two are not comparable"
         kcal_in: { type: number }
         kcal_incomplete: { type: boolean, description: Some food had no calorie data }
         water_ml: { type: integer }
@@ -384,7 +400,11 @@ components:
               source: { type: string }
               steps: { type: [integer, "null"] }
               active_kcal: { type: [number, "null"] }
+              distance_km: { type: [number, "null"] }
+              floors: { type: [integer, "null"] }
               resting_hr: { type: [integer, "null"] }
+              avg_hr: { type: [integer, "null"] }
+              hrv_ms: { type: [number, "null"] }
         voice_logs:
           type: array
           items:
@@ -493,13 +513,15 @@ components:
             source: { type: string, enum: [manual, scan] }
     BodyMeasurement:
       type: object
-      description: One value per kind per local day, always metric (added in 0.10.0).
+      description: >
+        One value per kind per local day, always metric (added in 0.10.0). body_fat (%) only comes from a
+        smart scale through POST /health-sync/body (0.17.0); source is then healthkit or health_connect.
       required: [id, kind, value, unit, measured_on, source]
       properties:
         id: { type: integer }
-        kind: { type: string, enum: [weight, waist] }
+        kind: { type: string, enum: [weight, waist, body_fat] }
         value: { type: number }
-        unit: { type: string, enum: [kg, cm] }
+        unit: { type: string, enum: [kg, cm, "%"] }
         measured_on: { type: string, format: date }
         source: { type: string }
   responses:
@@ -938,7 +960,7 @@ paths:
     get:
       summary: My weight or waist history, oldest first
       parameters:
-        - { name: kind, in: query, required: false, schema: { type: string, enum: [weight, waist], default: weight } }
+        - { name: kind, in: query, required: false, schema: { type: string, enum: [weight, waist, body_fat], default: weight } }
         - { name: days, in: query, required: false, description: Only the last N days (7-3650), schema: { type: integer } }
       responses:
         "200":
@@ -1205,7 +1227,11 @@ paths:
                       day: { type: string, format: date, description: "Local calendar day on the phone; unique in the batch" }
                       steps: { type: [integer, "null"], minimum: 0 }
                       active_kcal: { type: [number, "null"], minimum: 0 }
-                      resting_hr: { type: [integer, "null"] }
+                      distance_km: { type: [number, "null"], minimum: 0, maximum: 1000 }
+                      floors: { type: [integer, "null"], minimum: 0, maximum: 5000 }
+                      resting_hr: { type: [integer, "null"], minimum: 20, maximum: 250 }
+                      avg_hr: { type: [integer, "null"], minimum: 20, maximum: 250 }
+                      hrv_ms: { type: [number, "null"], minimum: 1, maximum: 500, description: "SDNN (healthkit) or RMSSD (health_connect)" }
       responses:
         "200":
           description: Batch applied (idempotent)
@@ -1273,6 +1299,41 @@ paths:
                       started_at: { type: string, format: date-time }
                       ended_at: { type: string, format: date-time, description: "After started_at, ≤ 24 h" }
                       hours: { type: [number, "null"], description: "Time asleep (excludes awake). Defaults to the span; capped at it" }
+      responses:
+        "200":
+          description: Batch applied (idempotent)
+          content:
+            application/json:
+              schema: { type: object, properties: { data: { $ref: "#/components/schemas/HealthSyncResult" } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+        "429": { description: Too many batches (60/min per user) }
+  /health-sync/body:
+    post:
+      summary: Upsert a smart scale's weight and body fat (key = user + kind + day); a value typed in the app that day wins
+      description: >
+        Added in 0.17.0. Rows land in the body-measurement history; the newest weight also updates the profile.
+        A synced value never replaces one the user entered by hand that day. received counts values, not rows.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [source, measurements]
+              properties:
+                source: { $ref: "#/components/schemas/HealthSource" }
+                measurements:
+                  type: array
+                  minItems: 1
+                  maxItems: 62
+                  items:
+                    type: object
+                    required: [day]
+                    properties:
+                      day: { type: string, format: date, description: "Local calendar day; unique in the batch" }
+                      weight_kg: { type: [number, "null"], minimum: 20, maximum: 400, description: The day's last reading }
+                      body_fat_pct: { type: [number, "null"], minimum: 2, maximum: 75, description: "Percent (22.5), not a fraction" }
       responses:
         "200":
           description: Batch applied (idempotent)

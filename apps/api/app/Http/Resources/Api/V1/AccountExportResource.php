@@ -30,7 +30,11 @@ class AccountExportResource extends JsonResource
                 'source' => $m->source,
                 'steps' => $m->steps === null ? null : (int) $m->steps,
                 'active_kcal' => $m->active_kcal === null ? null : (float) $m->active_kcal,
+                'distance_km' => $m->distance_km === null ? null : (float) $m->distance_km,
+                'floors' => $m->floors === null ? null : (int) $m->floors,
                 'resting_hr' => $m->resting_hr === null ? null : (int) $m->resting_hr,
+                'avg_hr' => $m->avg_hr === null ? null : (int) $m->avg_hr,
+                'hrv_ms' => $m->hrv_ms === null ? null : (float) $m->hrv_ms,
             ])->values(),
             'voice_logs' => $d['voice_logs']->map(fn ($v) => [
                 'id' => $v->id,

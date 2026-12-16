@@ -11,7 +11,7 @@ class ListBodyMeasurementsRequest extends AuthenticatedRequest
     public function rules(): array
     {
         return [
-            'kind' => ['sometimes', Rule::in(BodyMeasurementService::KINDS)],
+            'kind' => ['sometimes', Rule::in(BodyMeasurementService::ALL_KINDS)],
             'days' => ['sometimes', 'integer', 'between:7,3650'],
         ];
     }

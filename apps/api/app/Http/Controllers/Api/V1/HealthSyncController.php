@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\V1\SyncBodyRequest;
 use App\Http\Requests\Api\V1\SyncDailyMetricsRequest;
 use App\Http\Requests\Api\V1\SyncSleepRequest;
 use App\Http\Requests\Api\V1\SyncWorkoutsRequest;
@@ -27,5 +28,10 @@ class HealthSyncController extends Controller
     public function sleep(SyncSleepRequest $r): HealthSyncResultResource
     {
         return HealthSyncResultResource::make($this->sync->sleep($r->user(), $r->validated('source'), $r->rows()));
+    }
+
+    public function body(SyncBodyRequest $r): HealthSyncResultResource
+    {
+        return HealthSyncResultResource::make($this->sync->body($r->user(), $r->validated('source'), $r->rows()));
     }
 }

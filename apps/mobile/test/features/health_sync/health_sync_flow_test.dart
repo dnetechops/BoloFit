@@ -27,7 +27,8 @@ void main() {
       ..on('GET /me', 200, {'data': user})
       ..on('POST /health-sync/daily-metrics', 200, ok)
       ..on('POST /health-sync/workouts', 200, ok)
-      ..on('POST /health-sync/sleep', 200, ok);
+      ..on('POST /health-sync/sleep', 200, ok)
+      ..on('POST /health-sync/body', 200, ok);
     storage = MemorySessionStorage(token: '1|abc', userJson: jsonEncode(user));
     final today = startOfDay(DateTime.now());
     health = FakeHealthSource()
@@ -101,6 +102,38 @@ void main() {
       health.windows.single.$1,
       startOfDay(DateTime.now()).subtract(const Duration(days: 6)),
     );
+  });
+
+  testWidgets('heart numbers and a scale reading upload with the rest', (
+    tester,
+  ) async {
+    final today = startOfDay(DateTime.now());
+    health
+      ..metrics = [
+        DailyMetric(day: today, steps: 5400, restingHr: 58, hrvMs: 41.26),
+      ]
+      ..bodyDays = [BodyDay(day: today, weightKg: 71.24, bodyFatPct: 22.5)];
+    store.marks[userId] = const HealthSyncMark(connected: true);
+    await boot(tester);
+
+    final m =
+        (api.lastBody('POST /health-sync/daily-metrics')['metrics'] as List)
+                .single
+            as Map;
+    expect(m['resting_hr'], 58);
+    expect(m['hrv_ms'], 41.3);
+    final body = api.lastBody('POST /health-sync/body');
+    expect(body['source'], 'healthkit');
+    expect(body['measurements'], [
+      {'day': formatDay(today), 'weight_kg': 71.24, 'body_fat_pct': 22.5},
+    ]);
+  });
+
+  testWidgets('no scale: no body upload', (tester) async {
+    store.marks[userId] = const HealthSyncMark(connected: true);
+    await boot(tester);
+    expect(api.calls('POST /health-sync/daily-metrics'), hasLength(1));
+    expect(api.calls('POST /health-sync/body'), isEmpty);
   });
 
   testWidgets('already connected: syncs on open without asking', (

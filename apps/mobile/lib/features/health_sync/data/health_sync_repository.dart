@@ -38,6 +38,15 @@ class HealthSyncRepository {
     (r) => r.toJson(),
   );
 
+  Future<void> body(HealthSourceId source, List<BodyDay> rows) => _send(
+    '/health-sync/body',
+    'measurements',
+    source,
+    rows,
+    62,
+    (r) => r.toJson(),
+  );
+
   Future<void> _send<T>(
     String path,
     String key,

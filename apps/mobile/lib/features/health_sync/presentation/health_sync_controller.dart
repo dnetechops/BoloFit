@@ -149,10 +149,12 @@ class HealthSyncController extends Notifier<HealthSyncState> {
       final sleep = mergeSleep(await _source.sleep(w.from, w.to))
           .where((s) => !s.end.isBefore(w.from))
           .toList();
+      final body = await _source.body(w.from, w.to);
 
       if (metrics.isNotEmpty) await repo.dailyMetrics(source, metrics);
       if (workouts.isNotEmpty) await repo.workouts(source, workouts);
       if (sleep.isNotEmpty) await repo.sleep(source, sleep);
+      if (body.isNotEmpty) await repo.body(source, body);
 
       await _store.write(
         userId,

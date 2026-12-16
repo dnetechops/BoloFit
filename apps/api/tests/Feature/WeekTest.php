@@ -21,7 +21,7 @@ it('returns an empty week without errors', function () {
         ->assertJsonPath('data.days.*.future', [false, false, true, true, true, true, true])
         ->assertJsonPath('data.days.0.steps', null)
         ->assertJsonPath('data.days.0.sleep_hours', null)
-        ->assertJsonPath('data.averages', ['kcal_in' => null, 'water_ml' => null, 'steps' => null, 'sleep_hours' => null, 'exercise_min' => null]);
+        ->assertJsonPath('data.averages', ['kcal_in' => null, 'water_ml' => null, 'steps' => null, 'sleep_hours' => null, 'exercise_min' => null, 'distance_km' => null, 'resting_hr' => null]);
 });
 
 it('buckets entries by local day and averages only days with data', function () {

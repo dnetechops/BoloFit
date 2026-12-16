@@ -22,7 +22,9 @@ class BodyMeasurementResource extends JsonResource
             'id' => $m->id,
             'kind' => $m->kind,
             'value' => $m->value,
-            'unit' => $m->kind === 'weight' ? 'kg' : 'cm',
+            'unit' => match ($m->kind) {
+                'weight' => 'kg', 'body_fat' => '%', default => 'cm'
+            },
             'measured_on' => $m->measured_on->toDateString(),
             'source' => $m->source,
         ];

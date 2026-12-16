@@ -39,7 +39,7 @@
 <ul>
     <li>Turns what you say or type into meals, exercise, water, sleep and reminder entries using AI. It can get things wrong, so check the card before you confirm.</li>
     <li>Calories come from our food database. Foods we don't know are marked incomplete, never guessed, so totals may be incomplete.</li>
-    <li>If you allow it, reads activity and sleep from Apple Health or Health Connect.</li>
+    <li>If you allow it, reads activity, heart, body (weight, body fat) and sleep data from Apple Health or Health Connect.</li>
     <li>Keeps your weight history and, only if you turn them on, lab results you type in. You are responsible for entering them correctly; check them against your report.</li>
     <li>Reminders are fired by your phone. Delivery depends on your device's settings, battery saving and notification permissions, and may be late or missed.</li>
 </ul>

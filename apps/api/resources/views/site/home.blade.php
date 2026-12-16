@@ -273,7 +273,7 @@
             </article>
             <article class="tile t-sync">
                 <h3>Your watch, already connected</h3>
-                <p>Steps, active energy, sleep and workouts from Apple Health or Health Connect. Apple Watch, Garmin, Samsung, Fitbit and more.</p>
+                <p>Steps, distance, heart rate, sleep, workouts and smart-scale weight from Apple Health or Health Connect. Apple Watch, Garmin, Samsung, Fitbit and more.</p>
                 <div class="viz rings">
                     <div class="ring">
                         <svg width="108" height="108" viewBox="0 0 108 108"><circle cx="54" cy="54" r="46" fill="none" stroke="var(--surface-2)" stroke-width="12"/><circle cx="54" cy="54" r="46" fill="none" stroke="url(#rg)" stroke-width="12" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="52"/><defs><linearGradient id="rg"><stop offset="0" stop-color="#22C58B"/><stop offset="1" stop-color="#0A7F58"/></linearGradient></defs></svg>

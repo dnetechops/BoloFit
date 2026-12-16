@@ -3,6 +3,7 @@
 namespace App\Services\HealthSync;
 
 use App\Models\User;
+use App\Services\HealthProfile\BodyMeasurementService;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
@@ -11,12 +12,15 @@ use Illuminate\Support\Facades\DB;
  * batch is idempotent: rows are matched on a natural key and updated in place,
  * so retries and overlapping windows never create duplicates.
  *
- * Keys: daily metrics (user, day, source); workouts and sleep (user, source, external_id).
+ * Keys: daily metrics (user, day, source); workouts and sleep (user, source, external_id);
+ * body (user, kind, day), shared with what the user types in the app.
  * Times arrive as ISO 8601 with an offset and are stored in UTC.
  */
 class HealthSyncService
 {
     public const SOURCES = ['healthkit', 'health_connect'];
+
+    public function __construct(private BodyMeasurementService $body) {}
 
     /** @return array{received:int, created:int, updated:int} */
     public function dailyMetrics(User $user, string $source, array $rows): array
@@ -30,7 +34,11 @@ class HealthSyncService
             $metric->fill([
                 'steps' => $r['steps'] ?? null,
                 'active_kcal' => $r['active_kcal'] ?? null,
+                'distance_km' => $r['distance_km'] ?? null,
+                'floors' => $r['floors'] ?? null,
                 'resting_hr' => $r['resting_hr'] ?? null,
+                'avg_hr' => $r['avg_hr'] ?? null,
+                'hrv_ms' => $r['hrv_ms'] ?? null,
             ])->save();
 
             return $metric->wasRecentlyCreated;
@@ -79,6 +87,31 @@ class HealthSyncService
 
             return $entry->wasRecentlyCreated;
         });
+    }
+
+    /**
+     * Weight (kg) and body fat (%) from a scale, one reading per local day (the phone sends
+     * the day's last). A value the user typed in the app that day wins: it is never replaced.
+     *
+     * @return array{received:int, created:int, updated:int}
+     */
+    public function body(User $user, string $source, array $rows): array
+    {
+        $received = 0;
+        $created = 0;
+        $this->each($rows, function (array $r) use ($user, $source, &$received, &$created) {
+            foreach (['weight' => 'weight_kg', 'body_fat' => 'body_fat_pct'] as $kind => $field) {
+                if (($r[$field] ?? null) === null) {
+                    continue;
+                }
+                $received++;
+                $created += $this->body->recordSynced($user, $kind, (float) $r[$field], $r['day'], $source) ? 1 : 0;
+            }
+
+            return false;
+        });
+
+        return ['received' => $received, 'created' => $created, 'updated' => $received - $created];
     }
 
     /** @param  callable(array): bool  $save  returns true when it created a row */

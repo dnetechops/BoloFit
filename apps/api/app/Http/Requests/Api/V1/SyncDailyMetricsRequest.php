@@ -22,7 +22,11 @@ class SyncDailyMetricsRequest extends HealthSyncRequest
                 'before_or_equal:'.now()->addDay()->toDateString()],
             'steps' => ['nullable', 'integer', 'min:0', 'max:200000'],
             'active_kcal' => ['nullable', 'numeric', 'min:0', 'max:20000'],
+            'distance_km' => ['nullable', 'numeric', 'min:0', 'max:1000'],
+            'floors' => ['nullable', 'integer', 'min:0', 'max:5000'],
             'resting_hr' => ['nullable', 'integer', 'min:20', 'max:250'],
+            'avg_hr' => ['nullable', 'integer', 'min:20', 'max:250'],
+            'hrv_ms' => ['nullable', 'numeric', 'min:1', 'max:500'],
         ];
     }
 }

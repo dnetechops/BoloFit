@@ -43,7 +43,7 @@ class WeekService
             $key = $d->toDateString();
             $m = $meals->get($key, collect());
             $night = DashboardService::pickNight($sleep->get($key, collect()));
-            $dm = $metrics->get($key, collect());
+            $dm = DashboardService::mergeMetrics($metrics->get($key, collect()));
 
             return [
                 'date' => $key,
@@ -54,8 +54,11 @@ class WeekService
                 'water_ml' => (int) $water->get($key, collect())->sum('ml'),
                 'exercise_min' => (float) $exercises->get($key, collect())->sum(fn ($x) => (float) $x->duration_min),
                 'sleep_hours' => $night->isEmpty() ? null : round((float) $night->sum(fn ($x) => (float) $x->hours), 2),
-                'steps' => $dm->max('steps') === null ? null : (int) $dm->max('steps'),
-                'active_kcal' => $dm->max('active_kcal') === null ? null : round((float) $dm->max('active_kcal')),
+                'steps' => $dm['steps'],
+                'active_kcal' => $dm['active_kcal'] === null ? null : round($dm['active_kcal']),
+                'distance_km' => $dm['distance_km'],
+                'resting_hr' => $dm['resting_hr'],
+                'hrv_ms' => $dm['hrv_ms'],
             ];
         });
 
@@ -87,6 +90,8 @@ class WeekService
             'steps' => $avg('steps', fn ($d) => $d['steps'] !== null),
             'sleep_hours' => $avg('sleep_hours', fn ($d) => $d['sleep_hours'] !== null),
             'exercise_min' => $avg('exercise_min', fn ($d) => $d['exercise_min'] > 0),
+            'distance_km' => $avg('distance_km', fn ($d) => $d['distance_km'] !== null),
+            'resting_hr' => $avg('resting_hr', fn ($d) => $d['resting_hr'] !== null),
         ];
     }
 

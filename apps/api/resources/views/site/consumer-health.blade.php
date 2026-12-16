@@ -11,7 +11,7 @@
 <ul>
     <li>Meals and calories, exercise, water and sleep you log, and the text of what you said or typed to log them.</li>
     <li>Height, weight, date of birth and sex in your profile, and your weight and waist history.</li>
-    <li>Steps, active energy, sleep and workouts, if you connect Apple Health or Health Connect.</li>
+    <li>Steps, active energy, distance, floors, heart rate, resting heart rate, heart rate variability, weight, body fat, sleep and workouts, if you connect Apple Health or Health Connect.</li>
     <li>Lab results you add after giving separate consent: the test, value, unit, date, the lab's printed range, the lab name and your notes.</li>
 </ul>
 

@@ -140,3 +140,71 @@ it('requires a token for health sync', function () {
         ->postJson('/api/v1/health-sync/daily-metrics', hsMetrics([['day' => '2026-12-15']]))
         ->assertUnauthorized();
 });
+
+it('stores distance, floors and heart numbers; dashboard and week merge sources without mixing HRV', function () {
+    $this->postJson('/api/v1/health-sync/daily-metrics', hsMetrics([
+        ['day' => '2026-12-15', 'steps' => 6400, 'distance_km' => 4.82, 'floors' => 7, 'resting_hr' => 58, 'avg_hr' => 74, 'hrv_ms' => 41.3],
+    ]))->assertOk();
+    // A second source with fewer steps and its own heart numbers: counts take the max, heart stays with the busiest source.
+    $this->postJson('/api/v1/health-sync/daily-metrics', hsMetrics([
+        ['day' => '2026-12-15', 'steps' => 3000, 'distance_km' => 5.1, 'floors' => 2, 'resting_hr' => 61, 'hrv_ms' => 22],
+    ], 'health_connect'))->assertOk();
+
+    $this->getJson('/api/v1/dashboard/today')->assertOk()
+        ->assertJsonPath('data.distance_km', 5.1)
+        ->assertJsonPath('data.floors', 7)
+        ->assertJsonPath('data.resting_hr', 58)
+        ->assertJsonPath('data.avg_hr', 74)
+        ->assertJsonPath('data.hrv_ms', 41.3)
+        ->assertJsonPath('data.hrv_method', 'sdnn');
+
+    $week = $this->getJson('/api/v1/weeks/2026-12-15')->assertOk();
+    $day = collect($week->json('data.days'))->firstWhere('date', '2026-12-15');
+    expect($day['resting_hr'])->toBe(58)->and($day['distance_km'])->toEqual(5.1)
+        ->and($week->json('data.averages.resting_hr'))->toEqual(58);
+});
+
+it('leaves the new fields null for a phone without a watch', function () {
+    $this->postJson('/api/v1/health-sync/daily-metrics', hsMetrics([['day' => '2026-12-15', 'steps' => 100]], 'health_connect'))->assertOk();
+
+    $this->getJson('/api/v1/dashboard/today')->assertOk()
+        ->assertJsonPath('data.resting_hr', null)->assertJsonPath('data.hrv_ms', null)
+        ->assertJsonPath('data.hrv_method', null)->assertJsonPath('data.distance_km', null);
+});
+
+it('syncs scale weight and body fat into the history; a typed weight that day wins', function () {
+    $body = fn (array $rows) => ['source' => 'health_connect', 'measurements' => $rows];
+
+    $this->postJson('/api/v1/health-sync/body', $body([
+        ['day' => '2026-12-14', 'weight_kg' => 71.42, 'body_fat_pct' => 22.5],
+        ['day' => '2026-12-15', 'weight_kg' => 71.1],
+    ]))->assertOk()->assertExactJson(['data' => ['received' => 3, 'created' => 3, 'updated' => 0]]);
+    // Same batch again: updates, no duplicates.
+    $this->postJson('/api/v1/health-sync/body', $body([['day' => '2026-12-15', 'weight_kg' => 70.9]]))
+        ->assertOk()->assertJsonPath('data.updated', 1);
+
+    expect((float) $this->user->fresh()->weight_kg)->toBe(70.9);
+    $this->getJson('/api/v1/body-measurements?kind=body_fat')->assertOk()
+        ->assertJsonPath('data.0.value', 22.5)->assertJsonPath('data.0.unit', '%')
+        ->assertJsonPath('data.0.source', 'health_connect');
+
+    // The user types a weight for the 15th; the scale's next sync must not replace it.
+    $this->postJson('/api/v1/body-measurements', ['kind' => 'weight', 'value' => 72, 'measured_on' => '2026-12-15'])->assertSuccessful();
+    $this->postJson('/api/v1/health-sync/body', $body([['day' => '2026-12-15', 'weight_kg' => 69.0]]))->assertOk();
+    $w = $this->getJson('/api/v1/body-measurements?kind=weight')->json('data');
+    expect(collect($w)->firstWhere('measured_on', '2026-12-15'))->toMatchArray(['value' => 72, 'source' => 'manual']);
+});
+
+it('validates body sync rows', function (array $row, string $field) {
+    $this->postJson('/api/v1/health-sync/body', ['source' => 'healthkit', 'measurements' => [$row]])
+        ->assertUnprocessable()->assertJsonValidationErrors("measurements.0.$field");
+})->with([
+    'weight too low' => [['day' => '2026-12-15', 'weight_kg' => 5], 'weight_kg'],
+    'body fat as a fraction' => [['day' => '2026-12-15', 'body_fat_pct' => 0.22], 'body_fat_pct'],
+    'future day' => [['day' => '2026-12-30', 'weight_kg' => 70], 'day'],
+]);
+
+it('rejects impossible heart numbers', function () {
+    $this->postJson('/api/v1/health-sync/daily-metrics', hsMetrics([['day' => '2026-12-15', 'avg_hr' => 400]]))
+        ->assertUnprocessable()->assertJsonValidationErrors('metrics.0.avg_hr');
+});
