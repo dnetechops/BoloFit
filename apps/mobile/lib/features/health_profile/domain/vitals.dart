@@ -83,3 +83,42 @@ String vitalWhen(VitalReading r) {
   if (r.kind == 'spo2' || r.kind == 'resp_rate') return '$day · daily average';
   return '$day, ${l.hour.toString().padLeft(2, '0')}:${l.minute.toString().padLeft(2, '0')}';
 }
+
+/// Average, lowest and highest over a period: plain arithmetic on what was
+/// recorded, never compared with any range.
+typedef VitalStats = ({double avg, double min, double max});
+
+/// [second]: blood pressure's diastolic instead of the main value.
+VitalStats? vitalStats(List<VitalReading> readings, {bool second = false}) {
+  final v = [for (final r in readings) ?(second ? r.value2 : r.value)];
+  if (v.isEmpty) return null;
+  return (
+    avg: v.reduce((a, b) => a + b) / v.length,
+    min: v.reduce((a, b) => a < b ? a : b),
+    max: v.reduce((a, b) => a > b ? a : b),
+  );
+}
+
+/// A number in the kind's own unit and precision, without the unit.
+String vitalNumber(String kind, double v, GlucoseUnit glucose) =>
+    switch (kind) {
+      'bp' => '${v.round()}',
+      'glucose' when glucose == GlucoseUnit.mmolL =>
+        (v / 18.016).toStringAsFixed(1),
+      'glucose' => '${v.round()}',
+      'body_temp' => v.toStringAsFixed(1),
+      _ => fmt1(v),
+    };
+
+/// The unit as shown (glucose follows the region).
+String vitalUnit(String kind, GlucoseUnit glucose) => switch (kind) {
+  'bp' => 'mmHg',
+  'glucose' => glucose == GlucoseUnit.mmolL ? 'mmol/L' : 'mg/dL',
+  'spo2' => '%',
+  'resp_rate' => 'breaths/min',
+  'body_temp' => '°C',
+  _ => '',
+};
+
+/// The periods the history screen offers, in days.
+const vitalPeriods = [30, 90, 365];

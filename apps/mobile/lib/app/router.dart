@@ -6,6 +6,7 @@ import '../core/auth/session_controller.dart';
 import '../features/dashboard/presentation/today_screen.dart';
 import '../features/health_profile/presentation/health_profile_screen.dart';
 import '../features/health_profile/presentation/lab_marker_screen.dart';
+import '../features/health_profile/presentation/vital_screen.dart';
 import '../features/health_profile/domain/report_parser.dart';
 import '../features/health_profile/presentation/scan_report.dart';
 import '../features/history/presentation/day_screen.dart';
@@ -130,6 +131,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                     path: 'health',
                     builder: (_, _) => const HealthProfileScreen(),
                     routes: [
+                      GoRoute(
+                        path: 'vital/:kind',
+                        builder: (_, state) =>
+                            VitalScreen(kind: state.pathParameters['kind']!),
+                      ),
                       GoRoute(
                         path: 'lab/:marker',
                         builder: (_, state) => LabMarkerScreen(

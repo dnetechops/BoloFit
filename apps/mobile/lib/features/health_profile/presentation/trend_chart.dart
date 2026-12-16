@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
-/// A small line chart: dated points, optional shaded band (a lab's range).
+/// A small line chart: dated points, optional shaded band (a lab's range),
+/// optional second line on the same scale (blood pressure's diastolic).
 /// No axes: the screen prints the numbers next to it.
 class TrendChart extends StatelessWidget {
   const TrendChart({
     required this.points,
+    this.points2 = const [],
     this.bandLow,
     this.bandHigh,
     this.height = 120,
@@ -12,6 +14,7 @@ class TrendChart extends StatelessWidget {
   });
 
   final List<(DateTime, double)> points;
+  final List<(DateTime, double)> points2;
   final double? bandLow;
   final double? bandHigh;
   final double height;
@@ -25,6 +28,8 @@ class TrendChart extends StatelessWidget {
       child: CustomPaint(
         painter: _TrendPainter(
           points: points,
+          points2: points2,
+          line2: scheme.tertiary,
           bandLow: bandLow,
           bandHigh: bandHigh,
           line: scheme.primary,
@@ -39,6 +44,8 @@ class TrendChart extends StatelessWidget {
 class _TrendPainter extends CustomPainter {
   _TrendPainter({
     required this.points,
+    required this.points2,
+    required this.line2,
     required this.bandLow,
     required this.bandHigh,
     required this.line,
@@ -47,6 +54,8 @@ class _TrendPainter extends CustomPainter {
   });
 
   final List<(DateTime, double)> points;
+  final List<(DateTime, double)> points2;
+  final Color line2;
   final double? bandLow;
   final double? bandHigh;
   final Color line;
@@ -64,7 +73,9 @@ class _TrendPainter extends CustomPainter {
 
     // Scale to the data. A range edge joins the scale only when it is near the
     // data, so a wide lab range (30–100) doesn't flatten the line.
-    final data = [for (final p in points) p.$2];
+    final data = [
+      for (final p in [...points, ...points2]) p.$2,
+    ];
     var lo = data.reduce((a, b) => a < b ? a : b);
     var hi = data.reduce((a, b) => a > b ? a : b);
     final span = (hi - lo) == 0 ? hi.abs() * 0.2 + 1 : hi - lo;
@@ -101,28 +112,35 @@ class _TrendPainter extends CustomPainter {
       }
     }
 
-    final path = Path();
-    for (var i = 0; i < points.length; i++) {
-      final o = Offset(x(points[i].$1), y(points[i].$2));
-      i == 0 ? path.moveTo(o.dx, o.dy) : path.lineTo(o.dx, o.dy);
+    void series(List<(DateTime, double)> pts, Color color) {
+      if (pts.isEmpty) return;
+      final path = Path();
+      for (var i = 0; i < pts.length; i++) {
+        final o = Offset(x(pts[i].$1), y(pts[i].$2));
+        i == 0 ? path.moveTo(o.dx, o.dy) : path.lineTo(o.dx, o.dy);
+      }
+      canvas.drawPath(
+        path,
+        Paint()
+          ..color = color
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.5
+          ..strokeJoin = StrokeJoin.round,
+      );
+      final dot = Paint()..color = color;
+      for (final p in pts) {
+        canvas.drawCircle(Offset(x(p.$1), y(p.$2)), 3.5, dot);
+      }
     }
-    canvas.drawPath(
-      path,
-      Paint()
-        ..color = line
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.5
-        ..strokeJoin = StrokeJoin.round,
-    );
-    final dot = Paint()..color = line;
-    for (final p in points) {
-      canvas.drawCircle(Offset(x(p.$1), y(p.$2)), 3.5, dot);
-    }
+
+    series(points2, line2);
+    series(points, line);
   }
 
   @override
   bool shouldRepaint(_TrendPainter old) =>
       old.points != points ||
+      old.points2 != points2 ||
       old.bandLow != bandLow ||
       old.bandHigh != bandHigh;
 }

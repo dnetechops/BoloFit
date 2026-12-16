@@ -56,6 +56,14 @@ final vitalsProvider = FutureProvider.autoDispose<List<VitalReading>>(
   (ref) => ref.watch(healthProfileRepositoryProvider).vitals(),
 );
 
+/// One kind over a period, newest first (the history screen).
+final vitalHistoryProvider = FutureProvider.autoDispose
+    .family<List<VitalReading>, (String, int)>(
+      (ref, k) => ref
+          .watch(healthProfileRepositoryProvider)
+          .vitals(kind: k.$1, days: k.$2),
+    );
+
 final glucoseUnitProvider = Provider<GlucoseUnit>(
   (ref) =>
       GlucoseUnit.forCountry(PlatformDispatcher.instance.locale.countryCode),
