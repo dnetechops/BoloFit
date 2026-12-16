@@ -1,3 +1,5 @@
+import '../../dashboard/domain/nutrients.dart';
+
 /// Daily totals for one Monday-Sunday week (`Week` in openapi.yaml).
 class Week {
   const Week({
@@ -8,6 +10,7 @@ class Week {
     required this.stepGoal,
     required this.days,
     required this.averages,
+    this.nutrients = const [],
   });
 
   factory Week.fromJson(Map<String, dynamic> j) {
@@ -30,6 +33,7 @@ class Week {
         sleepHours: n('sleep_hours'),
         exerciseMin: n('exercise_min'),
       ),
+      nutrients: nutrientAverages(j['nutrient_averages']),
     );
   }
 
@@ -41,6 +45,9 @@ class Week {
   final int stepGoal;
   final List<WeekDay> days;
   final WeekAverages averages;
+
+  /// Vitamins and minerals, average per day with meals.
+  final List<NutrientAverage> nutrients;
 
   /// Tallest kcal bar, so the chart scales to the week.
   double get maxKcal =>

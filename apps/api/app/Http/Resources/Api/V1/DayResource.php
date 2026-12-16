@@ -25,6 +25,7 @@ class DayResource extends JsonResource
                 'exercise_min' => $d['exercise_min'],
                 'sleep_hours' => $d['sleep_hours'],
             ],
+            'nutrients' => $d['nutrients'],
             'meals' => $d['meals']->map(fn ($m) => MealEntryResource::shape($m, $tz))->values(),
             'exercises' => $d['exercises']->map(fn ($e) => ExerciseEntryResource::shape($e, $tz))->values(),
             'water' => $d['water']->map(fn ($w) => WaterEntryResource::shape($w, $tz))->values(),

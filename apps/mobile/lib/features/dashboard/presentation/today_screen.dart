@@ -12,6 +12,7 @@ import '../domain/dashboard.dart';
 import '../domain/day_summary.dart';
 import 'api_health_controller.dart';
 import 'entry_editors.dart';
+import 'nutrients_card.dart';
 import 'today_controller.dart';
 
 /// Today tab: steps and sleep from the phone, plus what was logged by voice/text.
@@ -329,6 +330,13 @@ class _DashboardView extends StatelessWidget {
               ),
             ),
         ],
+        if (d.nutrients.any((n) => n.foodsTotal > 0))
+          NutrientsCard(
+            key: const Key('today-nutrients'),
+            title: 'Vitamins & minerals today',
+            rows: [for (final n in d.nutrients) (n.name, n.label)],
+            partial: d.nutrients.any((n) => n.foodsCounted < n.foodsTotal),
+          ),
         if (d.exercises.isNotEmpty) ...[
           const SizedBox(height: 16),
           Text('Exercise', style: theme.textTheme.titleMedium),

@@ -159,6 +159,7 @@ Map<String, dynamic> dashboardJson({
   Map<String, dynamic>? nextReminder,
   String? healthSyncedAt,
   List<Map<String, dynamic>> water = const [],
+  List<Map<String, dynamic>> nutrients = const [],
 }) => {
   'date': '2026-12-15',
   'timezone': 'Asia/Kolkata',
@@ -175,6 +176,24 @@ Map<String, dynamic> dashboardJson({
   'next_reminder': nextReminder,
   'health_synced_at': healthSyncedAt,
   'water': water,
+  'nutrients': nutrients,
+};
+
+/// One `NutrientTotals` row.
+Map<String, dynamic> nutrientJson(
+  String key,
+  String name,
+  String unit,
+  num amount, {
+  int counted = 1,
+  int total = 1,
+}) => {
+  'key': key,
+  'name': name,
+  'unit': unit,
+  'amount': amount,
+  'foods_counted': counted,
+  'foods_total': total,
 };
 
 /// Stands in for HealthKit / Health Connect. Records reads; returns canned data.
@@ -375,6 +394,7 @@ Map<String, dynamic> weekJson({
   bool isCurrent = true,
   Map<int, Map<String, dynamic>> days = const {},
   Map<String, dynamic>? averages,
+  List<Map<String, dynamic>> nutrientAverages = const [],
 }) {
   final s = DateTime.utc(
     int.parse(start.substring(0, 4)),
@@ -414,5 +434,6 @@ Map<String, dynamic> weekJson({
           'sleep_hours': null,
           'exercise_min': null,
         },
+    'nutrient_averages': nutrientAverages,
   };
 }

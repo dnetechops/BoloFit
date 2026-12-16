@@ -1,4 +1,5 @@
 import 'dashboard.dart';
+import 'nutrients.dart';
 
 /// One local day of confirmed entries (`Day` in openapi.yaml).
 class DaySummary {
@@ -14,6 +15,7 @@ class DaySummary {
     required this.exercises,
     this.water = const [],
     this.sleep = const [],
+    this.nutrients = const [],
   });
 
   factory DaySummary.fromJson(Map<String, dynamic> json) {
@@ -42,6 +44,7 @@ class DaySummary {
         for (final s in json['sleep'] as List? ?? const [])
           LoggedSleep.fromJson(s as Map<String, dynamic>),
       ],
+      nutrients: nutrientTotals(json['nutrients']),
     );
   }
 
@@ -56,6 +59,7 @@ class DaySummary {
   final List<LoggedExercise> exercises;
   final List<LoggedWater> water;
   final List<LoggedSleep> sleep;
+  final List<NutrientTotal> nutrients;
 
   bool get isEmpty =>
       meals.isEmpty && exercises.isEmpty && waterMl == 0 && sleepHours == 0;

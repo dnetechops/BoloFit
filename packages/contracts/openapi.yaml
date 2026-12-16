@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Health App API
-  version: 0.12.0
+  version: 0.13.0
 servers:
   - url: http://localhost:8000/api/v1
 security:
@@ -135,6 +135,7 @@ components:
             water_goal_ml: { type: integer }
             exercise_min: { type: number }
             sleep_hours: { type: number }
+        nutrients: { $ref: '#/components/schemas/NutrientTotals' }
         meals:
           type: array
           items:
@@ -201,6 +202,20 @@ components:
         is_current: { type: boolean, description: True when the week holds today }
         water_goal_ml: { type: integer }
         step_goal: { type: integer }
+        nutrient_averages:
+          type: array
+          description: >-
+            Average per day over the days with meals (amount null if none). incomplete = some food on
+            those days had no value, so the real intake may be higher. Amounts only, never a target.
+          items:
+            type: object
+            required: [key, name, unit, amount, incomplete]
+            properties:
+              key: { type: string, enum: [vitamin_d, vitamin_b12, folate, iron, calcium] }
+              name: { type: string, example: Vitamin D }
+              unit: { type: string, example: µg }
+              amount: { type: [number, "null"], example: 5.57 }
+              incomplete: { type: boolean }
         days:
           type: array
           minItems: 7
@@ -277,6 +292,7 @@ components:
         kcal_incomplete: { type: boolean, description: Some food had no calorie data }
         water_ml: { type: integer }
         water_goal_ml: { type: integer }
+        nutrients: { $ref: '#/components/schemas/NutrientTotals' }
         sleep:
           type: [object, "null"]
           required: [hours, started_at, ended_at, source]
@@ -360,6 +376,22 @@ components:
               policy_version: { type: string }
               granted_at: { type: string, format: date-time }
               withdrawn_at: { type: [string, "null"], format: date-time }
+    NutrientTotals:
+      type: array
+      description: >-
+        Micronutrients in the day's logged foods (USDA FoodData Central values; grams derived from each
+        item's kcal). Only foods with a known value count: foods_counted of foods_total. Amounts only,
+        never a target or advice.
+      items:
+        type: object
+        required: [key, name, unit, amount, foods_counted, foods_total]
+        properties:
+          key: { type: string, enum: [vitamin_d, vitamin_b12, folate, iron, calcium] }
+          name: { type: string, example: Vitamin D }
+          unit: { type: string, example: µg }
+          amount: { type: number, example: 11.14 }
+          foods_counted: { type: integer, example: 1 }
+          foods_total: { type: integer, example: 3 }
     FoodSources:
       type: object
       required: [marker, nutrient, foods, source]
