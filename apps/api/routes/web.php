@@ -51,6 +51,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('foods', [AdminFoods::class, 'store'])->name('foods.store');
         Route::get('foods/{food}/edit', [AdminFoods::class, 'edit'])->name('foods.edit');
         Route::put('foods/{food}', [AdminFoods::class, 'update'])->name('foods.update');
+        Route::post('foods/{food}/aliases', [AdminFoods::class, 'addAlias'])->name('foods.alias');
         Route::get('api', [AdminApi::class, 'show'])->name('api');
         Route::get('api/openapi.yaml', [AdminApi::class, 'spec'])->name('api.spec');
     });

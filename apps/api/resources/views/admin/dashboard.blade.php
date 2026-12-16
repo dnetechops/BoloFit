@@ -31,16 +31,28 @@
 </p>
 
 <h2>Foods people log that have no calories (30 days)</h2>
-<p class="small muted">Only names logged by {{ \App\Services\Admin\AdminStats::MIN_PEOPLE_PER_FOOD }}+ different people. Add them to raise the match rate.</p>
+<p class="small muted">Only names logged by {{ \App\Services\Admin\AdminStats::MIN_PEOPLE_PER_FOOD }}+ different people. Add them to raise the match rate:
+    as an alias when it is another name for a food we have, otherwise as a new food. New logs only; saved meals keep their kcal.</p>
 @if ($unmatched->isEmpty())
     <p class="muted">Nothing yet.</p>
 @else
 <table>
-    <thead><tr><th>Food</th><th class="num">Times</th><th class="num">People</th><th></th></tr></thead>
+    <thead><tr><th>Food</th><th class="num">Times</th><th class="num">People</th><th>Closest food</th><th></th></tr></thead>
     <tbody>
     @foreach ($unmatched as $f)
         <tr><td>{{ $f->name }}</td><td class="num">{{ $f->times }}</td><td class="num">{{ $f->people }}</td>
-            <td><a href="{{ route('admin.foods', ['add' => $f->name]) }}#add">Add calories</a></td></tr>
+            <td>
+                @if ($f->closest)
+                    <form method="post" action="{{ route('admin.foods.alias', $f->closest) }}" class="inline">
+                        @csrf
+                        <input type="hidden" name="alias" value="{{ $f->name }}">
+                        <button type="submit">Add as alias of {{ $f->closest->name }}</button>
+                    </form>
+                @else
+                    <span class="muted">—</span>
+                @endif
+            </td>
+            <td><a href="{{ route('admin.foods', ['add' => $f->name]) }}#add">Add as new food</a></td></tr>
     @endforeach
     </tbody>
 </table>

@@ -5,6 +5,7 @@ use App\Models\User;
 use App\Models\VoiceLog;
 use App\Models\WaitlistSignup;
 use App\Services\VoiceLog\FoodMatcher;
+use Database\Seeders\FoodSeeder;
 use Illuminate\Support\Facades\RateLimiter;
 
 beforeEach(function () {
@@ -102,7 +103,26 @@ it('lists unmatched foods once several people logged them', function () {
     lunchWith($this->user, 'thepla');
 
     $this->actingAs($this->admin, 'web')->get('/admin')->assertOk()
-        ->assertSeeInOrder(['thepla', '3', '2', 'Add calories']);
+        ->assertSeeInOrder(['thepla', '3', '2', 'Add as new food']);
+});
+
+it('offers the closest food and adds an unmatched name as its alias in one click', function () {
+    $this->seed(FoodSeeder::class);
+    $other = User::factory()->create();
+    lunchWith($this->user, 'biriyani');
+    lunchWith($other, 'biriyani');
+
+    $this->actingAs($this->admin, 'web')->get('/admin')->assertOk()
+        ->assertSeeInOrder(['biriyani', 'Add as alias of biryani']);
+
+    $biryani = Food::where('name', 'biryani')->first();
+    $this->post("/admin/foods/{$biryani->id}/aliases", ['alias' => ' Biriyani '])
+        ->assertRedirect('/admin')->assertSessionHas('status', '"biriyani" now matches biryani.');
+    expect($biryani->fresh()->aliases)->toContain('biriyani');
+    expect(app(FoodMatcher::class)->match('biriyani', 1, 'plate')['source'])->toBe('db');
+
+    // A name already taken by any food is refused.
+    $this->post("/admin/foods/{$biryani->id}/aliases", ['alias' => 'dal'])->assertSessionHasErrors('alias');
 });
 
 it('searches users', function () {

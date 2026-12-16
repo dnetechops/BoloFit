@@ -140,4 +140,25 @@ void main() {
     expect(validateSleepHours('30'), 'Between 0.25 and 24 h');
     expect(parseInt('3'), 3);
   });
+
+  test('a suggestion keeps its per-unit kcal through qty edits', () {
+    final item = FoodItemDraft.fromJson({
+      'name': 'biriyani',
+      'qty': 2,
+      'unit': 'plate',
+      'kcal': null,
+      'kcal_source': 'unmatched',
+      'suggestion': {'name': 'biryani', 'kcal': 900},
+    });
+    expect(item.suggestion?.kcalPerQty, 450);
+
+    final accepted = item.withQty(3).acceptSuggestion();
+    expect(accepted.name, 'biryani');
+    expect(accepted.kcal, 1350);
+    expect(accepted.status, KcalStatus.estimated);
+    expect(accepted.suggestion, isNull);
+    expect(accepted.revision, 1);
+    expect(item.withName('pulao').suggestion, isNull);
+    expect(item.withUnit('bowl').suggestion, isNull);
+  });
 }

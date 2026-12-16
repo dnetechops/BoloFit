@@ -180,16 +180,21 @@ class _FoodItemRow extends ConsumerWidget {
             children: [
               Expanded(
                 flex: 5,
-                child: TextFormField(
-                  key: Key('item-name-$k'),
-                  initialValue: item.name,
-                  decoration: const InputDecoration(
-                    labelText: 'Food',
-                    isDense: true,
+                // A new revision (tapped suggestion) rebuilds the field with
+                // the new name; typing keeps the same field.
+                child: KeyedSubtree(
+                  key: ValueKey(item.revision),
+                  child: TextFormField(
+                    key: Key('item-name-$k'),
+                    initialValue: item.name,
+                    decoration: const InputDecoration(
+                      labelText: 'Food',
+                      isDense: true,
+                    ),
+                    autovalidateMode: AutovalidateMode.onUserInteraction,
+                    validator: validateFoodName,
+                    onChanged: (v) => update(item.withName(v)),
                   ),
-                  autovalidateMode: AutovalidateMode.onUserInteraction,
-                  validator: validateFoodName,
-                  onChanged: (v) => update(item.withName(v)),
                 ),
               ),
               const SizedBox(width: 8),
@@ -230,6 +235,16 @@ class _FoodItemRow extends ConsumerWidget {
           ),
           const SizedBox(height: 4),
           KcalBadge(item, key: Key('item-kcal-$k')),
+          if (item.suggestion case final s?)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: ActionChip(
+                key: Key('item-suggest-$k'),
+                avatar: const Icon(Icons.auto_fix_high, size: 18),
+                label: Text('Did you mean ${s.name}?'),
+                onPressed: () => update(item.acceptSuggestion()),
+              ),
+            ),
         ],
       ),
     );

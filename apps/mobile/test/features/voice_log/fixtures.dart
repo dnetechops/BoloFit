@@ -24,6 +24,7 @@ Map<String, dynamic> item(
   String? unit, {
   num? kcal,
   int? foodId,
+  Map<String, dynamic>? suggestion,
 }) => {
   'name': name,
   'qty': qty,
@@ -31,6 +32,7 @@ Map<String, dynamic> item(
   'food_id': foodId,
   'kcal': kcal,
   'kcal_source': kcal == null ? 'unmatched' : 'db',
+  'suggestion': suggestion,
 };
 
 /// POST /voice-logs 200 body.
