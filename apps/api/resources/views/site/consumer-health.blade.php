@@ -22,7 +22,7 @@
 <p>Only to run {{ config('app.name') }} for you: to turn your sentences into log entries, show your day, week and trends, and compare a lab value with the range on your own report. We never use it for advertising, never sell it, and never use it to decide eligibility for insurance, credit, housing or employment. We don't use precise location or geofencing.</p>
 
 <h2 id="consent">4. Consent</h2>
-<p>You consent to the collection described here when you create your account and when you allow each feature (microphone, health data). Lab results need a separate, explicit consent in the app. We will ask again, separately, before sharing consumer health data for any purpose not described here. We do not sell consumer health data; we would need your signed authorization to do so, and we don't ask for it.</p>
+<p>You consent to the collection described here when you create your account and when you allow each feature (microphone, camera, health data). Lab results need a separate, explicit consent in the app. We will ask again, separately, before sharing consumer health data for any purpose not described here. We do not sell consumer health data; we would need your signed authorization to do so, and we don't ask for it.</p>
 
 <h2 id="share">5. Who we share it with</h2>
 <table>

@@ -4,9 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/auth/auth_repository.dart';
 import '../../../core/auth/session_controller.dart';
+import '../../../core/config/clock.dart';
 import '../../voice_log/domain/draft_validators.dart';
 import '../data/health_profile_repository.dart';
+import '../data/report_scanner.dart';
 import '../domain/health_profile.dart';
+import '../domain/report_parser.dart';
 
 /// The lab tests the app knows. Rarely changes: kept for the session.
 final biomarkersProvider = FutureProvider<List<Biomarker>>(
@@ -55,6 +58,7 @@ class LabInput {
     this.refHigh,
     this.labName,
     this.note,
+    this.source = 'manual',
   });
 
   final String marker;
@@ -65,6 +69,9 @@ class LabInput {
   final String? refHigh;
   final String? labName;
   final String? note;
+
+  /// manual | scan (read from a report photo on the phone). Sent on create.
+  final String source;
 
   Map<String, Object?> toJson() {
     String? text(String? s) => (s?.trim().isEmpty ?? true) ? null : s!.trim();
@@ -77,6 +84,7 @@ class LabInput {
       'ref_high': parseNumber(refHigh),
       'lab_name': text(labName),
       'note': text(note),
+      if (source != 'manual') 'source': source,
     };
   }
 }
@@ -108,6 +116,20 @@ class HealthProfileActions {
         ? _repo.addLab(input.toJson())
         : _repo.updateLab(id, input.toJson()));
     _ref.invalidate(labResultsProvider);
+  }
+
+  /// Photo -> on-device OCR -> values to check. Null if the user backed out.
+  /// Throws [ScanUnavailableException] where the phone can't read text.
+  Future<ReportScan?> scanReport(ScanSource source) async {
+    final lines = await _ref.read(reportScannerProvider).scan(source);
+    if (lines == null) return null;
+    final catalog = await _ref.read(biomarkersProvider.future);
+    return parseReport(
+      rowsFromLines(lines),
+      catalog,
+      today: _ref.read(clockProvider)(),
+      monthFirst: PlatformDispatcher.instance.locale.countryCode == 'US',
+    );
   }
 
   Future<void> deleteLab(int id) async {

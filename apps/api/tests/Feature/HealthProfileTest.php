@@ -259,3 +259,15 @@ it('backfills existing profile weights as the first history point', function () 
         ->and($m->measured_on->toDateString())->toBe($this->user->updated_at->toDateString())
         ->and(BodyMeasurement::where('user_id', $other->id)->exists())->toBeFalse();
 });
+
+it('marks results read from a scanned report, and keeps the source on edit', function () {
+    consent();
+    $id = $this->postJson('/api/v1/lab-results', vitD(['source' => 'scan']))->assertCreated()
+        ->assertJsonPath('data.source', 'scan')->json('data.id');
+    $this->postJson('/api/v1/lab-results', vitD(['marker' => 'ferritin', 'unit' => 'ng/mL']))->assertCreated()
+        ->assertJsonPath('data.source', 'manual');
+    $this->postJson('/api/v1/lab-results', vitD(['source' => 'healthkit']))->assertUnprocessable()->assertJsonValidationErrors('source');
+
+    $this->patchJson("/api/v1/lab-results/{$id}", ['value' => 19, 'source' => 'manual'])->assertOk()
+        ->assertJsonPath('data.source', 'scan');
+});

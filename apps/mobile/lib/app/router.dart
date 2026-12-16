@@ -6,6 +6,8 @@ import '../core/auth/session_controller.dart';
 import '../features/dashboard/presentation/today_screen.dart';
 import '../features/health_profile/presentation/health_profile_screen.dart';
 import '../features/health_profile/presentation/lab_marker_screen.dart';
+import '../features/health_profile/domain/report_parser.dart';
+import '../features/health_profile/presentation/scan_report.dart';
 import '../features/history/presentation/day_screen.dart';
 import '../features/history/presentation/week_screen.dart';
 import '../features/onboarding/presentation/login_screen.dart';
@@ -132,6 +134,16 @@ final routerProvider = Provider<GoRouter>((ref) {
                         path: 'lab/:marker',
                         builder: (_, state) => LabMarkerScreen(
                           marker: state.pathParameters['marker']!,
+                        ),
+                      ),
+                      GoRoute(
+                        path: 'scan',
+                        builder: (_, state) => ScanReviewScreen(
+                          // No scan (e.g. restored after the app was killed):
+                          // the empty screen offers to add by hand.
+                          scan:
+                              state.extra as ReportScan? ??
+                              const ReportScan(values: []),
                         ),
                       ),
                     ],

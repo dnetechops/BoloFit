@@ -17,6 +17,8 @@ class StoreLabResultRequest extends AuthenticatedRequest
         $req = $this->partial ? 'sometimes' : 'required';
 
         return [
+            // Create only: "scan" = numbers read from a report photo on the phone (the photo never comes here).
+            ...($this->partial ? [] : ['source' => ['sometimes', Rule::in(['manual', 'scan'])]]),
             'marker' => [$req, 'string', Rule::in(BiomarkerCatalog::keys())],
             'value' => [$req, 'numeric', 'gt:0', 'max:100000'],
             'unit' => [$req, 'string', 'max:16'],
