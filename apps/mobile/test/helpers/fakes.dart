@@ -350,16 +350,32 @@ class FakeReminderScheduler implements ReminderScheduler {
 /// Stands in for the camera + on-device OCR. Returns [lines] (null = the
 /// user backed out); throws [error] when set. Records each source asked for.
 class FakeReportScanner implements ReportScanner {
-  FakeReportScanner({this.lines = const [], this.error});
+  FakeReportScanner({this.lines = const [], this.error, this.password});
 
   List<OcrLine>? lines;
   Object? error;
   final sources = <ScanSource>[];
 
+  /// Set to make the "PDF" locked: asks until this is typed or the user
+  /// cancels, like PDFium does.
+  String? password;
+  final typed = <String>[];
+
   @override
-  Future<List<OcrLine>?> scan(ScanSource source) async {
+  Future<List<OcrLine>?> scan(
+    ScanSource source, {
+    PasswordPrompt? askPassword,
+  }) async {
     sources.add(source);
     if (error case final e?) throw e;
+    if (password != null) {
+      for (var wrong = false; ; wrong = true) {
+        final p = await askPassword?.call(wrong: wrong);
+        if (p == null) return null;
+        typed.add(p);
+        if (p == password) break;
+      }
+    }
     return lines;
   }
 }

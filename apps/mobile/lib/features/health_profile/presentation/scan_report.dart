@@ -13,8 +13,8 @@ import '../domain/report_parser.dart';
 import 'health_profile_controller.dart';
 import 'health_sheets.dart';
 
-/// Lab results -> Scan: camera or photo, read on the phone, then the review
-/// screen. Nothing is saved until the user checks it there.
+/// Lab results -> Scan: camera, photo or PDF, read on the phone, then the
+/// review screen. Nothing is saved until the user checks it there.
 Future<void> startReportScan(BuildContext context, WidgetRef ref) async {
   final source = await showModalBottomSheet<ScanSource>(
     context: context,
@@ -26,7 +26,11 @@ Future<void> startReportScan(BuildContext context, WidgetRef ref) async {
   final messenger = ScaffoldMessenger.of(context);
   final actions = ref.read(healthProfileActionsProvider);
   try {
-    final scan = await actions.scanReport(source);
+    final scan = await actions.scanReport(
+      source,
+      askPassword: ({required bool wrong}) =>
+          askPdfPassword(context, wrong: wrong),
+    );
     if (scan == null || !context.mounted) return;
     final next = await context.push<String>(
       '/profile/health/scan',
@@ -41,8 +45,14 @@ Future<void> startReportScan(BuildContext context, WidgetRef ref) async {
         ),
       ),
     );
+  } on UnreadablePdfException {
+    messenger.showSnackBar(
+      const SnackBar(
+        content: Text("Couldn't open that PDF. Try a photo or screenshot."),
+      ),
+    );
   } on PlatformException {
-    // Camera or photo access refused in Settings.
+    // Camera, photo or file access refused in Settings.
     messenger.showSnackBar(
       const SnackBar(
         content: Text(
@@ -55,6 +65,79 @@ Future<void> startReportScan(BuildContext context, WidgetRef ref) async {
       const SnackBar(content: Text("Couldn't load the list of tests.")),
     );
   }
+}
+
+/// Many labs lock their PDFs (often with a name or date of birth). The
+/// password is only used to open the file on the phone and is never stored.
+Future<String?> askPdfPassword(BuildContext context, {required bool wrong}) =>
+    context.mounted
+    ? showDialog<String>(
+        context: context,
+        builder: (_) => _PasswordDialog(wrong: wrong),
+      )
+    : Future.value();
+
+class _PasswordDialog extends StatefulWidget {
+  const _PasswordDialog({required this.wrong});
+
+  final bool wrong;
+
+  @override
+  State<_PasswordDialog> createState() => _PasswordDialogState();
+}
+
+class _PasswordDialogState extends State<_PasswordDialog> {
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _submit() => Navigator.pop(context, _controller.text);
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: const Text('This PDF has a password'),
+    content: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Your lab usually sends it with the report. It is only used to '
+            'open the file on your phone and is never saved.',
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            key: const Key('pdf-password'),
+            controller: _controller,
+            obscureText: true,
+            autofocus: true,
+            autocorrect: false,
+            enableSuggestions: false,
+            onSubmitted: (_) => _submit(),
+            decoration: InputDecoration(
+              labelText: 'Password',
+              errorText: widget.wrong ? 'Wrong password. Try again.' : null,
+            ),
+          ),
+        ],
+      ),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        child: const Text('Cancel'),
+      ),
+      FilledButton(
+        key: const Key('pdf-password-open'),
+        onPressed: _submit,
+        child: const Text('Open'),
+      ),
+    ],
+  );
 }
 
 class _SourceSheet extends StatelessWidget {
@@ -85,11 +168,18 @@ class _SourceSheet extends StatelessWidget {
           title: const Text('Choose a photo or screenshot'),
           onTap: () => Navigator.pop(context, ScanSource.photos),
         ),
+        ListTile(
+          key: const Key('scan-pdf'),
+          leading: const Icon(Icons.picture_as_pdf_outlined),
+          title: const Text('Choose a PDF report'),
+          subtitle: const Text('From your email, Files or the lab app'),
+          onTap: () => Navigator.pop(context, ScanSource.pdf),
+        ),
         const Padding(
           padding: EdgeInsets.fromLTRB(16, 8, 16, 16),
           child: Text(
-            'Read on your phone. The photo is never uploaded and is deleted '
-            'right after reading. Only the values you save are stored.',
+            'Read on your phone. The photo or PDF is never uploaded and is '
+            'deleted right after reading. Only the values you save are stored.',
             key: Key('scan-privacy'),
           ),
         ),
@@ -456,8 +546,8 @@ class _Empty extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             readText
-                ? "Couldn't find any tests we track in this photo."
-                : "Couldn't read any text in this photo.",
+                ? "Couldn't find any tests we track in this report."
+                : "Couldn't read any text in this report.",
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.titleMedium,
           ),

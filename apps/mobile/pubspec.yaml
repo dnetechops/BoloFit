@@ -51,6 +51,8 @@ dependencies:
   url_launcher: ^6.3.3
   google_mlkit_text_recognition: ^1.0.3
   image_picker: ^1.2.4
+  pdfrx: ^3.7.0
+  file_picker: ^13.6.3
 
 dev_dependencies:
   flutter_test:

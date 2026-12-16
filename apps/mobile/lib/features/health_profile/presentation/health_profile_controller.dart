@@ -79,7 +79,7 @@ class LabInput {
   final String? labName;
   final String? note;
 
-  /// manual | scan (read from a report photo on the phone). Sent on create.
+  /// manual | scan (read from a report photo or PDF on the phone). Sent on create.
   final String source;
 
   Map<String, Object?> toJson() {
@@ -127,10 +127,16 @@ class HealthProfileActions {
     _ref.invalidate(labResultsProvider);
   }
 
-  /// Photo -> on-device OCR -> values to check. Null if the user backed out.
-  /// Throws [ScanUnavailableException] where the phone can't read text.
-  Future<ReportScan?> scanReport(ScanSource source) async {
-    final lines = await _ref.read(reportScannerProvider).scan(source);
+  /// Photo or PDF -> read on the phone -> values to check. Null if the user
+  /// backed out. Throws [ScanUnavailableException] where the phone can't read
+  /// text, [UnreadablePdfException] for a damaged PDF.
+  Future<ReportScan?> scanReport(
+    ScanSource source, {
+    PasswordPrompt? askPassword,
+  }) async {
+    final lines = await _ref
+        .read(reportScannerProvider)
+        .scan(source, askPassword: askPassword);
     if (lines == null) return null;
     final catalog = await _ref.read(biomarkersProvider.future);
     return parseReport(

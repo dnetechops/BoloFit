@@ -40,7 +40,7 @@ const privacyPoints = <(String, String)>[
     'Lab results',
     'Off until you agree. Only you see them, they never go to our AI '
         'provider, and turning them off erases them. Scanned reports are '
-        'read on your phone; the photo is never uploaded.',
+        'read on your phone; the photo or PDF is never uploaded.',
   ),
   (
     'Who processes it',
