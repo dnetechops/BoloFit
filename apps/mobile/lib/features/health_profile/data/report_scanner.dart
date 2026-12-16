@@ -34,6 +34,10 @@ class UnreadablePdfException implements Exception {
 abstract class ReportScanner {
   /// Null when the user backs out (camera, picker or password prompt).
   Future<List<OcrLine>?> scan(ScanSource source, {PasswordPrompt? askPassword});
+
+  /// A PDF the app was handed ("Open with" / Share). Deletes it after reading.
+  /// Null when the user cancels the password prompt.
+  Future<List<OcrLine>?> readPdf(String path, {PasswordPrompt? askPassword});
 }
 
 /// Everything runs on the phone, free, no network:
@@ -85,49 +89,68 @@ class MlKitReportScanner implements ReportScanner {
     );
     final path = picked?.path;
     if (path == null) return null;
-
     try {
-      await pdfrxFlutterInitialize();
-      var asked = 0;
-      final PdfDocument doc;
-      try {
-        doc = await PdfDocument.openFile(
-          path,
-          passwordProvider: () =>
-              askPassword?.call(wrong: asked++ > 0) ?? Future.value(),
-        );
-      } on PdfPasswordException {
-        return null; // The user cancelled the password prompt.
-      } on PdfException {
-        throw const UnreadablePdfException();
-      }
-      try {
-        final pages = doc.pages.take(maxPages).toList();
-        final text = <PdfPageWords>[
-          for (final p in pages)
-            PdfPageWords(p.height, [
-              for (final f in (await p.loadStructuredText()).fragments)
-                PdfWord(
-                  f.text,
-                  f.bounds.left,
-                  f.bounds.top,
-                  f.bounds.right,
-                  f.bounds.bottom,
-                ),
-            ]),
-        ];
-        final lines = linesFromPdf(text);
-        // No text layer: a scanned report saved as PDF. Read it like a photo.
-        return lines.isNotEmpty ? lines : await _ocrPages(pages);
-      } finally {
-        await doc.dispose();
-      }
+      return await _readPdf(path, askPassword);
     } finally {
       // Mobile pickers hand back a copy in the app's cache: delete it.
       if (Platform.isAndroid || Platform.isIOS) {
         await _delete(path);
         await FilePicker.clearTemporaryFiles();
       }
+    }
+  }
+
+  @override
+  Future<List<OcrLine>?> readPdf(
+    String path, {
+    PasswordPrompt? askPassword,
+  }) async {
+    if (kIsWeb) throw const ScanUnavailableException();
+    try {
+      return await _readPdf(path, askPassword);
+    } finally {
+      await _delete(path); // Our own copy of the shared file.
+    }
+  }
+
+  Future<List<OcrLine>?> _readPdf(
+    String path,
+    PasswordPrompt? askPassword,
+  ) async {
+    await pdfrxFlutterInitialize();
+    var asked = 0;
+    final PdfDocument doc;
+    try {
+      doc = await PdfDocument.openFile(
+        path,
+        passwordProvider: () =>
+            askPassword?.call(wrong: asked++ > 0) ?? Future.value(),
+      );
+    } on PdfPasswordException {
+      return null; // The user cancelled the password prompt.
+    } on PdfException {
+      throw const UnreadablePdfException();
+    }
+    try {
+      final pages = doc.pages.take(maxPages).toList();
+      final text = <PdfPageWords>[
+        for (final p in pages)
+          PdfPageWords(p.height, [
+            for (final f in (await p.loadStructuredText()).fragments)
+              PdfWord(
+                f.text,
+                f.bounds.left,
+                f.bounds.top,
+                f.bounds.right,
+                f.bounds.bottom,
+              ),
+          ]),
+      ];
+      final lines = linesFromPdf(text);
+      // No text layer: a scanned report saved as PDF. Read it like a photo.
+      return lines.isNotEmpty ? lines : await _ocrPages(pages);
+    } finally {
+      await doc.dispose();
     }
   }
 

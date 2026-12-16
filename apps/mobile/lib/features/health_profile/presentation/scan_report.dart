@@ -23,13 +23,56 @@ Future<void> startReportScan(BuildContext context, WidgetRef ref) async {
   );
   if (source == null || !context.mounted) return;
 
-  final messenger = ScaffoldMessenger.of(context);
+  await _readAndReview(
+    context,
+    (ask) => ref
+        .read(healthProfileActionsProvider)
+        .scanReport(source, askPassword: ask),
+  );
+}
+
+/// A lab PDF opened in the app from email, WhatsApp or Files. Lab results
+/// need consent first; if the user doesn't give it, the file is deleted
+/// unread.
+Future<void> importReceivedReport(
+  BuildContext context,
+  WidgetRef ref,
+  String path,
+) async {
   final actions = ref.read(healthProfileActionsProvider);
+  final messenger = ScaffoldMessenger.of(context);
+  var granted = false;
   try {
-    final scan = await actions.scanReport(
-      source,
-      askPassword: ({required bool wrong}) =>
-          askPdfPassword(context, wrong: wrong),
+    granted = (await ref.read(healthConsentProvider.future)).granted;
+    if (!granted && context.mounted) {
+      await showConsentSheet(context);
+      granted = (await ref.read(healthConsentProvider.future)).granted;
+    }
+  } on ApiException {
+    granted = false;
+  }
+  if (!granted || !context.mounted) {
+    await actions.discardReportFile(path);
+    messenger.showSnackBar(
+      const SnackBar(content: Text('Turn on lab results to import a report.')),
+    );
+    return;
+  }
+  await _readAndReview(
+    context,
+    (ask) => actions.scanReportFile(path, askPassword: ask),
+  );
+}
+
+/// Reads the report, then opens the check screen. Errors become snackbars.
+Future<void> _readAndReview(
+  BuildContext context,
+  Future<ReportScan?> Function(PasswordPrompt ask) read,
+) async {
+  final messenger = ScaffoldMessenger.of(context);
+  try {
+    final scan = await read(
+      ({required bool wrong}) => askPdfPassword(context, wrong: wrong),
     );
     if (scan == null || !context.mounted) return;
     final next = await context.push<String>(

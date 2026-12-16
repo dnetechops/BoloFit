@@ -78,9 +78,9 @@ plus steps/sleep from Apple Health / Health Connect and schedule reminders.
 - Session: `core/auth/session_controller.dart` owns token + cached user. Any 401 signs out. Router redirects from `SessionState`.
 - Today + Week (`features/history`) edit entries in sheets (`entry_editors.dart`) via `EntryEditController`; every
   write invalidates `todayProvider` + `invalidateHistory(ref)` (also logs, health sync). Synced workouts are read-only.
-- Profile → Health profile (`features/health_profile`): weight (kg/lb by region), labs behind `ConsentSheet`. Scan:
-  photo → ML Kit OCR, or PDF → pdfrx text (`pdf_lines.dart`; OCR if image-only; password asked, never stored), all on
-  the phone, file deleted, never uploaded → pure `report_parser.dart` → user checks every value (`FakeReportScanner`).
+- Profile → Health profile (`features/health_profile`): weight (kg/lb by region), labs behind `ConsentSheet`. Scan: photo
+  → ML Kit, or PDF (picked, or "Open with"/Share via native `incoming_file` channel → `AppShell`) → pdfrx text (`pdf_lines.dart`;
+  OCR if image-only; password never stored); on the phone, file deleted → `report_parser.dart` → user checks every value.
 - Profile → Privacy & data (`features/account`): `privacyPoints` (must match the website), export, delete account.
   Share sheet + browser sit behind `DeviceActions` (fake in `pumpApp`).
 - Log tab: card edits go through `LogController` (`voice_log/presentation`). After a confirm, invalidate

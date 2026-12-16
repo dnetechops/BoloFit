@@ -7,6 +7,7 @@ import '../../../core/auth/session_controller.dart';
 import '../../../core/config/clock.dart';
 import '../../voice_log/domain/draft_validators.dart';
 import '../data/health_profile_repository.dart';
+import '../data/incoming_files.dart';
 import '../data/report_scanner.dart';
 import '../domain/food_sources.dart';
 import '../domain/health_profile.dart';
@@ -137,6 +138,26 @@ class HealthProfileActions {
     final lines = await _ref
         .read(reportScannerProvider)
         .scan(source, askPassword: askPassword);
+    return _parse(lines);
+  }
+
+  /// A PDF opened in the app from elsewhere. The file is deleted after
+  /// reading. Null if the user cancelled the password prompt.
+  Future<ReportScan?> scanReportFile(
+    String path, {
+    PasswordPrompt? askPassword,
+  }) async {
+    final lines = await _ref
+        .read(reportScannerProvider)
+        .readPdf(path, askPassword: askPassword);
+    return _parse(lines);
+  }
+
+  /// Deletes a received PDF the user didn't import.
+  Future<void> discardReportFile(String path) =>
+      _ref.read(incomingFilesProvider).discard(path);
+
+  Future<ReportScan?> _parse(List<OcrLine>? lines) async {
     if (lines == null) return null;
     final catalog = await _ref.read(biomarkersProvider.future);
     return parseReport(
