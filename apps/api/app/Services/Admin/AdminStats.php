@@ -41,6 +41,7 @@ class AdminStats
             'health_connected' => DB::table('daily_metrics')->distinct()->count('user_id'),
             'logs_7d' => $logs->sum(),
             'logs_by_status_7d' => $logs->all(),
+            'repeat_logs_7d' => VoiceLog::where('created_at', '>=', $week)->where('origin', 'repeat')->count(),
             'parse_ok_rate_7d' => $finished === 0 ? null : round(100 * ($finished - ($logs['failed'] ?? 0)) / $finished),
             'meal_items_7d' => $itemCount,
             'food_match_rate_7d' => $itemCount === 0 ? null

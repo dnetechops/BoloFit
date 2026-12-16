@@ -9,6 +9,7 @@ import '../../dashboard/presentation/today_controller.dart';
 import '../../schedule/presentation/schedule_controller.dart';
 import '../data/voice_log_repository.dart';
 import '../data/voice_recorder.dart';
+import '../domain/frequent_meal.dart';
 import '../domain/voice_log_draft.dart';
 import '../../history/presentation/history_controller.dart';
 
@@ -195,6 +196,22 @@ class LogController extends Notifier<LogState> {
     }
   }
 
+  /// A usual-meal chip: a draft from the user's history (no Groq), then the
+  /// normal card.
+  Future<void> useUsual(FrequentMeal meal) async {
+    if (state is! LogComposing) return;
+    state = const LogParsing();
+    try {
+      final tz = await ref.read(deviceTimezoneProvider.future);
+      final draft = await ref
+          .read(voiceLogRepositoryProvider)
+          .draftFromUsual(meal.key, timezone: tz);
+      state = _review(draft);
+    } on ApiException catch (e) {
+      state = LogComposing(error: e.message);
+    }
+  }
+
   void discard() => state = const LogComposing();
 
   void updateEntry(DraftEntry entry) => _edit(
@@ -247,6 +264,7 @@ class LogController extends Notifier<LogState> {
     try {
       await ref.read(voiceLogRepositoryProvider).confirm(s.draft);
       ref.invalidate(todayProvider);
+      ref.invalidate(frequentMealsProvider);
       invalidateHistory(ref);
       if (s.draft.scheduleChanges.any((c) => c.enabled)) {
         // New schedules from voice: reload and re-plan reminders.
