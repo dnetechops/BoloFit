@@ -14,7 +14,11 @@ use Illuminate\Support\Facades\DB;
  */
 class BodyMeasurementService
 {
+    /** What the user can type in the app. */
     public const KINDS = ['weight', 'waist'];
+
+    /** Everything a history can hold: body fat (%) only comes from a smart scale via Health sync. */
+    public const ALL_KINDS = ['weight', 'waist', 'body_fat'];
 
     /** Oldest first, for charts. */
     public function list(User $user, string $kind, ?CarbonImmutable $from = null): Collection
@@ -39,6 +43,29 @@ class BodyMeasurementService
             $this->syncProfile($user, $kind);
 
             return [$m->refresh(), $created];
+        });
+    }
+
+    /**
+     * From Apple Health / Health Connect. Replaces an earlier synced value for that day, never
+     * one the user entered here. Returns true when it created a row.
+     */
+    public function recordSynced(User $user, string $kind, float $value, string $day, string $source): bool
+    {
+        $dayDate = CarbonImmutable::createFromFormat('!Y-m-d', $day);
+
+        return DB::transaction(function () use ($user, $kind, $value, $dayDate, $source) {
+            $m = BodyMeasurement::where('user_id', $user->id)->where('kind', $kind)
+                ->whereDate('measured_on', $dayDate->toDateString())->first();
+            if ($m?->source === 'manual') {
+                return false;
+            }
+            $created = $m === null;
+            $m ??= new BodyMeasurement(['user_id' => $user->id, 'kind' => $kind, 'measured_on' => $dayDate]);
+            $m->fill(['value' => round($value, 2), 'source' => $source])->save();
+            $this->syncProfile($user, $kind);
+
+            return $created;
         });
     }
 

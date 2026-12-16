@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/api/api_exception.dart';
+import '../../dashboard/domain/day_summary.dart' show formatNumber;
 import '../domain/health_profile.dart';
 import 'health_profile_controller.dart';
 import 'health_sheets.dart';
@@ -37,6 +38,7 @@ class HealthProfileScreen extends ConsumerWidget {
       body: RefreshIndicator(
         onRefresh: () async {
           ref.invalidate(weightHistoryProvider);
+          ref.invalidate(bodyFatHistoryProvider);
           ref.invalidate(healthConsentProvider);
           ref.invalidate(labResultsProvider);
         },
@@ -102,6 +104,7 @@ class _WeightCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final history = ref.watch(weightHistoryProvider);
+    final fat = ref.watch(bodyFatHistoryProvider).value ?? const [];
     final unit = ref.watch(weightUnitProvider);
     final theme = Theme.of(context);
 
@@ -154,6 +157,16 @@ class _WeightCard extends ConsumerWidget {
                     key: const Key('weight-change'),
                     style: theme.textTheme.bodySmall,
                   ),
+                  if (fat.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Text(
+                        'Body fat ${formatNumber(fat.last.valueMetric)}% · '
+                        '${longDate(fat.last.measuredOn)}'
+                        '${fat.last.syncedFrom == null ? '' : ' · from ${fat.last.syncedFrom}'}',
+                        key: const Key('body-fat-latest'),
+                      ),
+                    ),
                   const SizedBox(height: 12),
                   TrendChart(
                     points: [
@@ -168,7 +181,11 @@ class _WeightCard extends ConsumerWidget {
                       dense: true,
                       contentPadding: EdgeInsets.zero,
                       title: Text(formatWeight(m.valueMetric, unit)),
-                      subtitle: Text(longDate(m.measuredOn)),
+                      subtitle: Text(
+                        m.syncedFrom == null
+                            ? longDate(m.measuredOn)
+                            : '${longDate(m.measuredOn)} · from ${m.syncedFrom}',
+                      ),
                       trailing: IconButton(
                         key: Key('weight-delete-${m.id}'),
                         tooltip: 'Delete',

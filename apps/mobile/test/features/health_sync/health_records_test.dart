@@ -113,8 +113,30 @@ void main() {
         steps: 812,
         activeKcal: 210.46,
       ).toJson(),
-      {'day': '2026-12-05', 'steps': 812, 'active_kcal': 210.5},
+      {
+        'day': '2026-12-05',
+        'steps': 812,
+        'active_kcal': 210.5,
+        'distance_km': null,
+        'floors': null,
+        'resting_hr': null,
+        'avg_hr': null,
+        'hrv_ms': null,
+      },
     );
+    expect(
+      DailyMetric(
+        day: DateTime(2026, 12, 5),
+        distanceKm: 4.8249,
+        floors: 7,
+        restingHr: 58,
+        avgHr: 74,
+        hrvMs: 41.26,
+      ).toJson(),
+      containsPair('distance_km', 4.82),
+    );
+    expect(DailyMetric(day: DateTime(2026, 12, 5)).isEmpty, isTrue);
+    expect(DailyMetric(day: DateTime(2026, 12, 5), hrvMs: 30).isEmpty, isFalse);
     final w = WorkoutRecord(
       externalId: 'HK-1',
       name: 'Running',
@@ -124,5 +146,43 @@ void main() {
     ).toJson();
     expect(w['distance_km'], 5.2);
     expect(w['started_at'], startsWith('2026-12-15T06:30:00'));
+  });
+
+  test('aggregateByDay: sum, average and the last reading per local day', () {
+    final samples = [
+      NumericSample(DateTime(2026, 12, 14, 9), 3),
+      NumericSample(DateTime(2026, 12, 14, 18), 5),
+      NumericSample(DateTime(2026, 12, 15, 7), 60),
+      NumericSample(DateTime(2026, 12, 15, 6), 56),
+    ];
+    final d14 = DateTime(2026, 12, 14);
+    final d15 = DateTime(2026, 12, 15);
+    expect(aggregateByDay(samples, DayAgg.sum)[d14], 8);
+    expect(aggregateByDay(samples, DayAgg.average)[d15], 58);
+    // "last" is by time, not list order.
+    expect(aggregateByDay(samples, DayAgg.last)[d15], 60);
+    expect(aggregateByDay(const [], DayAgg.sum), isEmpty);
+  });
+
+  test('dailyBody: last weighing per day; body fat always a percent', () {
+    final rows = dailyBody(
+      weightKg: [
+        NumericSample(DateTime(2026, 12, 14, 7), 71.6),
+        NumericSample(DateTime(2026, 12, 14, 21), 71.9),
+        NumericSample(DateTime(2026, 12, 15, 7), 71.2),
+      ],
+      bodyFat: [
+        NumericSample(DateTime(2026, 12, 14, 7), 0.225), // HealthKit fraction
+        NumericSample(DateTime(2026, 12, 16, 7), 22.1), // Health Connect %
+      ],
+    );
+    expect(
+      [for (final r in rows) r.toJson()],
+      [
+        {'day': '2026-12-14', 'weight_kg': 71.9, 'body_fat_pct': 22.5},
+        {'day': '2026-12-15', 'weight_kg': 71.2, 'body_fat_pct': null},
+        {'day': '2026-12-16', 'weight_kg': null, 'body_fat_pct': 22.1},
+      ],
+    );
   });
 }

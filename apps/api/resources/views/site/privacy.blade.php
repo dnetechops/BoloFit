@@ -35,7 +35,7 @@
     <tr><td>Profile (optional)</td><td>Height, weight, date of birth, sex, timezone, water and step goals</td><td>Showing your progress against your goals, in your local day</td></tr>
     <tr><td>Your logs</td><td>Meals and calories, exercise, water, sleep, and the text of what you said or typed</td><td>Your health log and Today screen</td></tr>
     <tr><td>Health profile (optional)</td><td>Weight and waist over time; lab results you add, such as vitamin D, B12, iron, haemoglobin, blood sugar, cholesterol and thyroid values, with the test date, the lab's range, the lab name and your notes</td><td>Showing how your numbers change over time (see section 5). Lab results need your separate consent</td></tr>
-    <tr><td>Health data you allow</td><td>Steps, active energy, sleep sessions, workouts</td><td>Showing your activity next to your logs (see section 4)</td></tr>
+    <tr><td>Health data you allow</td><td>Steps, active energy, distance, floors, heart rate, resting heart rate, heart rate variability, weight and body fat (from a smart scale), sleep sessions, workouts</td><td>Showing your activity next to your logs (see section 4)</td></tr>
     <tr><td>Reminders</td><td>Reminder type, days and times</td><td>Syncing your schedule; the phone fires the notifications</td></tr>
     <tr><td>Waitlist (website)</td><td>Email, which phone you use, which form you used</td><td>Telling you when {{ config('app.name') }} launches (see below)</td></tr>
     <tr><td>Technical</td><td>IP address, device type, app version, error and request logs</td><td>Security, rate limiting and fixing problems</td></tr>
@@ -52,7 +52,7 @@
 </ul>
 
 <h2 id="health">4. Apple Health and Health Connect</h2>
-<p>If you connect them, {{ config('app.name') }} <strong>reads</strong> steps, active energy, sleep and workouts from Apple Health (iPhone) or Health Connect (Android). It never writes to them.</p>
+<p>If you connect them, {{ config('app.name') }} <strong>reads</strong> steps, active energy, distance, floors, heart rate, resting heart rate, heart rate variability, weight, body fat, sleep and workouts from Apple Health (iPhone) or Health Connect (Android). It never writes to them. Heart numbers are shown as raw values only, for your information: {{ config('app.name') }} is not a medical device and gives no ranges or advice.</p>
 <ul>
     <li>We use this data only to show your activity, sleep and calories burned in {{ config('app.name') }}.</li>
     <li>We <strong>never</strong> use it for advertising or marketing, never sell it, and never share it with data brokers or information resellers.</li>

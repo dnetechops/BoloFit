@@ -101,6 +101,7 @@ class BodyMeasurement {
     required this.kind,
     required this.valueMetric,
     required this.measuredOn,
+    this.source = 'manual',
   });
 
   factory BodyMeasurement.fromJson(Map<String, dynamic> j) => BodyMeasurement(
@@ -108,18 +109,29 @@ class BodyMeasurement {
     kind: j['kind'] as String,
     valueMetric: (j['value'] as num).toDouble(),
     measuredOn: j['measured_on'] as String,
+    source: j['source'] as String? ?? 'manual',
   );
 
   final int id;
 
-  /// weight | waist
+  /// weight | waist | body_fat
   final String kind;
 
-  /// kg or cm.
+  /// kg, cm or % (body fat).
   final double valueMetric;
 
   /// YYYY-MM-DD.
   final String measuredOn;
+
+  /// manual, or healthkit / health_connect for a smart scale's reading.
+  final String source;
+
+  /// "Apple Health" / "Health Connect", or null when typed in the app.
+  String? get syncedFrom => switch (source) {
+    'healthkit' => 'Apple Health',
+    'health_connect' => 'Health Connect',
+    _ => null,
+  };
 }
 
 /// kg | lb. Default from the phone's region: lb in the US, kg elsewhere.

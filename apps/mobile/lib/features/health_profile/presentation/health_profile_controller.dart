@@ -38,6 +38,12 @@ final labResultsProvider = FutureProvider.autoDispose<List<LabResult>>(
   retry: (_, _) => null,
 );
 
+/// A smart scale's body fat readings (Health sync), oldest first.
+final bodyFatHistoryProvider =
+    FutureProvider.autoDispose<List<BodyMeasurement>>(
+      (ref) => ref.watch(healthProfileRepositoryProvider).bodyFat(),
+    );
+
 /// The last year of weights, oldest first.
 final weightHistoryProvider = FutureProvider.autoDispose<List<BodyMeasurement>>(
   (ref) => ref.watch(healthProfileRepositoryProvider).weights(),

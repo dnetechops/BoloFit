@@ -42,6 +42,9 @@ abstract class HealthSource {
   Future<List<WorkoutRecord>> workouts(DateTime from, DateTime to);
 
   Future<List<SleepSample>> sleep(DateTime from, DateTime to);
+
+  /// A smart scale's weight and body fat, one row per local day.
+  Future<List<BodyDay>> body(DateTime from, DateTime to);
 }
 
 class UnsupportedHealthSource implements HealthSource {
@@ -66,10 +69,13 @@ class UnsupportedHealthSource implements HealthSource {
       const [];
   @override
   Future<List<SleepSample>> sleep(DateTime from, DateTime to) async => const [];
+  @override
+  Future<List<BodyDay>> body(DateTime from, DateTime to) async => const [];
 }
 
 /// HealthKit (iOS) / Health Connect (Android) via the `health` plugin.
-/// Reads only: steps, active energy, sleep, workouts.
+/// Reads only: activity (steps, energy, distance, floors), heart (resting,
+/// average, HRV), sleep, workouts, and a scale's weight and body fat.
 class PluginHealthSource implements HealthSource {
   PluginHealthSource([Health? health]) : _health = health ?? Health();
 
@@ -95,11 +101,27 @@ class PluginHealthSource implements HealthSource {
         ]
       : const [HealthDataType.SLEEP_SESSION];
 
+  HealthDataType get _distance => _ios
+      ? HealthDataType.DISTANCE_WALKING_RUNNING
+      : HealthDataType.DISTANCE_DELTA;
+
+  /// HealthKit only has SDNN, Health Connect only RMSSD.
+  HealthDataType get _hrv => _ios
+      ? HealthDataType.HEART_RATE_VARIABILITY_SDNN
+      : HealthDataType.HEART_RATE_VARIABILITY_RMSSD;
+
   /// Exactly what we read. Each maps to one Health Connect READ_* permission
-  /// declared in AndroidManifest.xml.
+  /// declared in AndroidManifest.xml (and is listed in Info.plist's purpose).
   List<HealthDataType> get _types => [
     HealthDataType.STEPS,
     HealthDataType.ACTIVE_ENERGY_BURNED,
+    _distance,
+    HealthDataType.FLIGHTS_CLIMBED,
+    HealthDataType.HEART_RATE,
+    HealthDataType.RESTING_HEART_RATE,
+    _hrv,
+    HealthDataType.WEIGHT,
+    HealthDataType.BODY_FAT_PERCENTAGE,
     HealthDataType.WORKOUT,
     ..._sleepTypes,
   ];
@@ -142,31 +164,107 @@ class PluginHealthSource implements HealthSource {
   @override
   Future<List<DailyMetric>> dailyMetrics(DateTime from, DateTime to) async {
     await _ready();
+    // Health Connect has no per-day aggregate for these three: read the raw
+    // records once for the window and group them by day here.
+    final floorsByDay = _ios
+        ? const <DateTime, double>{}
+        : await _byDay(HealthDataType.FLIGHTS_CLIMBED, from, to, DayAgg.sum);
+    final restingByDay = _ios
+        ? const <DateTime, double>{}
+        : await _byDay(
+            HealthDataType.RESTING_HEART_RATE,
+            from,
+            to,
+            DayAgg.average,
+          );
+    final hrvByDay = _ios
+        ? const <DateTime, double>{}
+        : await _byDay(_hrv, from, to, DayAgg.average);
+
     final out = <DailyMetric>[];
     for (final day in daysBetween(from, to)) {
       final next = DateTime(day.year, day.month, day.day + 1);
       final end = next.isAfter(to) ? to : next;
       if (!end.isAfter(day)) continue;
-      final steps = await _orNull(
-        () => _health.getTotalStepsInInterval(day, end),
+      // Interval reads de-duplicate phone + watch on both platforms.
+      Future<double?> over(HealthDataType t) => _interval(t, day, end);
+      final metric = DailyMetric(
+        day: day,
+        steps: await _orNull(() => _health.getTotalStepsInInterval(day, end)),
+        activeKcal: await over(HealthDataType.ACTIVE_ENERGY_BURNED),
+        distanceKm: switch (await over(_distance)) {
+          null => null,
+          final m => m / 1000,
+        },
+        floors:
+            (_ios
+                    ? await over(HealthDataType.FLIGHTS_CLIMBED)
+                    : floorsByDay[day])
+                ?.round(),
+        restingHr:
+            (_ios
+                    ? await over(HealthDataType.RESTING_HEART_RATE)
+                    : restingByDay[day])
+                ?.round(),
+        avgHr: (await over(HealthDataType.HEART_RATE))?.round(),
+        hrvMs: _ios ? await over(_hrv) : hrvByDay[day],
       );
-      final kcal = await _orNull(() async {
-        final points = await _health.getHealthIntervalDataFromTypes(
-          startDate: day,
-          endDate: end,
-          types: const [HealthDataType.ACTIVE_ENERGY_BURNED],
-          interval: end.difference(day).inSeconds,
-        );
-        if (points.isEmpty) return null;
-        return points.fold<double>(
-          0,
-          (sum, p) =>
-              sum + (p.value as NumericHealthValue).numericValue.toDouble(),
-        );
-      });
-      out.add(DailyMetric(day: day, steps: steps, activeKcal: kcal));
+      if (!metric.isEmpty) out.add(metric);
     }
     return out;
+  }
+
+  /// The sum (counts) or average (heart) of [type] over one interval.
+  Future<double?> _interval(
+    HealthDataType type,
+    DateTime start,
+    DateTime end,
+  ) => _orNull(() async {
+    final points = await _health.getHealthIntervalDataFromTypes(
+      startDate: start,
+      endDate: end,
+      types: [type],
+      interval: end.difference(start).inSeconds,
+    );
+    if (points.isEmpty) return null;
+    return points.fold<double>(0, (sum, p) => sum + _num(p));
+  });
+
+  Future<Map<DateTime, double>> _byDay(
+    HealthDataType type,
+    DateTime from,
+    DateTime to,
+    DayAgg agg,
+  ) async => aggregateByDay(await _samples(type, from, to) ?? const [], agg);
+
+  Future<List<NumericSample>?> _samples(
+    HealthDataType type,
+    DateTime from,
+    DateTime to,
+  ) => _orNull(() async {
+    final points = await _health.getHealthDataFromTypes(
+      types: [type],
+      startTime: from,
+      endTime: to,
+    );
+    return [
+      for (final p in _health.removeDuplicates(points))
+        if (p.value is NumericHealthValue) NumericSample(p.dateFrom, _num(p)),
+    ];
+  });
+
+  static double _num(HealthDataPoint p) =>
+      (p.value as NumericHealthValue).numericValue.toDouble();
+
+  @override
+  Future<List<BodyDay>> body(DateTime from, DateTime to) async {
+    await _ready();
+    return dailyBody(
+      weightKg: await _samples(HealthDataType.WEIGHT, from, to) ?? const [],
+      bodyFat:
+          await _samples(HealthDataType.BODY_FAT_PERCENTAGE, from, to) ??
+          const [],
+    );
   }
 
   @override

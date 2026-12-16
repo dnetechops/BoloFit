@@ -64,6 +64,7 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
         Route::post('daily-metrics', [HealthSyncController::class, 'dailyMetrics']);
         Route::post('workouts', [HealthSyncController::class, 'workouts']);
         Route::post('sleep', [HealthSyncController::class, 'sleep']);
+        Route::post('body', [HealthSyncController::class, 'body']);
     });
 
     // Health profile (M10). Weight/waist history needs no extra consent; lab results need the

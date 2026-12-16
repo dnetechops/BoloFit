@@ -19,6 +19,7 @@ class Dashboard {
     required this.healthSyncedAt,
     this.water = const [],
     this.nutrients = const [],
+    this.heart = const HeartActivity(),
   });
 
   factory Dashboard.fromJson(Map<String, dynamic> j) {
@@ -49,6 +50,7 @@ class Dashboard {
           LoggedWater.fromJson(w as Map<String, dynamic>),
       ],
       nutrients: nutrientTotals(j['nutrients']),
+      heart: HeartActivity.fromJson(j),
     );
   }
 
@@ -71,6 +73,9 @@ class Dashboard {
 
   /// Vitamins and minerals in today's meals.
   final List<NutrientTotal> nutrients;
+
+  /// Distance, floors and heart numbers the phone or watch recorded.
+  final HeartActivity heart;
 
   /// Nothing the user logged themselves today (synced steps, sleep and
   /// workouts don't count): nudge them to the mic.
@@ -224,4 +229,42 @@ String ago(DateTime now, DateTime then) {
   if (d.inMinutes < 60) return '${d.inMinutes} min ago';
   if (d.inHours < 24) return '${d.inHours} h ago';
   return d.inDays == 1 ? 'yesterday' : '${d.inDays} days ago';
+}
+
+/// Today's distance, floors and heart numbers from Health (all optional).
+/// Raw values only: no ranges or advice (not a medical device).
+class HeartActivity {
+  const HeartActivity({
+    this.distanceKm,
+    this.floors,
+    this.restingHr,
+    this.avgHr,
+    this.hrvMs,
+    this.hrvMethod,
+  });
+
+  factory HeartActivity.fromJson(Map<String, dynamic> j) => HeartActivity(
+    distanceKm: (j['distance_km'] as num?)?.toDouble(),
+    floors: (j['floors'] as num?)?.toInt(),
+    restingHr: (j['resting_hr'] as num?)?.toInt(),
+    avgHr: (j['avg_hr'] as num?)?.toInt(),
+    hrvMs: (j['hrv_ms'] as num?)?.toDouble(),
+    hrvMethod: j['hrv_method'] as String?,
+  );
+
+  final double? distanceKm;
+  final int? floors;
+  final int? restingHr;
+  final int? avgHr;
+  final double? hrvMs;
+
+  /// `sdnn` (Apple Health) or `rmssd` (Health Connect).
+  final String? hrvMethod;
+
+  bool get isEmpty =>
+      distanceKm == null &&
+      floors == null &&
+      restingHr == null &&
+      avgHr == null &&
+      hrvMs == null;
 }

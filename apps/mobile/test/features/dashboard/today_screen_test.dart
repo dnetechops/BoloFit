@@ -136,4 +136,63 @@ void main() {
     expect(find.byKey(const Key('today-empty')), findsOneWidget);
     expect(find.byKey(const Key('today-next-reminder')), findsNothing);
   });
+
+  testWidgets('Activity & heart card: raw values, HRV method named; hidden '
+      'without a watch', (tester) async {
+    final api = FakeApi()
+      ..on('GET /me', 200, {'data': userJson()})
+      ..on('GET /dashboard/today', 200, {
+        'data': dashboardJson(
+          steps: 6400,
+          heart: {
+            'distance_km': 4.82,
+            'floors': 1,
+            'resting_hr': 58,
+            'avg_hr': 74,
+            'hrv_ms': 41.3,
+            'hrv_method': 'sdnn',
+          },
+        ),
+      });
+    await pumpApp(
+      tester,
+      api: api,
+      storage: MemorySessionStorage(
+        token: '1|abc',
+        userJson: jsonEncode(userJson()),
+      ),
+    );
+
+    final card = find.byKey(const Key('today-heart'));
+    expect(card, findsOneWidget);
+    for (final t in [
+      '4.8 km',
+      '1 floor',
+      '58 bpm resting',
+      '74 bpm average',
+      '41 ms HRV (SDNN)',
+    ]) {
+      expect(
+        find.descendant(of: card, matching: find.text(t)),
+        findsOneWidget,
+        reason: t,
+      );
+    }
+    expect(find.textContaining('not medical advice'), findsOneWidget);
+  });
+
+  testWidgets('no heart or distance data: no card', (tester) async {
+    final api = FakeApi()
+      ..on('GET /me', 200, {'data': userJson()})
+      ..on('GET /dashboard/today', 200, {'data': dashboardJson(steps: 100)});
+    await pumpApp(
+      tester,
+      api: api,
+      storage: MemorySessionStorage(
+        token: '1|abc',
+        userJson: jsonEncode(userJson()),
+      ),
+    );
+    expect(find.byKey(const Key('today-heart')), findsNothing);
+  });
 }

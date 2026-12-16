@@ -161,6 +161,7 @@ Map<String, dynamic> dashboardJson({
   String? healthSyncedAt,
   List<Map<String, dynamic>> water = const [],
   List<Map<String, dynamic>> nutrients = const [],
+  Map<String, dynamic> heart = const {},
 }) => {
   'date': '2026-12-15',
   'timezone': 'Asia/Kolkata',
@@ -178,6 +179,13 @@ Map<String, dynamic> dashboardJson({
   'health_synced_at': healthSyncedAt,
   'water': water,
   'nutrients': nutrients,
+  'distance_km': null,
+  'floors': null,
+  'resting_hr': null,
+  'avg_hr': null,
+  'hrv_ms': null,
+  'hrv_method': null,
+  ...heart,
 };
 
 /// One `NutrientTotals` row.
@@ -212,6 +220,7 @@ class FakeHealthSource implements HealthSource {
   List<DailyMetric> metrics = const [];
   List<WorkoutRecord> workoutRecords = const [];
   List<SleepSample> sleepSamples = const [];
+  List<BodyDay> bodyDays = const [];
   final windows = <(DateTime, DateTime)>[];
 
   @override
@@ -248,6 +257,9 @@ class FakeHealthSource implements HealthSource {
   @override
   Future<List<SleepSample>> sleep(DateTime from, DateTime to) async =>
       sleepSamples;
+
+  @override
+  Future<List<BodyDay>> body(DateTime from, DateTime to) async => bodyDays;
 }
 
 class MemoryHealthSyncStore implements HealthSyncStore {

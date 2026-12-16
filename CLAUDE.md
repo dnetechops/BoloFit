@@ -53,9 +53,9 @@ plus steps/sleep from Apple Health / Health Connect and schedule reminders.
   spelling variants match, near misses only a tap-to-accept `suggestion`). Confirm: `VoiceLogConfirmer` (row lock → once, 409 after) + `DraftReconciler`
   (recomputes kcal server-side, converts local `logged_at` to UTC with `voice_logs.timezone`). Store times in UTC;
   `DayService` converts the user's local day. Seed foods: `db:seed` (`FoodSeeder`, then `UsdaFoodSeeder`).
-- Health sync (`POST /health-sync/{daily-metrics,workouts,sleep}`, `HealthSyncService`): read-only, idempotent upserts.
-  Keys: daily_metrics (user, day, source); workouts → exercise_entries and sleep → sleep_entries on (user, source,
-  external_id). Bind `day` as a Carbon, not a string (SQLite stores text, MySQL DATE). A night counts on the day it ends.
+- Health sync (`POST /health-sync/{daily-metrics,workouts,sleep,body}`, `HealthSyncService`): read-only, idempotent.
+  Keys: daily_metrics (user, day, source); workouts/sleep (user, source, external_id); body → body_measurements (typed
+  wins). Heart: busiest source, never mixed (`mergeMetrics`; HRV SDNN≠RMSSD). Bind `day` as a Carbon. Night = day it ends.
 - Today = `GET /dashboard/today`; Week = `GET /weeks/{date}` (Mon–Sun + averages); both + Day carry `NutrientTotals` (grams
   from item kcal, unknown foods never guessed). Synced sleep wins over voice sleep everywhere (`DashboardService::pickNight`).
 - Edits: `PATCH`/`DELETE /{meals,exercises,water,sleep}/{id}` via `EntryEditor` (`app/Services/Diary`). Meal kcal is
@@ -89,8 +89,8 @@ plus steps/sleep from Apple Health / Health Connect and schedule reminders.
   `todayProvider` update (`planReminders`, pure, ≤60 for iOS's 64) via `ReminderScheduler` (inexact; ask permission only
   when one is turned on; sign-out cancels all). Smart skip (`smart_skip.dart`): repeats start tomorrow, today's are
   one-offs (id x8) dropped once done (meal slot/workout/water). Tests: `FakeReminderScheduler`, clock 23:59 (`pumpApp`).
-- Health: `HealthSource` (`health_sync/data`) wraps the `health` plugin, READ only (steps, active energy, sleep,
-  workouts; Android permissions in the manifest must match). `HealthSyncController` syncs on open, resume (5-min
+- Health: `HealthSource` (`health_sync/data`) wraps the `health` plugin, READ only (activity, heart, weight/body fat,
+  sleep, workouts; manifest + Info.plist must match `_types`). `HealthSyncController` syncs on open, resume (5-min
   throttle) and pull-to-refresh (forced); pure logic (`mergeSleep`, `syncWindow`) lives in `health_sync/domain`.
   Tests get `FakeHealthSource` + `MemoryHealthSyncStore` from `pumpApp`. Today reads `todayProvider` (dashboard).
 - Voice: the mic is behind `VoiceRecorder` (`voice_log/data/voice_recorder.dart`, `record` package: AAC m4a,

@@ -32,8 +32,9 @@ const privacyPoints = <(String, String)>[
   ),
   (
     'Health data',
-    'Read-only: we read steps, sleep and workouts from Apple Health or '
-        'Health Connect and never write to it. Turn it off any time in your '
+    'Read-only: we read activity, heart rate, weight, body fat, sleep and '
+        'workouts from Apple Health or Health Connect and never write to it.'
+        ' Heart numbers are raw values, not medical advice. Turn it off any time in your '
         "phone's settings.",
   ),
   (
