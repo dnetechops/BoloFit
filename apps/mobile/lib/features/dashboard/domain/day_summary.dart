@@ -146,6 +146,7 @@ class LoggedExercise {
     this.source = 'manual',
     this.durationMin,
     this.distanceKm,
+    this.matchedTo,
   });
 
   factory LoggedExercise.fromJson(Map<String, dynamic> j) {
@@ -162,6 +163,7 @@ class LoggedExercise {
       source: j['source'] as String? ?? 'manual',
       durationMin: (j['duration_min'] as num?)?.toDouble(),
       distanceKm: (j['distance_km'] as num?)?.toDouble(),
+      matchedTo: j['matched_to'] as int?,
       detail: [
         if (sets != null && reps != null)
           '$sets×$reps'
@@ -186,8 +188,21 @@ class LoggedExercise {
   final double? durationMin;
   final double? distanceKm;
 
+  /// The synced workout this entry duplicates (the API leaves it out of
+  /// exercise totals). Null when it counts on its own.
+  final int? matchedTo;
+
   bool get synced => source == 'healthkit' || source == 'health_connect';
+
+  /// Detail line, with a note when the phone recorded the same workout.
+  String get subtitle => [
+    if (detail.isNotEmpty) detail,
+    if (matchedTo != null) matchedNote,
+  ].join(' · ');
 }
+
+/// Shown on a logged workout the phone also recorded.
+const matchedNote = 'Also synced from your phone, counted once';
 
 /// 2.0 -> "2", 2.5 -> "2.5".
 String formatNumber(double v) =>

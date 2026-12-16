@@ -110,7 +110,7 @@ class _DayView extends StatelessWidget {
             child: ListTile(
               key: Key('day-exercise-${e.id}'),
               title: Text(e.name),
-              subtitle: e.detail.isEmpty ? null : Text(e.detail),
+              subtitle: e.subtitle.isEmpty ? null : Text(e.subtitle),
               trailing: e.synced
                   ? const Tooltip(
                       message: 'Synced from your phone',

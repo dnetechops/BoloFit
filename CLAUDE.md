@@ -56,8 +56,8 @@ plus steps/sleep from Apple Health / Health Connect and schedule reminders.
 - Health sync (`POST /health-sync/{daily-metrics,workouts,sleep,body}`, `HealthSyncService`): read-only, idempotent.
   Keys: daily_metrics (user, day, source); workouts/sleep (user, source, external_id); body → body_measurements (typed
   wins). Heart: busiest source, never mixed (`mergeMetrics`; HRV SDNN≠RMSSD). Bind `day` as a Carbon. Night = day it ends.
-- Today = `GET /dashboard/today`; Week = `GET /weeks/{date}` (Mon–Sun + averages); both + Day carry `NutrientTotals` (grams
-  from item kcal, unknown foods never guessed). Synced sleep wins over voice sleep everywhere (`DashboardService::pickNight`).
+- Today = `GET /dashboard/today`; Week = `GET /weeks/{date}` (Mon–Sun + averages); + Day: `NutrientTotals` (unknown never
+  guessed). Synced sleep wins (`DashboardService::pickNight`); a logged workout also synced counts once (`WorkoutMatcher`).
 - Edits: `PATCH`/`DELETE /{meals,exercises,water,sleep}/{id}` via `EntryEditor` (`app/Services/Diary`). Meal kcal is
   recomputed by `FoodMatcher`; synced workouts/sleep are read-only (409 `synced_entry_read_only`). Entry JSON shapes
   live in `{Meal,Exercise,Water,Sleep}EntryResource::shape()`, shared by Day and Dashboard.

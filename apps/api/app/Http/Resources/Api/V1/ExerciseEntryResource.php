@@ -16,7 +16,7 @@ class ExerciseEntryResource extends JsonResource
     }
 
     /** @return array<string, mixed> */
-    public static function shape(ExerciseEntry $e, string $tz): array
+    public static function shape(ExerciseEntry $e, string $tz, ?int $matchedTo = null): array
     {
         $num = fn ($v) => $v === null ? null : (float) $v;
 
@@ -30,6 +30,8 @@ class ExerciseEntryResource extends JsonResource
             'reps' => $e->reps === null ? null : (int) $e->reps,
             'weight_kg' => $num($e->weight_kg),
             'source' => $e->source,
+            // Id of the synced workout this entry duplicates; it is then left out of totals.
+            'matched_to' => $matchedTo,
         ];
     }
 }

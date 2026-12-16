@@ -52,7 +52,7 @@ class WeekService
                 'kcal_incomplete' => $m->contains(fn ($x) => $x->kcal_incomplete),
                 'meals' => $m->count(),
                 'water_ml' => (int) $water->get($key, collect())->sum('ml'),
-                'exercise_min' => (float) $exercises->get($key, collect())->sum(fn ($x) => (float) $x->duration_min),
+                'exercise_min' => WorkoutMatcher::minutes($exercises->get($key, collect())),
                 'sleep_hours' => $night->isEmpty() ? null : round((float) $night->sum(fn ($x) => (float) $x->hours), 2),
                 'steps' => $dm['steps'],
                 'active_kcal' => $dm['active_kcal'] === null ? null : round($dm['active_kcal']),

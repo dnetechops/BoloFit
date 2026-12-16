@@ -44,6 +44,18 @@ Map<String, dynamic> _dayJson() => {
       'weight_kg': null,
       'source': 'healthkit',
     },
+    {
+      'id': 32,
+      'name': 'walk',
+      'logged_at': '2026-12-14T07:40:00+05:30',
+      'duration_min': 30,
+      'distance_km': null,
+      'sets': null,
+      'reps': null,
+      'weight_kg': null,
+      'source': 'voice',
+      'matched_to': 31,
+    },
   ],
   'water': [
     {'id': 51, 'ml': 750, 'logged_at': '2026-12-14T09:30:00+05:30'},
@@ -189,6 +201,11 @@ void main() {
     expect(find.byKey(const Key('day-nutrients')), findsOneWidget);
     expect(find.text('—'), findsOneWidget);
 
+    // Said aloud and also synced: labelled, still editable, counted once by the API.
+    expect(
+      find.text('30 min · Also synced from your phone, counted once'),
+      findsOneWidget,
+    );
     // Synced workout: no editor.
     await tester.tap(find.byKey(const Key('day-exercise-31')));
     await tester.pumpAndSettle();

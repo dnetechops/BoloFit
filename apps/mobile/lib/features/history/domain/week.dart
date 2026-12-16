@@ -81,7 +81,7 @@ class WeekDay {
     kcalIncomplete: j['kcal_incomplete'] as bool,
     meals: (j['meals'] as num).toInt(),
     waterMl: (j['water_ml'] as num).toInt(),
-    exerciseMin: (j['exercise_min'] as num).toInt(),
+    exerciseMin: (j['exercise_min'] as num).round(),
     sleepHours: (j['sleep_hours'] as num?)?.toDouble(),
     steps: (j['steps'] as num?)?.toInt(),
     activeKcal: (j['active_kcal'] as num?)?.toInt(),
