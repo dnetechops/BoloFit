@@ -8,6 +8,7 @@ import '../../dashboard/domain/day_summary.dart';
 import '../../dashboard/presentation/nutrients_card.dart';
 import '../domain/week.dart';
 import 'history_controller.dart';
+import '../../../app/brand_icons.g.dart';
 
 /// Week tab: calories per day as bars, daily averages, and one row per day.
 class WeekScreen extends ConsumerStatefulWidget {
@@ -148,25 +149,25 @@ class _WeekView extends StatelessWidget {
                   runSpacing: 8,
                   children: [
                     _Stat(
-                      Icons.restaurant,
+                      BrandIcons.nutrition,
                       avg(
                         a.kcalIn,
                         (v) => '${formatThousands(v.round())} kcal',
                       ),
                     ),
                     _Stat(
-                      Icons.water_drop_outlined,
+                      BrandIcons.water,
                       avg(a.waterMl, (v) => '${formatThousands(v.round())} ml'),
                     ),
                     _Stat(
-                      Icons.directions_walk,
+                      BrandIcons.activity,
                       avg(
                         a.steps,
                         (v) => '${formatThousands(v.round())} steps',
                       ),
                     ),
                     _Stat(
-                      Icons.bedtime_outlined,
+                      BrandIcons.sleep,
                       avg(a.sleepHours, (v) => '${formatNumber(v)} h sleep'),
                     ),
                     _Stat(
@@ -181,7 +182,7 @@ class _WeekView extends StatelessWidget {
                       ),
                     if (a.restingHr != null)
                       _Stat(
-                        Icons.favorite_border,
+                        BrandIcons.heartRate,
                         '${a.restingHr!.round()} bpm resting',
                       ),
                   ],

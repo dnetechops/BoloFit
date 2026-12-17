@@ -79,6 +79,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Hi Asha 👋'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('API: ok'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('API: ok'), findsOneWidget);
     expect(storage.token, '1|abc');
     expect(api.lastBody('POST /auth/login')['email'], 'asha@example.com');

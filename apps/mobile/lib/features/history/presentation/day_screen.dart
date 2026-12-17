@@ -8,6 +8,7 @@ import '../../dashboard/presentation/nutrients_card.dart';
 import '../domain/week.dart';
 import 'history_controller.dart';
 import 'week_screen.dart';
+import '../../../app/brand_icons.g.dart';
 
 /// Every entry of one day, opened from the Week tab. Tap an entry to edit it;
 /// synced workouts and nights are read-only.
@@ -125,7 +126,7 @@ class _DayView extends StatelessWidget {
           Card(
             child: ListTile(
               key: Key('day-water-${w.id}'),
-              leading: const Icon(Icons.water_drop_outlined),
+              leading: const Icon(BrandIcons.water),
               title: Text('${formatThousands(w.ml)} ml'),
               subtitle: Text(hhmm(w.at)),
               trailing: const Icon(Icons.edit_outlined),
@@ -137,7 +138,7 @@ class _DayView extends StatelessWidget {
           Card(
             child: ListTile(
               key: Key('day-sleep-${s.id}'),
-              leading: const Icon(Icons.bedtime_outlined),
+              leading: const Icon(BrandIcons.sleep),
               title: Text('${formatNumber(s.hours)} h'),
               subtitle: Text(s.synced ? 'Synced from your phone' : 'Logged'),
               trailing: s.synced

@@ -10,6 +10,7 @@ import '../domain/day_summary.dart';
 import '../../my_foods/domain/own_food.dart';
 import '../../my_foods/presentation/add_calories_sheet.dart';
 import 'entry_edit_controller.dart';
+import '../../../app/brand_icons.g.dart';
 
 const mealSlots = ['breakfast', 'lunch', 'snack', 'dinner'];
 
@@ -149,7 +150,7 @@ mixin _EditorState<T extends ConsumerStatefulWidget> on ConsumerState<T> {
                     icon: const Icon(Icons.delete_outline),
                     label: const Text('Delete'),
                     style: TextButton.styleFrom(
-                      foregroundColor: Theme.of(context).colorScheme.error,
+                      iconColor: Theme.of(context).colorScheme.error,
                     ),
                   ),
                   const Spacer(),
@@ -518,7 +519,7 @@ class WaterList extends StatelessWidget {
           for (final w in water)
             ListTile(
               key: Key('water-${w.id}'),
-              leading: const Icon(Icons.water_drop_outlined),
+              leading: const Icon(BrandIcons.water),
               title: Text('${w.ml} ml'),
               subtitle: Text(hhmm(w.at)),
               trailing: const Icon(Icons.edit_outlined),

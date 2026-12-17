@@ -14,8 +14,8 @@ plus steps/sleep from Apple Health / Health Connect and schedule reminders.
 ## Monorepo rules
 - `apps/api` and `apps/mobile` never import from each other. They share only `packages/contracts`.
 - Contract first: any API change updates `packages/contracts/openapi.yaml` in the same PR.
-- Colours: edit `design/brand/colors/palette.json`, then `cd apps/mobile && dart run tool/gen_palette.dart`
-  (a test fails if `lib/app/palette.g.dart` drifts).
+- Colours: edit `design/brand/colors/palette.json`, then `cd apps/mobile && dart run tool/gen_palette.dart` (test fails on drift).
+  Brand rules (kit colours only, teal fills take navy text, coral never text, `BrandIcons`): `design/brand/README.md`.
 
 ## Do NOT overwrite or delete (fix in place + explain in the PR)
 - `apps/api/config/groq.php`, `apps/api/app/Services/Groq/GroqClient.php`

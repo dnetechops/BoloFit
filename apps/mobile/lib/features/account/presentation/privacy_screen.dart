@@ -86,7 +86,7 @@ class _PrivacyScreenState extends ConsumerState<PrivacyScreen> {
             ),
             title: Text(
               'Delete account',
-              style: TextStyle(color: theme.colorScheme.error),
+              style: const TextStyle(fontWeight: FontWeight.w600),
             ),
             subtitle: const Text(
               'Removes your account and all its data now. This cannot be '

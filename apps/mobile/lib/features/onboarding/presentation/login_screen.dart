@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/api/field_errors.dart';
-import '../../../core/config/env.dart';
+import '../../../core/widgets/brand_logo.dart';
 import '../../../core/widgets/form_error_banner.dart';
 import '../domain/auth_validators.dart';
 import 'auth_controllers.dart';
@@ -51,17 +51,22 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  const Center(child: BrandLogo(size: 56, tagline: true)),
+                  const SizedBox(height: 28),
                   Text(
-                    ref.watch(envProvider).appName,
+                    'Welcome back',
                     textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.headlineMedium,
+                    style: Theme.of(context).textTheme.headlineSmall,
                   ),
-                  const SizedBox(height: 8),
-                  const Text(
+                  const SizedBox(height: 6),
+                  Text(
                     'Log your day in one sentence.',
                     textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
                   ),
-                  const SizedBox(height: 32),
+                  const SizedBox(height: 28),
                   if (banner != null) FormErrorBanner(banner),
                   TextFormField(
                     key: const Key('login-email'),
