@@ -30,12 +30,12 @@ class VoiceLogParser
                     'now' => $now->format('Y-m-d\TH:i'),
                     'weekday' => strtolower($now->format('D')),
                     'timezone' => $timezone,
-                    'user_schedule' => $schedule,
+                    'user_schedule' => self::compactSchedule($schedule),
                     'utterance' => $text,
                 ], JSON_UNESCAPED_UNICODE)],
             ],
             schemaName: 'voice_log',
-            schema: self::schema(),
+            schema: self::modelSchema(),
         );
 
         return $this->enrich($this->normalize($result));
@@ -50,25 +50,61 @@ class VoiceLogParser
         return $schema;
     }
 
+    /**
+     * M35: the schema as sent to the model: the contract minus its descriptions, whose guidance
+     * lives once, in the system prompt. Same shape, so strict mode is unchanged. Saves ~150 tokens a log.
+     */
+    public static function modelSchema(): array
+    {
+        $strip = function (array $node) use (&$strip): array {
+            unset($node['description']);
+            foreach ($node as $k => $v) {
+                if (is_array($v)) {
+                    $node[$k] = $strip($v);
+                }
+            }
+
+            return $node;
+        };
+
+        return $strip(self::schema());
+    }
+
+    /** M35: days as "daily" / "weekdays" / "mon,wed" instead of a 7-item list. Same meaning, fewer tokens. */
+    public static function compactSchedule(array $schedule): array
+    {
+        $week = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+
+        return array_map(function (array $s) use ($week) {
+            $days = array_values(array_intersect($week, (array) ($s['days'] ?? [])));
+            $s['days'] = match ($days) {
+                $week => 'daily',
+                array_slice($week, 0, 5) => 'weekdays',
+                ['sat', 'sun'] => 'weekends',
+                default => implode(',', $days),
+            };
+
+            return $s;
+        }, $schedule);
+    }
+
     private function systemPrompt(): string
     {
+        // M35: trimmed from ~2,000 to ~1,400 characters, same rules, plus the schema's descriptions.
         return <<<'PROMPT'
-You convert a user's spoken or typed health log into JSON matching the schema. Input may be English, Hindi or Hinglish, with filler words and speech-to-text errors.
-
-Rules:
-1. Extract ONLY what the user said they did or ate. Never invent foods, quantities, sets, reps or times.
-2. One utterance can contain several entries (meals, exercises, water, sleep). Create one entry per meal and one entry per distinct exercise.
-3. Food names: canonical, lowercase, English transliteration (e.g. "roti", "rajma chawal", "masala chai"). Split combined dishes only when the user lists them separately.
-4. Quantities: keep the user's unit (piece, plate, bowl, cup, glass, slice, g, ml). If no quantity is given, qty = null.
-5. meal_slot: use the word the user said (breakfast/lunch/dinner/snack, subah=breakfast, raat=dinner, shaam=snack). If not said, infer from the time of day and user_schedule. Small items between meals (tea, coffee, fruit, nuts) are snacks.
-6. logged_at: resolve relative time ("yesterday", "this morning", "after dinner") against "now". If nothing indicates time, use "now". Never output a future time for a past event.
-7. Water: convert to ml (1 glass = 250 ml, 1 litre = 1000 ml).
-8. Sleep: sleep_hours as a number; compute from bed/wake times if given.
-9. Exercise: "3 by 15" or "3x15" = sets 3, reps 15. Distances in km, weights in kg, durations in minutes.
-10. schedule_changes ONLY when the user asks to set, change or stop a recurring reminder. "Weekdays" = mon-fri, "daily/roz/every day" = all 7 days. "Change my gym time" = action update.
-11. If an essential detail is missing (food quantity for a vague meal, reps/sets, reminder frequency that a fixed-time schedule cannot express), still create the entry with nulls AND add one short follow-up question to "unclear".
-12. Questions, advice requests or statements that log nothing (e.g. "skipped breakfast", "what should I eat?") produce empty entries and empty schedule_changes.
-13. Unused fields must be null (or [] for food_items).
+Convert the user's health log into JSON for the schema. Input: English, Hindi or Hinglish, maybe with filler words and speech-to-text errors.
+1. Extract only what they said they did or ate. Never invent foods, amounts, sets, reps or times.
+2. One entry per meal and per distinct exercise; water and sleep are entries too.
+3. Food name: canonical lowercase English transliteration ("roti", "rajma chawal", "masala chai"). Split dishes only if listed separately.
+4. qty/unit as said (piece, plate, bowl, cup, glass, slice, tbsp, serving, g, ml). No amount: qty null.
+5. meal_slot: as said (subah=breakfast, raat=dinner, shaam=snack), else from time of day and user_schedule. Tea, coffee, fruit, nuts between meals = snack.
+6. logged_at: local YYYY-MM-DDTHH:MM; resolve "yesterday", "this morning", "after dinner" from now. No time cue = now. Never future for a past event.
+7. water_ml: 1 glass = 250, 1 litre = 1000. sleep_hours: a number, from bed/wake times if given.
+8. Exercise: canonical name ("running", "push-up", "bench press", "yoga"). "3x15" or "3 by 15" = sets 3, reps 15. km, kg, minutes.
+9. schedule_changes only when asked to set, change or stop a recurring reminder. time 24h HH:MM. weekdays = mon-fri; daily/roz/every day = all 7. "Change my gym time" = update.
+10. Essential detail missing (amount of a vague meal, sets/reps, a frequency a fixed-time reminder can't express): still add the entry with nulls, and one short question in unclear. Ask, never guess.
+11. Questions, advice requests or non-events ("skipped breakfast", "what should I eat?"): no entries, no schedule_changes.
+12. Unused fields null; food_items [] unless meal.
 PROMPT;
     }
 

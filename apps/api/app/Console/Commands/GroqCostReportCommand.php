@@ -35,6 +35,7 @@ class GroqCostReportCommand extends Command
             ['Logs per person per day', $r['logs_per_user_day'] ?? '—'],
             ['Cost per person per month', $usd($r['per_user_month'])],
             ['Not counted: eval / console calls', $usd($r['console_cost'])],
+            ['Eval tokens per parse: in / out', ($c = $r['console_tokens_per_parse']) ? "{$c['in']} / {$c['out']} ({$c['calls']} calls)" : '—'],
             ['Answered by: Groq / OpenAI backup', "{$r['by_provider']['groq']} / {$r['by_provider']['openai']}"],
             ["Groq tokens in {$b['month']}", number_format($b['used']).($b['limit'] ? ' of '.number_format($b['limit']).' ('.round($b['share'] * 100, 1).' %)' : '')],
         ]);

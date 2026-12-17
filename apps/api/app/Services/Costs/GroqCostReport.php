@@ -18,7 +18,7 @@ class GroqCostReport
      *     tokens: array{prompt: int, completion: int, prompt_per_parse: int|null, completion_per_parse: int|null},
      *     audio_seconds: float, cost: array{stt: float, parse: float, total: float},
      *     per_log: float|null, per_user_month: float|null, logs_per_user_day: float|null, console_cost: float,
-     *     prices_as_of: string, by_provider: array{groq: int, openai: int},
+     *     prices_as_of: string, console_tokens_per_parse: array{in: int, out: int, calls: int}|null, by_provider: array{groq: int, openai: int},
      *     budget: array{used: int, limit: int|null, share: float|null, alert: bool, month: string}}
      */
     public function __construct(private LlmBudget $budget) {}
@@ -62,9 +62,21 @@ class GroqCostReport
             'console_cost' => round($this->sttCost($ok->where('source', 'console')->where('kind', 'stt'))
                 + $this->parseCost($ok->where('source', 'console')->where('kind', 'parse')), 4),
             'prices_as_of' => (string) config('costs.groq.prices_as_of'),
+            // M35: tokens per parse in eval runs (real Groq, fixed set): compare before/after a prompt change.
+            'console_tokens_per_parse' => $this->perParse($ok->where('source', 'console')->where('kind', 'parse')),
             // M34: who answered (backup use shows Groq limits being hit) and this month's Groq budget.
             'by_provider' => ['groq' => $app->where('provider', 'groq')->count(), 'openai' => $app->where('provider', 'openai')->count()],
             'budget' => $this->budget->groqThisMonth($now),
+        ];
+    }
+
+    /** @return array{in: int, out: int, calls: int}|null */
+    private function perParse($calls): ?array
+    {
+        return $calls->isEmpty() ? null : [
+            'in' => (int) round($calls->avg('prompt_tokens')),
+            'out' => (int) round($calls->avg('completion_tokens')),
+            'calls' => $calls->count(),
         ];
     }
 

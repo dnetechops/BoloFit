@@ -56,7 +56,7 @@ class LlmGateway extends GroqClient
                 'type' => 'json_schema',
                 'json_schema' => ['name' => $schemaName, 'strict' => true, 'schema' => $schema],
             ],
-        ]));
+        ] + $this->reasoning($p)));
 
         $decoded = json_decode((string) $res->json('choices.0.message.content'), true);
         if (! is_array($decoded)) {
@@ -98,6 +98,15 @@ class LlmGateway extends GroqClient
         }
 
         throw new RuntimeException('Groq '.$what.' failed: '.$last);
+    }
+
+    /** M35: reasoning effort for Groq's gpt-oss models only, when configured. */
+    private function reasoning(LlmProvider $p): array
+    {
+        $effort = config('llm.groq_reasoning_effort');
+
+        return $p->name === 'groq' && $effort && str_starts_with($p->parseModel, 'openai/gpt-oss')
+            ? ['reasoning_effort' => (string) $effort] : [];
     }
 
     private function http(LlmProvider $p, bool $hasBackup): PendingRequest

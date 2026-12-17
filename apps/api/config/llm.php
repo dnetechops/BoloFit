@@ -11,6 +11,10 @@ return [
     // accounts to dodge limits breaks Groq's terms.
     'groq_extra_keys' => array_values(array_filter(array_map('trim', explode(',', (string) env('GROQ_API_KEYS', ''))))),
 
+    // M35: gpt-oss on Groq reasons before answering, and those hidden tokens are billed as output.
+    // low | medium | high; unset = Groq's default. Set only after `voicelog:eval` passes with it.
+    'groq_reasoning_effort' => env('GROQ_REASONING_EFFORT'),
+
     // Backup provider. Off unless OPENAI_API_KEY is set. Paid; listed in the privacy policy.
     'openai' => [
         'api_key' => env('OPENAI_API_KEY'),
