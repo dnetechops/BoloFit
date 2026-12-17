@@ -29,9 +29,10 @@
 <table>
     <tr><th>Recipient</th><th>What</th><th>Why</th></tr>
     <tr><td>Groq, Inc. (USA)</td><td>Voice clips and the text of your logs (not lab results or vitals)</td><td>Speech-to-text, and turning sentences into entries</td></tr>
+    <tr><td>OpenAI, L.L.C. (USA), backup only</td><td>The same, only when Groq is unavailable or at its limit</td><td>The same</td></tr>
     <tr><td><x-legal key="hosting" label="hosting provider" /></td><td>All data stored by the service</td><td>Servers and database</td></tr>
 </table>
-<p>Both process data only on our instructions, under contract. We have no affiliates that receive consumer health data. We may disclose data if the law requires it.</p>
+<p>All of them process data only on our instructions, under contract. We have no affiliates that receive consumer health data. We may disclose data if the law requires it.</p>
 
 <h2 id="rights">6. Your rights</h2>
 <ul>

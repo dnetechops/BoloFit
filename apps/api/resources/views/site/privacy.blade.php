@@ -91,6 +91,7 @@
 <table>
     <tr><th>Provider</th><th>What they receive</th><th>Purpose</th></tr>
     <tr><td>Groq, Inc. (USA)</td><td>Voice clips and the text of your logs</td><td>Speech-to-text, and turning sentences into structured entries</td></tr>
+    <tr><td>OpenAI, L.L.C. (USA), backup only</td><td>The same, only when Groq is unavailable or at its limit</td><td>The same</td></tr>
     <tr><td><x-legal key="hosting" label="hosting provider" /></td><td>All data stored by the service</td><td>Servers and database</td></tr>
 </table>
 <p>Some providers are outside India or Canada, so your data may be processed in other countries, including the United States, with the protections this policy describes. We may also disclose data if the law requires it, or to protect the rights and safety of our users.</p>

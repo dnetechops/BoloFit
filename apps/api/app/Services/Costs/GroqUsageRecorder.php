@@ -9,7 +9,7 @@ use Psr\Http\Message\StreamInterface;
 use Throwable;
 
 /**
- * Listens to every outgoing HTTP response and records the ones from Groq (M33), so the cost per log
+ * Listens to every outgoing HTTP response and records the ones from Groq (M33) or the OpenAI backup (M34), so the cost per log
  * comes from real usage. GroqClient is not touched and no extra calls are made.
  *
  * Stored: kind, model, HTTP status, token counts, audio seconds, time taken. Never the transcript,
@@ -23,9 +23,9 @@ class GroqUsageRecorder
     public function handle(ResponseReceived $event): void
     {
         try {
-            $base = rtrim((string) config('groq.base_url'), '/');
             $url = $event->request->url();
-            if ($base === '' || ! str_starts_with($url, $base.'/')) {
+            $provider = $this->provider($url);
+            if ($provider === null) {
                 return;
             }
             $kind = match (true) {
@@ -42,6 +42,7 @@ class GroqUsageRecorder
             $ms = $event->response->transferStats?->getTransferTime();
 
             GroqCall::create([
+                'provider' => $provider,
                 'kind' => $kind,
                 'source' => app()->runningInConsole() && ! app()->runningUnitTests() ? 'console' : 'app',
                 'model' => $this->model($event),
@@ -54,6 +55,19 @@ class GroqUsageRecorder
         } catch (Throwable $e) {
             Log::warning('Could not record Groq usage', ['error' => $e::class]);
         }
+    }
+
+    /** groq or openai (M34 backup), by base URL; null for any other host. */
+    private function provider(string $url): ?string
+    {
+        foreach (['groq' => config('groq.base_url'), 'openai' => config('llm.openai.base_url')] as $name => $base) {
+            $base = rtrim((string) $base, '/');
+            if ($base !== '' && str_starts_with($url, $base.'/')) {
+                return $name;
+            }
+        }
+
+        return null;
     }
 
     private function model(ResponseReceived $event): ?string
