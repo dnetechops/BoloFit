@@ -4,6 +4,7 @@ namespace App\Services\Admin;
 
 use App\Models\Food;
 use App\Models\MealItem;
+use App\Models\OwnFood;
 use App\Models\User;
 use App\Models\VoiceLog;
 use App\Models\WaitlistSignup;
@@ -47,6 +48,9 @@ class AdminStats
             'food_match_rate_7d' => $itemCount === 0 ? null
                 : round(100 * (clone $items)->whereNotNull('food_id')->count() / $itemCount),
             'foods' => Food::count(),
+            // M26: counts only; the foods themselves stay private (popular names show in unmatchedFoods).
+            'own_foods' => OwnFood::count(),
+            'own_food_users' => OwnFood::distinct()->count('user_id'),
             'waitlist' => WaitlistSignup::count(),
             'waitlist_by_platform' => WaitlistSignup::query()->select('platform', DB::raw('count(*) as n'))
                 ->groupBy('platform')->pluck('n', 'platform')->map(fn ($n) => (int) $n)->all(),

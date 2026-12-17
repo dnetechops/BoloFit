@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Health App API
-  version: 0.20.0
+  version: 0.21.0
 servers:
   - url: http://localhost:8000/api/v1
 security:
@@ -67,7 +67,7 @@ components:
         unit: { type: [string, "null"] }
         food_id: { type: [integer, "null"], description: "Server-set. null = not in the food DB" }
         kcal: { type: [number, "null"], description: "Server-set from the food DB. null = unknown (never guessed)" }
-        kcal_source: { type: string, enum: [db, unmatched], description: "Server-set. Spelling variants (daal, panir) match too since 0.15.0" }
+        kcal_source: { type: string, enum: [db, own, unmatched], description: "Server-set. Spelling variants (daal, panir) match too since 0.15.0. own (0.21.0) = the user's own number from /my-foods, used only when the food DB has none" }
         suggestion:
           type: [object, "null"]
           description: >-
@@ -206,6 +206,7 @@ components:
                     qty: { type: [number, "null"] }
                     unit: { type: [string, "null"] }
                     kcal: { type: [number, "null"] }
+                    kcal_source: { type: string, enum: [db, own, unmatched], description: "Added in 0.21.0. own = the user's own number (/my-foods)" }
         exercises:
           type: array
           items:
@@ -450,6 +451,7 @@ components:
         body_measurements: { type: array, items: { $ref: "#/components/schemas/BodyMeasurement" } }
         lab_results: { type: array, items: { $ref: "#/components/schemas/LabResult" } }
         vital_readings: { type: array, items: { $ref: "#/components/schemas/VitalReading" }, description: Added in 0.18.0 }
+        own_foods: { type: array, items: { $ref: "#/components/schemas/OwnFood" }, description: Added in 0.21.0 }
         health_consents:
           type: array
           items:
@@ -573,6 +575,19 @@ components:
         unit: { type: string, enum: [kg, cm, "%"] }
         measured_on: { type: string, format: date }
         source: { type: string }
+    OwnFood:
+      type: object
+      description: >
+        Added in 0.21.0. Calories the user typed for a food the food DB does not know. Private: used only to
+        match this user's own logs, and only when the food DB has no value. One per name (spelling variants
+        count as one) and unit.
+      required: [id, name, unit, kcal, per_100]
+      properties:
+        id: { type: integer }
+        name: { type: string, example: thepla }
+        unit: { type: [string, "null"], description: "null = one serving", example: null }
+        kcal: { type: number, description: "For 1 unit, or for 100 when per_100", example: 120 }
+        per_100: { type: boolean, description: "true for g and ml" }
   responses:
     Unauthorized: { description: Missing or invalid token }
     HealthConsentRequired: { description: "Lab results need consent first (code: health_consent_required)" }
@@ -852,6 +867,54 @@ paths:
         "404": { $ref: "#/components/responses/NotFound" }
         "422": { $ref: "#/components/responses/ValidationFailed" }
         "429": { $ref: "#/components/responses/TooManyRequests" }
+  /my-foods:
+    get:
+      summary: My own calories for foods the app doesn't know (added in 0.21.0)
+      responses:
+        "200":
+          description: By name
+          content:
+            application/json:
+              schema: { type: object, properties: { data: { type: array, items: { $ref: "#/components/schemas/OwnFood" } } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+    post:
+      summary: Add calories for a food (same name and unit replaces it)
+      description: >
+        Also fills this food's unknown calories in my saved meals (same unit); known calories are never
+        changed. From then on my logs of it count this number unless the food DB has one.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, kcal]
+              properties:
+                name: { type: string, maxLength: 80 }
+                unit: { type: [string, "null"], maxLength: 20, description: "Omit for one serving. g / ml: kcal is per 100" }
+                kcal: { type: number, minimum: 0, maximum: 5000 }
+      responses:
+        "201":
+          description: Added
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: "#/components/schemas/OwnFood" }
+                  meta: { type: object, properties: { meals_updated: { type: integer, description: Saved meals whose calories were filled } } }
+        "200": { description: Replaced (same body) }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+  /my-foods/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+    delete:
+      summary: Delete one (saved meals keep their calories)
+      responses:
+        "204": { description: Deleted }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { description: Not one of mine }
   /days/{date}:
     get:
       summary: Confirmed entries for one local day

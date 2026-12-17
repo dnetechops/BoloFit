@@ -32,6 +32,8 @@ class MealEntryResource extends JsonResource
                 'qty' => $num($i->qty),
                 'unit' => $i->unit,
                 'kcal' => $num($i->kcal),
+                // db: shared foods; own: the user's own number (M26); unmatched: unknown.
+                'kcal_source' => $i->kcal === null ? 'unmatched' : ($i->food_id === null ? 'own' : 'db'),
             ])->values(),
         ];
     }

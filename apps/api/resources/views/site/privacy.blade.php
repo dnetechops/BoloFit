@@ -49,7 +49,7 @@
     <li>When you tap the mic, your clip (up to 60 seconds) is uploaded and sent to our speech-to-text provider (section 7) to turn it into text.</li>
     <li><strong>We don't keep audio.</strong> The clip is deleted from your phone after upload, and it is never stored on our servers.</li>
     <li>The text (what you said or typed) is sent to our language-model provider to split it into meals, exercise, water, sleep and reminders. We keep the text with your log so you can see what was recorded.</li>
-    <li>Calories come from our food database, not from the AI. Foods we don't know are marked incomplete, never guessed.</li>
+    <li>Calories come from our food database, not from the AI. Foods we don't know are marked incomplete, never guessed. You can add their calories yourself (Profile → My foods): that number is used only for your own logs, and no one else sees it.</li>
 </ul>
 
 <h2 id="health">4. Apple Health and Health Connect</h2>

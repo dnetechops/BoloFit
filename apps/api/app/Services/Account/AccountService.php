@@ -5,6 +5,7 @@ namespace App\Services\Account;
 use App\Models\BodyMeasurement;
 use App\Models\HealthConsent;
 use App\Models\LabResult;
+use App\Models\OwnFood;
 use App\Models\User;
 use App\Models\VitalReading;
 use Illuminate\Support\Facades\DB;
@@ -34,6 +35,7 @@ class AccountService
             'body_measurements' => BodyMeasurement::where('user_id', $user->id)->orderByDesc('measured_on')->orderBy('kind')->get(),
             'lab_results' => LabResult::where('user_id', $user->id)->orderByDesc('taken_on')->orderByDesc('id')->get(),
             'vital_readings' => VitalReading::where('user_id', $user->id)->orderByDesc('measured_at')->get(),
+            'own_foods' => OwnFood::where('user_id', $user->id)->orderBy('name')->get(),
             'health_consents' => HealthConsent::where('user_id', $user->id)->orderByDesc('granted_at')->get(),
         ];
     }

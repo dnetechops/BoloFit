@@ -104,6 +104,7 @@ class LoggedMeal {
           qty: (i['qty'] as num?)?.toDouble(),
           unit: i['unit'] as String?,
           kcal: (i['kcal'] as num?)?.toDouble(),
+          own: i['kcal_source'] == 'own',
         ),
     ];
     return LoggedMeal(
@@ -130,12 +131,23 @@ class LoggedMeal {
 
 /// One food in a saved meal.
 class FoodLine {
-  const FoodLine({required this.name, this.qty, this.unit, this.kcal});
+  const FoodLine({
+    required this.name,
+    this.qty,
+    this.unit,
+    this.kcal,
+    this.own = false,
+  });
 
   final String name;
   final double? qty;
   final String? unit;
+
+  /// Null = unknown (never guessed).
   final double? kcal;
+
+  /// The calories are the user's own number (My foods, M26).
+  final bool own;
 }
 
 class LoggedExercise {

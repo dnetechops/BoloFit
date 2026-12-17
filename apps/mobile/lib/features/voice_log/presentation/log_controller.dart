@@ -7,6 +7,7 @@ import '../../../core/auth/session_controller.dart';
 import '../../../core/config/device_timezone.dart';
 import '../../dashboard/presentation/today_controller.dart';
 import '../../schedule/presentation/schedule_controller.dart';
+import '../../my_foods/domain/own_food.dart';
 import '../data/voice_log_repository.dart';
 import '../data/voice_recorder.dart';
 import '../domain/frequent_meal.dart';
@@ -242,6 +243,26 @@ class LogController extends Notifier<LogState> {
   void removeFoodItem(int entryId, int index) => _editMeal(
     entryId,
     (m) => m.copyWith(items: [...m.items]..removeAt(index)),
+  );
+
+  /// The user added calories for a food (M26): every unknown item of it on
+  /// the card (same name and unit) shows them now.
+  void applyOwnFood(OwnFood food) => _edit(
+    (d) => d.copyWith(
+      entries: [
+        for (final e in d.entries)
+          e is MealDraft
+              ? e.copyWith(
+                  items: [
+                    for (final i in e.items)
+                      i.kcal == null && food.fits(i.name, i.unit)
+                          ? i.withOwnKcal(food.kcalPerQty)
+                          : i,
+                  ],
+                )
+              : e,
+      ],
+    ),
   );
 
   void toggleScheduleChange(int index, bool enabled) => _edit(

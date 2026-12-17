@@ -111,6 +111,14 @@ class ProfileScreen extends ConsumerWidget {
             onTap: () => context.go('/profile/health'),
           ),
           ListTile(
+            key: const Key('profile-my-foods'),
+            leading: const Icon(Icons.restaurant_menu),
+            title: const Text('My foods'),
+            subtitle: const Text('Calories you added for foods we don\'t know'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.go('/profile/foods'),
+          ),
+          ListTile(
             key: const Key('profile-privacy'),
             leading: const Icon(Icons.shield_outlined),
             title: const Text('Privacy & data'),

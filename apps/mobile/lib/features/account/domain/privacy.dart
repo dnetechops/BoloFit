@@ -27,8 +27,8 @@ const privacyPoints = <(String, String)>[
   ),
   (
     'What you log',
-    'Meals, workouts, water, sleep and reminders are stored so you can see '
-        'your day. Only you can see them.',
+    'Meals, workouts, water, sleep, reminders and calories you add for '
+        'foods are stored so you can see your day. Only you can see them.',
   ),
   (
     'Health data',

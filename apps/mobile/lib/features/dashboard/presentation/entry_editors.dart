@@ -7,6 +7,8 @@ import '../../../core/widgets/form_error_banner.dart';
 import '../../voice_log/domain/draft_validators.dart';
 import '../domain/dashboard.dart';
 import '../domain/day_summary.dart';
+import '../../my_foods/domain/own_food.dart';
+import '../../my_foods/presentation/add_calories_sheet.dart';
 import 'entry_edit_controller.dart';
 
 const mealSlots = ['breakfast', 'lunch', 'snack', 'dinner'];
@@ -216,6 +218,16 @@ class _MealEditorState extends ConsumerState<MealEditor>
     super.dispose();
   }
 
+  /// Saving fills this food in every saved meal (this one too), so the sheet
+  /// closes: Today and history reload with the new totals.
+  Future<void> _addCalories(FoodLine f) async {
+    final r = await showAddCaloriesSheet(context, name: f.name, unit: f.unit);
+    if (r == null || !mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    Navigator.of(context).pop();
+    messenger.showSnackBar(SnackBar(content: Text(ownFoodSavedMessage(r))));
+  }
+
   @override
   Widget build(BuildContext context) {
     return frame(
@@ -302,6 +314,16 @@ class _MealEditorState extends ConsumerState<MealEditor>
             label: const Text('Add food'),
           ),
         ),
+        for (final f in widget.meal.foods.where((f) => f.kcal == null))
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: ActionChip(
+              key: Key('meal-add-kcal-${f.name}'),
+              avatar: const Icon(Icons.add, size: 18),
+              label: Text('Add calories for ${f.name}'),
+              onPressed: () => _addCalories(f),
+            ),
+          ),
         Text(
           'Calories are recalculated from our food list when you save.',
           style: Theme.of(context).textTheme.bodySmall,
