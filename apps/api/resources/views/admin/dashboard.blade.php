@@ -13,6 +13,7 @@
     <div class="card kpi"><b>{{ $pct($s['food_match_rate_7d']) }}</b><span>foods with calories ({{ number_format($s['meal_items_7d']) }} items)</span></div>
     <div class="card kpi"><b>{{ number_format($s['health_connected']) }}</b><span>users syncing Health (all time)</span></div>
     <div class="card kpi"><b>{{ number_format($s['foods']) }}</b><span>foods in the database</span></div>
+    <div class="card kpi"><b>{{ number_format($s['own_foods']) }}</b><span>own calories added by {{ number_format($s['own_food_users']) }} {{ \Illuminate\Support\Str::plural('person', $s['own_food_users']) }}</span></div>
     <div class="card kpi"><b>{{ number_format($s['waitlist']) }}</b><span>on the waitlist</span></div>
 </div>
 

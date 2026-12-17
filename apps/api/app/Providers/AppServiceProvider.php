@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Services\Nutrition\PersonalFoodMatcher;
+use App\Services\VoiceLog\FoodMatcher;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -11,7 +13,8 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        // M26: every FoodMatcher also knows the signed-in user's own calories (shared foods still win).
+        $this->app->bind(FoodMatcher::class, PersonalFoodMatcher::class);
     }
 
     public function boot(): void

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../dashboard/domain/day_summary.dart' show formatNumber;
 import '../domain/draft_validators.dart';
 import '../domain/voice_log_draft.dart';
+import '../../my_foods/presentation/add_calories_sheet.dart';
 import 'log_controller.dart';
 
 /// Card shell shared by every entry type: icon, title, delete.
@@ -235,14 +236,36 @@ class _FoodItemRow extends ConsumerWidget {
           ),
           const SizedBox(height: 4),
           KcalBadge(item, key: Key('item-kcal-$k')),
-          if (item.suggestion case final s?)
+          if (item.status == KcalStatus.notFound || item.suggestion != null)
             Padding(
               padding: const EdgeInsets.only(top: 4),
-              child: ActionChip(
-                key: Key('item-suggest-$k'),
-                avatar: const Icon(Icons.auto_fix_high, size: 18),
-                label: Text('Did you mean ${s.name}?'),
-                onPressed: () => update(item.acceptSuggestion()),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                children: [
+                  if (item.suggestion case final s?)
+                    ActionChip(
+                      key: Key('item-suggest-$k'),
+                      avatar: const Icon(Icons.auto_fix_high, size: 18),
+                      label: Text('Did you mean ${s.name}?'),
+                      onPressed: () => update(item.acceptSuggestion()),
+                    ),
+                  if (item.status == KcalStatus.notFound &&
+                      item.name.trim().isNotEmpty)
+                    ActionChip(
+                      key: Key('item-add-kcal-$k'),
+                      avatar: const Icon(Icons.add, size: 18),
+                      label: const Text('Add calories'),
+                      onPressed: () async {
+                        final r = await showAddCaloriesSheet(
+                          context,
+                          name: item.name,
+                          unit: item.unit,
+                        );
+                        if (r != null) c.applyOwnFood(r.food);
+                      },
+                    ),
+                ],
               ),
             ),
         ],
@@ -265,6 +288,11 @@ class KcalBadge extends StatelessWidget {
         '${formatNumber(item.kcal!.roundToDouble())} kcal · estimated',
         scheme.secondaryContainer,
         scheme.onSecondaryContainer,
+      ),
+      KcalStatus.own => (
+        '${formatNumber(item.kcal!.roundToDouble())} kcal · your number',
+        scheme.tertiaryContainer,
+        scheme.onTertiaryContainer,
       ),
       KcalStatus.notFound => (
         'Not in food list · calories unknown',

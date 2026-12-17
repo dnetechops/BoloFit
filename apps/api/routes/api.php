@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\V1\HealthSyncController;
 use App\Http\Controllers\Api\V1\LabResultController;
 use App\Http\Controllers\Api\V1\MealController;
 use App\Http\Controllers\Api\V1\MeController;
+use App\Http\Controllers\Api\V1\OwnFoodController;
 use App\Http\Controllers\Api\V1\ScheduleController;
 use App\Http\Controllers\Api\V1\SleepController;
 use App\Http\Controllers\Api\V1\VitalController;
@@ -45,6 +46,11 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
     Route::get('meals/frequent', [FrequentMealController::class, 'index']);
     Route::post('meals/frequent/{key}/draft', [FrequentMealController::class, 'draft'])
         ->where('key', '[0-9a-f]{12}')->middleware('throttle:60,1');
+
+    // My foods (M26): the user's own calories for foods we don't know. Used only for their own logs.
+    Route::get('my-foods', [OwnFoodController::class, 'index']);
+    Route::post('my-foods', [OwnFoodController::class, 'store'])->middleware('throttle:60,1');
+    Route::delete('my-foods/{id}', [OwnFoodController::class, 'destroy'])->whereNumber('id');
 
     // Diary: one local day of confirmed entries. {date} = YYYY-MM-DD or "today".
     Route::get('days/{date}', [DayController::class, 'show']);

@@ -11,6 +11,7 @@ import '../features/health_profile/domain/report_parser.dart';
 import '../features/health_profile/presentation/scan_report.dart';
 import '../features/history/presentation/day_screen.dart';
 import '../features/history/presentation/week_screen.dart';
+import '../features/my_foods/presentation/my_foods_screen.dart';
 import '../features/onboarding/presentation/login_screen.dart';
 import '../features/onboarding/presentation/onboarding_screen.dart';
 import '../features/onboarding/presentation/register_screen.dart';
@@ -36,6 +37,7 @@ abstract final class Routes {
   static const profile = '/profile';
   static const editProfile = '/profile/edit';
   static const privacy = '/profile/privacy';
+  static const myFoods = '/profile/foods';
   static const health = '/profile/health';
 }
 
@@ -122,6 +124,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'edit',
                     builder: (_, _) => const EditProfileScreen(),
+                  ),
+                  GoRoute(
+                    path: 'foods',
+                    builder: (_, _) => const MyFoodsScreen(),
                   ),
                   GoRoute(
                     path: 'privacy',

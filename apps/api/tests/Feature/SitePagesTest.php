@@ -92,3 +92,9 @@ it('says the privacy policy covers background health sync and how to stop it', f
         ->assertSee('also syncs in the background')
         ->assertSee('Signing out stops it.');
 });
+
+it('says calories users add for foods stay private to them', function () {
+    $this->get('/privacy')->assertOk()
+        ->assertSee('You can add their calories yourself')
+        ->assertSee('used only for your own logs, and no one else sees it', false);
+});

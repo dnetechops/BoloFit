@@ -10,6 +10,9 @@ enum KcalStatus {
   /// Not in the food DB. Never guessed: counts as 0 and the meal is flagged.
   notFound,
 
+  /// The user's own number for this food (My foods, M26).
+  own,
+
   /// Name or unit edited, or item added: the server recomputes on save.
   onSave,
 }
@@ -39,7 +42,8 @@ class FoodItemDraft {
   factory FoodItemDraft.fromJson(Map<String, dynamic> json) {
     final qty = (json['qty'] as num?)?.toDouble();
     final kcal = (json['kcal'] as num?)?.toDouble();
-    final matched = json['kcal_source'] == 'db' && kcal != null;
+    final source = json['kcal_source'];
+    final matched = (source == 'db' || source == 'own') && kcal != null;
     final s = json['suggestion'] as Map<String, dynamic>?;
     final sKcal = (s?['kcal'] as num?)?.toDouble();
     return FoodItemDraft(
@@ -48,7 +52,11 @@ class FoodItemDraft {
       unit: json['unit'] as String?,
       // FoodMatcher's kcal is linear in qty (null qty = 1 serving).
       kcalPerQty: matched ? kcal / (qty ?? 1) : null,
-      status: matched ? KcalStatus.estimated : KcalStatus.notFound,
+      status: !matched
+          ? KcalStatus.notFound
+          : source == 'own'
+          ? KcalStatus.own
+          : KcalStatus.estimated,
       suggestion: matched || s == null
           ? null
           : FoodSuggestion(
@@ -118,6 +126,17 @@ class FoodItemDraft {
       revision: revision + 1,
     );
   }
+
+  /// The user added calories for this food: show them now. The server
+  /// recomputes on save.
+  FoodItemDraft withOwnKcal(double kcalPerQty) => FoodItemDraft(
+    name: name,
+    qty: qty,
+    unit: unit,
+    kcalPerQty: kcalPerQty,
+    status: KcalStatus.own,
+    revision: revision,
+  );
 
   Map<String, dynamic> toJson() => {'name': name, 'qty': qty, 'unit': unit};
 }
