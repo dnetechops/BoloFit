@@ -18,8 +18,7 @@ plus steps/sleep from Apple Health / Health Connect and schedule reminders.
   Brand rules (kit colours only, teal fills take navy text, coral never text, `BrandIcons`): `design/brand/README.md`.
 
 ## Do NOT overwrite or delete (fix in place + explain in the PR)
-- `apps/api/config/groq.php`, `apps/api/app/Services/Groq/GroqClient.php`
-- `apps/api/app/Services/VoiceLog/{VoiceLogParser,FoodMatcher,VoiceLogCommitter}.php`
+- `apps/api/config/groq.php`, `apps/api/app/Services/Groq/GroqClient.php`, `apps/api/app/Services/VoiceLog/{VoiceLogParser,FoodMatcher,VoiceLogCommitter}.php`
 - `apps/api/app/Console/Commands/{EvalVoiceLogParser,ImportExercises}.php`
 - `apps/api/app/Models/*.php`, `apps/api/routes/api.php`, `apps/api/app/Http/Controllers/Api/V1/VoiceLogController.php`
 - `apps/api/database/migrations/2026_12_08_000001_create_health_core_tables.php`
@@ -30,7 +29,8 @@ plus steps/sleep from Apple Health / Health Connect and schedule reminders.
 - Every endpoint: a Form Request (`app/Http/Requests/Api/V1`) + an API Resource (`app/Http/Resources/Api/V1`). No raw model JSON.
 - Business logic in `app/Services/*`. Controllers stay thin. Pest for tests, Pint for style.
 - Tests never call Groq: `Http::fake()`. `tests/Pest.php` calls `Http::preventStrayRequests()` for every Feature test.
-  Only `php artisan voicelog:eval` hits real Groq (manual, or CI on main).
+  Only `php artisan voicelog:eval` hits real Groq (manual, or CI on main). Every Groq call is metered in `groq_calls` (tokens, audio
+  secs; no user/content) by `GroqUsageRecorder`; `costs:report` + admin = cost per log (`config/costs.php`). Load test: `docs/runbooks/load-test.md`.
 - Groq key only in `.env`. Never commit secrets. Never log transcripts at info level or above.
 - App database is MySQL 8.4 (`.env.example`, `config/database.php` default, `infra/docker-compose.yml`). Tests use SQLite
   `:memory:` (`phpunit.xml`), so code must be DB-agnostic or document a MySQL requirement. CI runs `migrate:fresh` on MySQL.

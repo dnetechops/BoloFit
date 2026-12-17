@@ -88,4 +88,15 @@
     @endforeach
     </tbody>
 </table>
+
+@php($usd = fn ($v, $d = 4) => $v === null ? '—' : '$'.number_format($v, $d))
+<h2>Groq cost (30 days)</h2>
+<p class="small muted">From recorded usage of every Groq call (counts only) at the prices in <code>config/costs.php</code>
+    ({{ $cost['prices_as_of'] }}; check groq.com/pricing). Audio length is estimated from file size. Eval runs are not counted.</p>
+<div class="grid" id="groq-cost">
+    <div class="card kpi"><b>{{ $usd($cost['per_log'], 5) }}</b><span>per log · {{ $cost['logs'] }} logs</span></div>
+    <div class="card kpi"><b>{{ $usd($cost['per_user_month']) }}</b><span>per person per month · {{ $cost['logs_per_user_day'] ?? '—' }} logs/day</span></div>
+    <div class="card kpi"><b>{{ $usd($cost['cost']['total'], 2) }}</b><span>total · speech {{ $usd($cost['cost']['stt'], 2) }}, parse {{ $usd($cost['cost']['parse'], 2) }}</span></div>
+    <div class="card kpi"><b>{{ $cost['tokens']['prompt_per_parse'] ?? '—' }} / {{ $cost['tokens']['completion_per_parse'] ?? '—' }}</b><span>tokens per parse, in / out · {{ $cost['calls']['failed'] }} failed calls</span></div>
+</div>
 @endsection

@@ -1,0 +1,78 @@
+<?php
+
+namespace App\Services\Costs;
+
+use App\Models\GroqCall;
+use App\Models\VoiceLog;
+use Carbon\CarbonImmutable;
+
+/**
+ * What Groq costs per log, from recorded usage (GroqCall) and list prices (config/costs.php).
+ * Only calls made while serving the app count (source = app): the eval command is reported apart.
+ * Failed calls (non-2xx) are not billed by Groq and are left out of the cost.
+ */
+class GroqCostReport
+{
+    /**
+     * @return array{days: int, logs: int, voice_logs: int, users: int, calls: array{stt: int, parse: int, failed: int},
+     *     tokens: array{prompt: int, completion: int, prompt_per_parse: int|null, completion_per_parse: int|null},
+     *     audio_seconds: float, cost: array{stt: float, parse: float, total: float},
+     *     per_log: float|null, per_user_month: float|null, logs_per_user_day: float|null, console_cost: float,
+     *     prices_as_of: string}
+     */
+    public function forDays(int $days = 30, ?CarbonImmutable $now = null): array
+    {
+        $since = ($now ?? CarbonImmutable::now())->subDays($days);
+        $calls = GroqCall::query()->where('created_at', '>=', $since)->get();
+        $ok = $calls->filter(fn (GroqCall $c) => $c->status >= 200 && $c->status < 300);
+        $app = $ok->where('source', 'app');
+        $stt = $app->where('kind', 'stt');
+        $parse = $app->where('kind', 'parse');
+
+        // Logs that went to Groq: usual-meal repeats (origin = repeat) never call it.
+        $logs = VoiceLog::query()->where('created_at', '>=', $since)->whereNull('origin');
+        $logCount = (clone $logs)->count();
+        $users = (clone $logs)->distinct()->count('user_id');
+
+        $cost = ['stt' => $this->sttCost($stt), 'parse' => $this->parseCost($parse)];
+        $cost['total'] = $cost['stt'] + $cost['parse'];
+        $perLog = $logCount === 0 ? null : $cost['total'] / $logCount;
+        $perUserDay = $users === 0 ? null : $logCount / $users / $days;
+
+        return [
+            'days' => $days,
+            'logs' => $logCount,
+            'voice_logs' => (clone $logs)->where('source', 'voice')->count(),
+            'users' => $users,
+            'calls' => ['stt' => $stt->count(), 'parse' => $parse->count(), 'failed' => $calls->count() - $ok->count()],
+            'tokens' => [
+                'prompt' => (int) $parse->sum('prompt_tokens'),
+                'completion' => (int) $parse->sum('completion_tokens'),
+                'prompt_per_parse' => $parse->isEmpty() ? null : (int) round($parse->avg('prompt_tokens')),
+                'completion_per_parse' => $parse->isEmpty() ? null : (int) round($parse->avg('completion_tokens')),
+            ],
+            'audio_seconds' => round((float) $stt->sum('audio_seconds'), 1),
+            'cost' => array_map(fn ($v) => round($v, 4), $cost),
+            'per_log' => $perLog === null ? null : round($perLog, 6),
+            'logs_per_user_day' => $perUserDay === null ? null : round($perUserDay, 2),
+            'per_user_month' => $perLog === null || $perUserDay === null ? null : round($perLog * $perUserDay * 30, 4),
+            'console_cost' => round($this->sttCost($ok->where('source', 'console')->where('kind', 'stt'))
+                + $this->parseCost($ok->where('source', 'console')->where('kind', 'parse')), 4),
+            'prices_as_of' => (string) config('costs.groq.prices_as_of'),
+        ];
+    }
+
+    private function sttCost($calls): float
+    {
+        $min = (float) config('costs.groq.stt_min_seconds');
+        $seconds = $calls->sum(fn (GroqCall $c) => max($min, (float) $c->audio_seconds));
+
+        return $seconds / 3600 * (float) config('costs.groq.stt_per_hour');
+    }
+
+    private function parseCost($calls): float
+    {
+        return $calls->sum('prompt_tokens') / 1e6 * (float) config('costs.groq.parse_input_per_m')
+            + $calls->sum('completion_tokens') / 1e6 * (float) config('costs.groq.parse_output_per_m');
+    }
+}
