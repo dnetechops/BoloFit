@@ -53,6 +53,7 @@ dependencies:
   image_picker: ^1.2.4
   pdfrx: ^3.7.0
   file_picker: ^13.6.3
+  workmanager: ^0.10.10
 
 dev_dependencies:
   flutter_test:

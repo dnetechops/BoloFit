@@ -59,6 +59,7 @@
     <li>We <strong>never</strong> use it for advertising or marketing, never sell it, and never share it with data brokers or information resellers.</li>
     <li>We never use it to decide eligibility for credit, insurance or employment.</li>
     <li>We share it only with the service providers needed to run {{ config('app.name') }} (section 7), under contract, or when the law requires.</li>
+    <li>Once connected, {{ config('app.name') }} also syncs in the background (about once an hour on Android if you allow "read in the background"; on iPhone when iOS allows), so your Today screen is current when you open it. It reads the same data, nothing more. Signing out stops it.</li>
     <li>You can turn access off at any time in iOS Settings → Health, or in Health Connect on Android. Data already synced stays in your log until you delete it (section 10).</li>
 </ul>
 <p>{{ config('app.name') }}'s use of information received from Health Connect follows the <a href="https://support.google.com/googleplay/android-developer/answer/12991134" rel="noopener">Health Connect Permissions policy</a>, including its Limited Use requirements.</p>

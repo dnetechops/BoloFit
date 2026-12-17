@@ -14,6 +14,7 @@ void main() {
   late MemorySessionStorage storage;
   late FakeHealthSource health;
   late MemoryHealthSyncStore store;
+  late FakeBackgroundSync background;
   late int userId;
 
   final ok = {
@@ -51,6 +52,7 @@ void main() {
         ),
       ];
     store = MemoryHealthSyncStore();
+    background = FakeBackgroundSync();
   });
 
   Future<void> boot(WidgetTester tester) => pumpApp(
@@ -59,6 +61,7 @@ void main() {
     storage: storage,
     health: health,
     healthStore: store,
+    background: background,
   );
 
   int posts() =>
@@ -77,7 +80,8 @@ void main() {
     await tester.tap(find.byKey(const Key('health-connect-button')));
     await tester.pumpAndSettle();
 
-    expect(health.calls, ['request']);
+    expect(health.calls, ['request', 'request-background']);
+    expect(background.enabled, isTrue, reason: 'background job scheduled');
     final metrics = api.lastBody('POST /health-sync/daily-metrics');
     expect(metrics['source'], 'healthkit');
     expect((metrics['metrics'] as List).single, containsPair('steps', 5400));
@@ -204,6 +208,31 @@ void main() {
       startOfDay(last).subtract(const Duration(days: 1)),
     );
     expect(store.marks[userId]!.lastSync!.isAfter(last), isTrue);
+  });
+
+  testWidgets('connected users get the background job; signing out stops it', (
+    tester,
+  ) async {
+    store.marks[userId] = HealthSyncMark(
+      connected: true,
+      lastSync: DateTime.now().subtract(const Duration(hours: 3)),
+    );
+    api.on('POST /auth/logout', 204);
+    await boot(tester);
+    expect(background.calls, ['enable']);
+
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('logout')),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.tap(find.byKey(const Key('logout')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('logout-confirm')));
+    await tester.pumpAndSettle();
+    expect(background.calls.last, 'disable');
   });
 
   testWidgets('synced a minute ago: open does not sync again', (tester) async {

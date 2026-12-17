@@ -7,6 +7,7 @@ import 'package:bolofit/core/config/env.dart';
 import 'package:bolofit/features/account/data/device_actions.dart';
 import 'package:bolofit/features/health_profile/data/incoming_files.dart';
 import 'package:bolofit/features/health_profile/data/report_scanner.dart';
+import 'package:bolofit/features/health_sync/data/background_sync.dart';
 import 'package:bolofit/features/health_sync/data/health_source.dart';
 import 'package:bolofit/features/health_sync/data/health_sync_store.dart';
 import 'package:bolofit/features/schedule/data/reminder_scheduler.dart';
@@ -33,6 +34,7 @@ Future<void> pumpApp(
   FakeDeviceActions? device,
   FakeReportScanner? scanner,
   FakeIncomingFiles? incoming,
+  FakeBackgroundSync? background,
   // Late in the day so no one-off "today" reminders are left to plan.
   DateTime? now,
 }) async {
@@ -80,6 +82,10 @@ Future<void> pumpApp(
         healthSourceProvider.overrideWithValue(health ?? FakeHealthSource()),
         healthSyncStoreProvider.overrideWithValue(
           healthStore ?? MemoryHealthSyncStore(),
+        ),
+        // Never touch the OS background scheduler in tests.
+        backgroundSyncProvider.overrideWithValue(
+          background ?? FakeBackgroundSync(),
         ),
         // Never open the real share sheet or browser in tests.
         deviceActionsProvider.overrideWithValue(device ?? FakeDeviceActions()),

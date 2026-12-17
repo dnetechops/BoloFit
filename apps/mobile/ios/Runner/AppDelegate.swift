@@ -1,6 +1,7 @@
 import Flutter
 import UIKit
 import UserNotifications
+import workmanager_apple
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
@@ -11,6 +12,15 @@ import UserNotifications
     // Lets flutter_local_notifications show reminders while the app is open
     // and route taps back to Dart.
     UNUserNotificationCenter.current().delegate = self as? UNUserNotificationCenterDelegate
+    // Background health sync (M25). The id must match Info.plist's
+    // BGTaskSchedulerPermittedIdentifiers and backgroundSyncTask in Dart.
+    WorkmanagerPlugin.setPluginRegistrantCallback { registry in
+      GeneratedPluginRegistrant.register(with: registry)
+    }
+    WorkmanagerPlugin.registerPeriodicTask(
+      withIdentifier: "com.dneco.bolofit.health-sync", earliestBeginInSeconds: 3600)
+    // UIScene app: handlers must be registered before launch finishes.
+    WorkmanagerPlugin.registerLaunchHandlers()
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 

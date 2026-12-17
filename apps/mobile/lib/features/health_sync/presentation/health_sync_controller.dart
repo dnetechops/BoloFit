@@ -6,10 +6,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/api/api_exception.dart';
 import '../../../core/auth/session_controller.dart';
 import '../../dashboard/presentation/today_controller.dart';
+import '../data/background_sync.dart';
 import '../data/health_source.dart';
 import '../data/health_sync_repository.dart';
+import '../data/health_sync_runner.dart';
 import '../data/health_sync_store.dart';
-import '../domain/health_records.dart';
 import '../../history/presentation/history_controller.dart';
 
 class HealthSyncState {
@@ -72,7 +73,12 @@ class HealthSyncController extends Notifier<HealthSyncState> {
   @override
   HealthSyncState build() {
     _userId = ref.watch(currentUserProvider.select((u) => u?.id));
-    if (_userId != null) Future.microtask(_start);
+    if (_userId != null) {
+      Future.microtask(_start);
+    } else {
+      // Signed out: the next person on this phone must not be synced.
+      Future.microtask(_disableBackground);
+    }
     return const HealthSyncState();
   }
 
@@ -97,7 +103,10 @@ class HealthSyncController extends Notifier<HealthSyncState> {
         lastSync: mark.lastSync,
         vitals: mark.vitals,
       );
-      if (state.connected) await sync();
+      if (state.connected) {
+        await _enableBackground();
+        await sync();
+      }
     } on Object catch (e) {
       debugPrint('health start: $e');
       if (ref.mounted) {
@@ -132,7 +141,27 @@ class HealthSyncController extends Notifier<HealthSyncState> {
       ),
     );
     state = state.copyWith(connected: true, clearError: true);
+    // Android asks once more, for "read in the background"; saying no keeps
+    // syncing on open and resume.
+    await _source.requestBackgroundAccess();
+    await _enableBackground();
     await sync(force: true);
+  }
+
+  Future<void> _enableBackground() async {
+    try {
+      await ref.read(backgroundSyncProvider).enable();
+    } on Object catch (e) {
+      debugPrint('background sync enable: ${e.runtimeType}');
+    }
+  }
+
+  Future<void> _disableBackground() async {
+    try {
+      await ref.read(backgroundSyncProvider).disable();
+    } on Object catch (e) {
+      debugPrint('background sync disable: ${e.runtimeType}');
+    }
   }
 
   /// Back from the Play Store / Settings: re-check, then sync if due.
@@ -172,29 +201,13 @@ class HealthSyncController extends Notifier<HealthSyncState> {
 
     state = state.copyWith(syncing: true, clearError: true);
     try {
-      final w = syncWindow(now, last);
-      final source = _source.source;
-      final repo = ref.read(healthSyncRepositoryProvider);
-
-      final metrics = await _source.dailyMetrics(w.from, w.to);
-      final workouts = await _source.workouts(w.from, w.to);
-      final sleep = mergeSleep(await _source.sleep(w.from, w.to))
-          .where((s) => !s.end.isBefore(w.from))
-          .toList();
-      final body = await _source.body(w.from, w.to);
-
-      if (metrics.isNotEmpty) await repo.dailyMetrics(source, metrics);
-      if (workouts.isNotEmpty) await repo.workouts(source, workouts);
-      if (sleep.isNotEmpty) await repo.sleep(source, sleep);
-      if (body.isNotEmpty) await repo.body(source, body);
-      if (state.vitals) await _syncVitals(userId, w.from, w.to);
-
-      await _store.write(
-        userId,
-        HealthSyncMark(connected: true, lastSync: now, vitals: state.vitals),
-      );
+      final vitals = await HealthSyncRunner(
+        source: _source,
+        repo: ref.read(healthSyncRepositoryProvider),
+        store: _store,
+      ).run(userId: userId, now: now, last: last, vitals: state.vitals);
       if (!ref.mounted || userId != _userId) return;
-      state = state.copyWith(syncing: false, lastSync: now);
+      state = state.copyWith(syncing: false, lastSync: now, vitals: vitals);
       ref.invalidate(todayProvider);
       invalidateHistory(ref);
     } on ApiException catch (e) {
@@ -207,21 +220,6 @@ class HealthSyncController extends Notifier<HealthSyncState> {
           error: "Couldn't read ${_source.displayName}. Pull to retry.",
         );
       }
-    }
-  }
-
-  /// Vitals ride along with every sync while consent is on. A 403 means it
-  /// was turned off (maybe on another phone): stop reading them, quietly.
-  Future<void> _syncVitals(int userId, DateTime from, DateTime to) async {
-    final readings = await _source.vitals(from, to);
-    if (readings.isEmpty) return;
-    try {
-      await ref
-          .read(healthSyncRepositoryProvider)
-          .vitals(_source.source, readings);
-    } on ServerException catch (e) {
-      if (e.statusCode != 403) rethrow;
-      state = state.copyWith(vitals: false);
     }
   }
 }

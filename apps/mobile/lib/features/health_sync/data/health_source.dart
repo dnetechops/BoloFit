@@ -53,6 +53,13 @@ abstract class HealthSource {
   /// SpO2, breathing rate, temperature, blood pressure, glucose. Only read
   /// while the user's vitals consent is on.
   Future<List<VitalSample>> vitals(DateTime from, DateTime to);
+
+  /// Android: asks Health Connect for "read in the background" (asked right
+  /// after the main sheet). iOS: nothing to ask; true.
+  Future<bool> requestBackgroundAccess();
+
+  /// Whether a background run may read now (Android permission; iOS true).
+  Future<bool> canReadInBackground();
 }
 
 class UnsupportedHealthSource implements HealthSource {
@@ -81,6 +88,10 @@ class UnsupportedHealthSource implements HealthSource {
   Future<List<BodyDay>> body(DateTime from, DateTime to) async => const [];
   @override
   Future<bool> requestVitalsAccess() async => false;
+  @override
+  Future<bool> requestBackgroundAccess() async => false;
+  @override
+  Future<bool> canReadInBackground() async => false;
   @override
   Future<List<VitalSample>> vitals(DateTime from, DateTime to) async =>
       const [];
@@ -152,6 +163,22 @@ class PluginHealthSource implements HealthSource {
     HealthDataType.BLOOD_PRESSURE_DIASTOLIC,
     HealthDataType.BLOOD_GLUCOSE,
   ];
+
+  @override
+  Future<bool> requestBackgroundAccess() async {
+    if (_ios) return true;
+    await _ready();
+    if (!await _health.isHealthDataInBackgroundAvailable()) return false;
+    if (await _health.isHealthDataInBackgroundAuthorized()) return true;
+    return _health.requestHealthDataInBackgroundAuthorization();
+  }
+
+  @override
+  Future<bool> canReadInBackground() async {
+    if (_ios) return true;
+    await _ready();
+    return _health.isHealthDataInBackgroundAuthorized();
+  }
 
   @override
   Future<bool> requestVitalsAccess() async {
