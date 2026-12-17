@@ -20,12 +20,10 @@ plus steps/sleep from Apple Health / Health Connect and schedule reminders.
 ## Do NOT overwrite or delete (fix in place + explain in the PR)
 - `apps/api/config/groq.php`, `apps/api/app/Services/Groq/GroqClient.php`
 - `apps/api/app/Services/VoiceLog/{VoiceLogParser,FoodMatcher,VoiceLogCommitter}.php`
-- `apps/api/app/Http/Controllers/Api/V1/VoiceLogController.php`
 - `apps/api/app/Console/Commands/{EvalVoiceLogParser,ImportExercises}.php`
-- `apps/api/app/Models/*.php`, `apps/api/routes/api.php`
+- `apps/api/app/Models/*.php`, `apps/api/routes/api.php`, `apps/api/app/Http/Controllers/Api/V1/VoiceLogController.php`
 - `apps/api/database/migrations/2026_12_08_000001_create_health_core_tables.php`
-- `packages/contracts/voice-log.schema.json`, `packages/contracts/openapi.yaml` (additive edits OK)
-- `.circleci/*`, `data/test-utterances.jsonl`
+- `packages/contracts/voice-log.schema.json`, `packages/contracts/openapi.yaml` (additive edits OK); `.circleci/*`, `data/test-utterances.jsonl`
 
 ## Backend (apps/api)
 - Routes under `/api/v1` (`routes/api.php`, registered in `bootstrap/app.php`). Auth: Sanctum bearer tokens.
@@ -76,14 +74,16 @@ plus steps/sleep from Apple Health / Health Connect and schedule reminders.
 - Feature-first `lib/features/<f>/{data,domain,presentation}`, no logic in widgets; shared `lib/core/*`; shell `lib/app/`.
 - All HTTP through `core/api/api_client.dart`; repos throw only `ApiException`. Tests: `FakeApi` + `pumpApp` (`test/helpers/`).
 - Session: `core/auth/session_controller.dart` owns token + cached user. Any 401 signs out. Router redirects from `SessionState`.
+  Tabs (M31, paths only via `Routes`): Home `/today` (+ `/today/week`, bell → Reminders `/profile/reminders`), Nutrition
+  `/log` (Log + today by slot + My foods), Health `/health`, Profile. No Community. Tests: `tapTab`, `openWeek`, `openReminders`.
 - Today + Week (`features/history`) edit entries in sheets (`entry_editors.dart`) via `EntryEditController`; every
   write invalidates `todayProvider` + `invalidateHistory(ref)` (also logs, health sync). Synced workouts are read-only.
-- Profile → Health profile (`features/health_profile`): weight (kg/lb by region), labs behind `ConsentSheet`, vitals tap → `VitalScreen` (30d/90d/1y, avg/min/max, no ranges). Scan: photo
+- Health tab (`features/health_profile`): weight (kg/lb by region), labs behind `ConsentSheet`, vitals tap → `VitalScreen` (30d/90d/1y, avg/min/max, no ranges). Scan: photo
   → ML Kit, or PDF (picked, or "Open with"/Share via native `incoming_file` channel → `AppShell`) → pdfrx text (`pdf_lines.dart`;
   OCR if image-only; password never stored); on the phone, file deleted → `report_parser.dart` → user checks every value.
 - Profile → Privacy & data (`features/account`): `privacyPoints` (must match the website), export, delete account;
   share sheet + browser behind `DeviceActions` (fake in `pumpApp`). Calorie goal field: empty = estimate (`kcalDisclaimer`).
-- Log tab: card edits via `LogController`; usual-meal chips (`GET /meals/frequent`, `FrequentMeals`: own meals ≥2× in 30 d) make a
+- Nutrition tab (Log): card edits via `LogController`; usual-meal chips (`GET /meals/frequent`, `FrequentMeals`: own meals ≥2× in 30 d) make a
   draft with no Groq (`origin: repeat`). After a confirm, invalidate `todayProvider`, `frequentMealsProvider`, history (+ schedules if changed).
 - Reminders are local (API stores schedules, phone fires them). `ScheduleController` re-plans ALL after every change or
   `todayProvider` update (`planReminders`, pure, ≤60 for iOS's 64) via `ReminderScheduler` (inexact; ask permission only

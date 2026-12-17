@@ -117,6 +117,6 @@ void main() {
       find.text('Turn on lab results to import a report.'),
       findsOneWidget,
     );
-    expect(find.text('Health profile'), findsOneWidget);
+    expect(find.byKey(const Key('health-disclaimer')), findsOneWidget);
   });
 }

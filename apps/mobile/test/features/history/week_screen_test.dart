@@ -109,7 +109,7 @@ Future<FakeApi> _openWeek(WidgetTester tester, {Object? week}) async {
       userJson: jsonEncode(userJson()),
     ),
   );
-  await tester.tap(find.text('Week'));
+  await openWeek(tester);
   await tester.pumpAndSettle();
   return api;
 }

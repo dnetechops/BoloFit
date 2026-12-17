@@ -29,16 +29,20 @@ abstract final class Routes {
   static const login = '/login';
   static const register = '/register';
   static const onboarding = '/onboarding';
+  // Tabs (M31): Home, Nutrition, Health, Profile.
   static const today = '/today';
-  static const week = '/week';
-  static String weekDay(String date) => '/week/day/$date';
-  static const log = '/log';
-  static const schedule = '/schedule';
+  static const week = '/today/week';
+  static String weekDay(String date) => '/today/week/day/$date';
+  static const log = '/log'; // Nutrition tab (reminder taps open it too)
+  static const myFoods = '/log/foods';
+  static const health = '/health';
+  static String vital(String kind) => '/health/vital/$kind';
+  static String lab(String marker) => '/health/lab/$marker';
+  static const scan = '/health/scan';
   static const profile = '/profile';
   static const editProfile = '/profile/edit';
   static const privacy = '/profile/privacy';
-  static const myFoods = '/profile/foods';
-  static const health = '/profile/health';
+  static const schedule = '/profile/reminders';
 }
 
 /// Where the session state allows [location] to go. Null = stay.
@@ -84,19 +88,17 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: Routes.today,
                 builder: (_, _) => const TodayScreen(),
-              ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: Routes.week,
-                builder: (_, _) => const WeekScreen(),
                 routes: [
                   GoRoute(
-                    path: 'day/:date',
-                    builder: (_, state) =>
-                        DayScreen(date: state.pathParameters['date']!),
+                    path: 'week',
+                    builder: (_, _) => const WeekScreen(),
+                    routes: [
+                      GoRoute(
+                        path: 'day/:date',
+                        builder: (_, state) =>
+                            DayScreen(date: state.pathParameters['date']!),
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -104,14 +106,46 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           StatefulShellBranch(
             routes: [
-              GoRoute(path: Routes.log, builder: (_, _) => const LogScreen()),
+              GoRoute(
+                path: Routes.log,
+                builder: (_, _) => const LogScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'foods',
+                    builder: (_, _) => const MyFoodsScreen(),
+                  ),
+                ],
+              ),
             ],
           ),
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: Routes.schedule,
-                builder: (_, _) => const ScheduleScreen(),
+                path: Routes.health,
+                builder: (_, _) => const HealthProfileScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'vital/:kind',
+                    builder: (_, state) =>
+                        VitalScreen(kind: state.pathParameters['kind']!),
+                  ),
+                  GoRoute(
+                    path: 'lab/:marker',
+                    builder: (_, state) => LabMarkerScreen(
+                      marker: state.pathParameters['marker']!,
+                    ),
+                  ),
+                  GoRoute(
+                    path: 'scan',
+                    builder: (_, state) => ScanReviewScreen(
+                      // No scan (e.g. restored after the app was killed):
+                      // the empty screen offers to add by hand.
+                      scan:
+                          state.extra as ReportScan? ??
+                          const ReportScan(values: []),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -126,39 +160,12 @@ final routerProvider = Provider<GoRouter>((ref) {
                     builder: (_, _) => const EditProfileScreen(),
                   ),
                   GoRoute(
-                    path: 'foods',
-                    builder: (_, _) => const MyFoodsScreen(),
-                  ),
-                  GoRoute(
                     path: 'privacy',
                     builder: (_, _) => const PrivacyScreen(),
                   ),
                   GoRoute(
-                    path: 'health',
-                    builder: (_, _) => const HealthProfileScreen(),
-                    routes: [
-                      GoRoute(
-                        path: 'vital/:kind',
-                        builder: (_, state) =>
-                            VitalScreen(kind: state.pathParameters['kind']!),
-                      ),
-                      GoRoute(
-                        path: 'lab/:marker',
-                        builder: (_, state) => LabMarkerScreen(
-                          marker: state.pathParameters['marker']!,
-                        ),
-                      ),
-                      GoRoute(
-                        path: 'scan',
-                        builder: (_, state) => ScanReviewScreen(
-                          // No scan (e.g. restored after the app was killed):
-                          // the empty screen offers to add by hand.
-                          scan:
-                              state.extra as ReportScan? ??
-                              const ReportScan(values: []),
-                        ),
-                      ),
-                    ],
+                    path: 'reminders',
+                    builder: (_, _) => const ScheduleScreen(),
                   ),
                 ],
               ),

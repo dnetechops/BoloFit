@@ -43,7 +43,18 @@ class TodayScreen extends ConsumerWidget {
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: const BrandLogo(size: 34)),
+      appBar: AppBar(
+        title: const BrandLogo(size: 34),
+        actions: [
+          IconButton(
+            key: const Key('today-reminders'),
+            tooltip: 'Reminders',
+            icon: const Icon(BrandIcons.notification),
+            onPressed: () => context.go(Routes.schedule),
+          ),
+          const SizedBox(width: 4),
+        ],
+      ),
       body: RefreshIndicator(
         onRefresh: () => _refresh(ref),
         child: ListView(
@@ -79,6 +90,18 @@ class TodayScreen extends ConsumerWidget {
                     onPressed: () => ref.invalidate(todayProvider),
                   ),
                 ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Card(
+              margin: EdgeInsets.zero,
+              child: ListTile(
+                key: const Key('today-week'),
+                leading: const IconBadge(BrandIcons.healthInsights, size: 36),
+                title: const Text('This week'),
+                subtitle: const Text('Daily totals, averages and trends'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.go(Routes.week),
               ),
             ),
             const SizedBox(height: 24),

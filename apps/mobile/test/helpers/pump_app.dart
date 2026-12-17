@@ -106,3 +106,28 @@ Future<void> pumpApp(
   );
   await tester.pumpAndSettle();
 }
+
+/// Taps a bottom-navigation tab (Home, Nutrition, Health, Profile).
+Future<void> tapTab(WidgetTester tester, String label) => tester.tap(
+  find.descendant(of: find.byType(NavigationBar), matching: find.text(label)),
+);
+
+/// Home → This week.
+Future<void> openWeek(WidgetTester tester) async {
+  await tapTab(tester, 'Home');
+  await tester.pumpAndSettle();
+  final card = find.byKey(const Key('today-week'));
+  await tester.scrollUntilVisible(
+    card,
+    300,
+    scrollable: find.byType(Scrollable).first,
+  );
+  await tester.tap(card);
+}
+
+/// Home → Reminders (bell in the app bar).
+Future<void> openReminders(WidgetTester tester) async {
+  await tapTab(tester, 'Home');
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(const Key('today-reminders')));
+}

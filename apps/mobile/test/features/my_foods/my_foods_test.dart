@@ -142,7 +142,7 @@ void main() {
       })
       ..on('POST /voice-logs/7/confirm', 201, confirmedJson());
     await pumpApp(tester, api: api, storage: storage);
-    await tester.tap(find.text('Log'));
+    await tapTab(tester, 'Nutrition');
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('log-text')), 'thepla');
     await tester.pump();
@@ -208,7 +208,7 @@ void main() {
         'meta': {'meals_updated': 0},
       });
     await pumpApp(tester, api: api, storage: storage);
-    await tester.tap(find.text('Log'));
+    await tapTab(tester, 'Nutrition');
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('log-text')), 'thepla');
     await tester.pump();
@@ -246,7 +246,7 @@ void main() {
         },
       });
     await pumpApp(tester, api: api, storage: storage);
-    await tester.tap(find.text('Log'));
+    await tapTab(tester, 'Nutrition');
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('log-text')), 'thepla');
     await tester.pump();
@@ -312,14 +312,11 @@ void main() {
       })
       ..on('DELETE /my-foods/3', 204);
     await pumpApp(tester, api: api, storage: storage);
-    await tester.tap(find.text('Profile'));
+    await tapTab(tester, 'Nutrition');
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.byKey(const Key('profile-my-foods')),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.tap(find.byKey(const Key('profile-my-foods')));
+    await tester.ensureVisible(find.byKey(const Key('nutrition-my-foods')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('nutrition-my-foods')));
     await tester.pumpAndSettle();
 
     expect(find.text('thepla'), findsOneWidget);
@@ -357,14 +354,11 @@ void main() {
   testWidgets('My foods: empty state', (tester) async {
     api.on('GET /my-foods', 200, {'data': <Object>[]});
     await pumpApp(tester, api: api, storage: storage);
-    await tester.tap(find.text('Profile'));
+    await tapTab(tester, 'Nutrition');
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.byKey(const Key('profile-my-foods')),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.tap(find.byKey(const Key('profile-my-foods')));
+    await tester.ensureVisible(find.byKey(const Key('nutrition-my-foods')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('nutrition-my-foods')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('own-foods-empty')), findsOneWidget);
   });

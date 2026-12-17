@@ -97,7 +97,7 @@ void main() {
     tester,
   ) async {
     final api = await _pump(tester, _user());
-    await tester.tap(find.text('Profile'));
+    await tapTab(tester, 'Profile');
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
       find.byKey(const Key('profile-kcal-goal')),
@@ -134,7 +134,7 @@ void main() {
   ) async {
     final api = await _pump(tester, _user(goal: 1800));
     api.on('PATCH /me', 200, {'data': _user()});
-    await tester.tap(find.text('Profile'));
+    await tapTab(tester, 'Profile');
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('profile-edit')));
     await tester.pumpAndSettle();
@@ -186,7 +186,7 @@ void main() {
         },
       }),
     );
-    await tester.tap(find.text('Week'));
+    await openWeek(tester);
     await tester.pumpAndSettle();
     expect(find.text('Calories in · goal 2,000'), findsOneWidget);
     expect(find.byKey(const Key('week-kcal-goal-line')), findsOneWidget);

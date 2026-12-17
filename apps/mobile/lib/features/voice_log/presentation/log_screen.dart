@@ -10,6 +10,10 @@ import '../domain/pending_log.dart';
 import 'log_controller.dart';
 import 'offline_queue.dart';
 import 'voice_button.dart';
+import '../../dashboard/domain/dashboard.dart';
+import '../../dashboard/domain/day_summary.dart' show formatNumber;
+import '../../dashboard/presentation/today_controller.dart';
+import '../../../core/widgets/brand_widgets.dart';
 import '../../../app/brand_icons.g.dart';
 
 /// Log tab: speak or type -> confirmation card -> save.
@@ -62,7 +66,7 @@ class _LogScreenState extends ConsumerState<LogScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Log'),
+        title: const Text('Nutrition'),
         actions: [
           if (state is LogReviewing)
             TextButton(
@@ -193,9 +197,116 @@ class _Composer extends ConsumerWidget {
             'One sentence can hold meals, workouts, water, sleep and reminder changes.',
             style: theme.textTheme.bodySmall,
           ),
+        if (!busy) ...[
+          const SizedBox(height: 24),
+          const _TodaySoFar(),
+          Card(
+            child: ListTile(
+              key: const Key('nutrition-my-foods'),
+              leading: const Icon(BrandIcons.calories),
+              title: const Text('My foods'),
+              subtitle: const Text(
+                "Calories you added for foods we don't know",
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.go(Routes.myFoods),
+            ),
+          ),
+        ],
       ],
     );
   }
+}
+
+/// Nutrition tab: today's meals by slot and water, from the dashboard.
+/// Hidden while loading or on error (Home shows those).
+class _TodaySoFar extends ConsumerWidget {
+  const _TodaySoFar();
+
+  static const _slots = {
+    'breakfast': 'Breakfast',
+    'lunch': 'Lunch',
+    'dinner': 'Dinner',
+    'snack': 'Snacks',
+  };
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final d = ref.watch(todayProvider).value;
+    if (d == null) return const SizedBox.shrink();
+    final theme = Theme.of(context);
+    final muted = theme.textTheme.bodyMedium?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
+    final kcal = formatNumber(d.kcalIn);
+    return Card(
+      key: const Key('nutrition-today'),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text('Today so far', style: theme.textTheme.titleMedium),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                const IconBadge(BrandIcons.nutrition, size: 36),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    d.kcalGoal == null
+                        ? '${d.kcalIncomplete ? '$kcal+' : kcal} kcal eaten'
+                        : '${d.kcalIncomplete ? '$kcal+' : kcal} of '
+                              '${formatThousands(d.kcalGoal!)} kcal',
+                    style: theme.textTheme.titleSmall,
+                  ),
+                ),
+              ],
+            ),
+            if (d.kcalGoal != null) ...[
+              const SizedBox(height: 8),
+              BrandProgressBar(value: progress(d.kcalIn.round(), d.kcalGoal!)),
+            ],
+            const SizedBox(height: 8),
+            for (final e in _slots.entries)
+              _Line(e.value, switch (d.mealSlots.where(
+                (s) => s.slot == e.key,
+              )) {
+                final m when m.isEmpty => 'Not logged',
+                final m =>
+                  '${formatNumber(m.first.kcal)}${m.first.kcalIncomplete ? '+' : ''} kcal',
+              }, muted),
+            _Line('Water', '${d.waterMl} of ${d.waterGoalMl} ml', muted),
+            const SizedBox(height: 4),
+            Text(
+              'Calories are estimates from our food database. '
+              'Edit any meal on Home.',
+              style: theme.textTheme.bodySmall,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Line extends StatelessWidget {
+  const _Line(this.label, this.value, this.style);
+
+  final String label;
+  final String value;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 4),
+    child: Row(
+      children: [
+        Expanded(child: Text(label)),
+        Text(value, style: style),
+      ],
+    ),
+  );
 }
 
 /// "Your usual meals": one tap makes a draft from the user's own history.

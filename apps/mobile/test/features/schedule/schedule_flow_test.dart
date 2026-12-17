@@ -40,7 +40,7 @@ void main() {
 
   Future<void> openSchedule(WidgetTester tester) async {
     await pumpApp(tester, api: api, storage: storage, reminders: reminders);
-    await tester.tap(find.text('Schedule'));
+    await openReminders(tester);
     await tester.pumpAndSettle();
   }
 
@@ -232,7 +232,7 @@ void main() {
     await pumpApp(tester, api: api, storage: storage, reminders: reminders);
     expect(reminders.scheduled, hasLength(1));
 
-    await tester.tap(find.text('Profile'));
+    await tapTab(tester, 'Profile');
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
       find.byKey(const Key('logout')),
@@ -287,7 +287,7 @@ void main() {
         scheduleJson(id: 5, type: 'water', label: 'Water', time: '11:00'),
       ],
     });
-    await tester.tap(find.text('Log'));
+    await tapTab(tester, 'Nutrition');
     await tester.pumpAndSettle();
     await tester.enterText(
       find.byKey(const Key('log-text')),

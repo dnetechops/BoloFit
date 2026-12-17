@@ -20,17 +20,26 @@ void main() {
 
   Future<void> openProfile(WidgetTester tester) async {
     await pumpApp(tester, api: api, storage: storage);
-    await tester.tap(find.text('Profile'));
+    await tapTab(tester, 'Profile');
     await tester.pumpAndSettle();
   }
 
-  testWidgets('bottom nav has the five tabs', (tester) async {
+  testWidgets('bottom nav has the four tabs, no Community', (tester) async {
     await pumpApp(tester, api: api, storage: storage);
 
-    for (final tab in ['Today', 'Week', 'Log', 'Schedule', 'Profile']) {
-      expect(find.text(tab), findsWidgets);
+    final nav = find.byType(NavigationDestination);
+    expect(nav, findsNWidgets(4));
+    for (final tab in ['Home', 'Nutrition', 'Health', 'Profile']) {
+      expect(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.text(tab),
+        ),
+        findsOneWidget,
+      );
     }
-    await tester.tap(find.text('Log'));
+    expect(find.text('Community'), findsNothing);
+    await tapTab(tester, 'Nutrition');
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('log-text')), findsOneWidget);
   });

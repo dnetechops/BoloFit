@@ -79,14 +79,7 @@ Future<(FakeApi, FakeReportScanner)> _open(
     scanner: scanner,
     now: DateTime(2026, 12, 15, 10),
   );
-  await tester.tap(find.text('Profile'));
-  await tester.pumpAndSettle();
-  await tester.scrollUntilVisible(
-    find.byKey(const Key('profile-health')),
-    200,
-    scrollable: find.byType(Scrollable).last,
-  );
-  await tester.tap(find.byKey(const Key('profile-health')));
+  await tapTab(tester, 'Health');
   await tester.pumpAndSettle();
   await tester.scrollUntilVisible(
     find.byKey(const Key('lab-scan')),

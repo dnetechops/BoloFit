@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/router.dart';
+
 import '../../../core/api/api_exception.dart';
 import '../../../core/api/field_errors.dart';
 import '../../../core/config/clock.dart';
@@ -76,10 +78,7 @@ Future<void> _readAndReview(
       ({required bool wrong}) => askPdfPassword(context, wrong: wrong),
     );
     if (scan == null || !context.mounted) return;
-    final next = await context.push<String>(
-      '/profile/health/scan',
-      extra: scan,
-    );
+    final next = await context.push<String>(Routes.scan, extra: scan);
     if (next == 'manual' && context.mounted) await showLabSheet(context);
   } on ScanUnavailableException {
     messenger.showSnackBar(

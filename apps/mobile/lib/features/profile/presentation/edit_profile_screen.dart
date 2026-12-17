@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/router.dart';
+
 import '../../../core/auth/session_controller.dart';
 import 'profile_controller.dart';
 import 'profile_form.dart';
@@ -33,7 +35,7 @@ class EditProfileScreen extends ConsumerWidget {
                 ScaffoldMessenger.of(
                   context,
                 ).showSnackBar(const SnackBar(content: Text('Profile saved')));
-                context.go('/profile');
+                context.go(Routes.profile);
               }
             },
           ),
