@@ -246,8 +246,8 @@ class LogController extends Notifier<LogState> {
   );
 
   /// The user added calories for a food (M26): every unknown item of it on
-  /// the card (same name and unit) shows them now.
-  void applyOwnFood(OwnFood food) => _edit(
+  /// the card with the same name and unit shows them now.
+  void applyOwnFood(String name, String? unit, double kcalPerQty) => _edit(
     (d) => d.copyWith(
       entries: [
         for (final e in d.entries)
@@ -255,8 +255,11 @@ class LogController extends Notifier<LogState> {
               ? e.copyWith(
                   items: [
                     for (final i in e.items)
-                      i.kcal == null && food.fits(i.name, i.unit)
-                          ? i.withOwnKcal(food.kcalPerQty)
+                      i.kcal == null &&
+                              normalizeFoodName(i.name) ==
+                                  normalizeFoodName(name) &&
+                              normalizeUnit(i.unit) == normalizeUnit(unit)
+                          ? i.withOwnKcal(kcalPerQty)
                           : i,
                   ],
                 )

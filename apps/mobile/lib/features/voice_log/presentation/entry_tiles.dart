@@ -262,7 +262,10 @@ class _FoodItemRow extends ConsumerWidget {
                           name: item.name,
                           unit: item.unit,
                         );
-                        if (r != null) c.applyOwnFood(r.food);
+                        final perQty = r?.kcalPerQty(item.unit);
+                        if (perQty != null) {
+                          c.applyOwnFood(item.name, item.unit, perQty);
+                        }
                       },
                     ),
                 ],

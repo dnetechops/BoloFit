@@ -26,11 +26,12 @@ class OwnFoodController {
     String? unit,
     required String kcal,
   }) async {
+    final entered = parseNumber(kcal)!;
     final r = await _ref
         .read(ownFoodRepositoryProvider)
-        .save(name: name, unit: unit, kcal: parseNumber(kcal)!);
+        .save(name: name, unit: unit, kcal: entered);
     _refresh();
-    return r;
+    return OwnFoodSaved(r.food, r.mealsUpdated, entered: entered);
   }
 
   Future<void> delete(int id) async {
