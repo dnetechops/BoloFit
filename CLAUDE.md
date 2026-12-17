@@ -91,7 +91,7 @@ plus steps/sleep from Apple Health / Health Connect and schedule reminders.
   one-offs (id x8) dropped once done (meal slot/workout/water). Tests: `FakeReminderScheduler`, clock 23:59 (`pumpApp`).
 - Health: `HealthSource` (`health_sync/data`) wraps the `health` plugin, READ only (activity, heart, weight/body fat,
   sleep, workouts; vitals only once consented, `HealthSyncMark.vitals`; manifest + Info.plist must match). `HealthSyncController` syncs on open, resume (5-min
-  throttle) and pull-to-refresh (forced); pure logic (`mergeSleep`, `syncWindow`) lives in `health_sync/domain`.
+  throttle), pull-to-refresh and `workmanager` hourly (`background_sync.dart`, same `HealthSyncRunner`; sign-out cancels).
   Tests get `FakeHealthSource` + `MemoryHealthSyncStore` from `pumpApp`. Today reads `todayProvider` (dashboard).
 - Voice: the mic is behind `VoiceRecorder` (`voice_log/data/voice_recorder.dart`, `record` package: AAC m4a,
   mono 16 kHz, 64 kbps, max 60 s). Tests override `voiceRecorderProvider` with `FakeVoiceRecorder` (`pumpApp`

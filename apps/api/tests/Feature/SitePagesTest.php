@@ -86,3 +86,9 @@ it('says scanned reports are read on the phone and the photo or PDF is never upl
         ->assertSee('scan your report')
         ->assertSee('The photo or PDF is never uploaded to us or anyone else');
 });
+
+it('says the privacy policy covers background health sync and how to stop it', function () {
+    $this->get('/privacy')->assertOk()
+        ->assertSee('also syncs in the background')
+        ->assertSee('Signing out stops it.');
+});

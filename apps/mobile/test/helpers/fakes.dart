@@ -8,6 +8,7 @@ import 'package:bolofit/features/account/data/device_actions.dart';
 import 'package:bolofit/features/health_profile/data/incoming_files.dart';
 import 'package:bolofit/features/health_profile/data/report_scanner.dart';
 import 'package:bolofit/features/health_profile/domain/report_parser.dart';
+import 'package:bolofit/features/health_sync/data/background_sync.dart';
 import 'package:bolofit/features/health_sync/data/health_source.dart';
 import 'package:bolofit/features/health_sync/data/health_sync_store.dart';
 import 'package:bolofit/features/health_sync/domain/health_records.dart';
@@ -268,6 +269,18 @@ class FakeHealthSource implements HealthSource {
     return grant;
   }
 
+  /// Android "read in the background": what the user answers.
+  bool backgroundGrant = true;
+
+  @override
+  Future<bool> requestBackgroundAccess() async {
+    calls.add('request-background');
+    return backgroundGrant;
+  }
+
+  @override
+  Future<bool> canReadInBackground() async => backgroundGrant;
+
   @override
   Future<List<VitalSample>> vitals(DateTime from, DateTime to) async {
     calls.add('read-vitals');
@@ -516,4 +529,16 @@ Map<String, dynamic> weekJson({
         },
     'nutrient_averages': nutrientAverages,
   };
+}
+
+/// Records enable/disable instead of touching the OS scheduler.
+class FakeBackgroundSync implements BackgroundSync {
+  final calls = <String>[];
+  bool get enabled => calls.isNotEmpty && calls.last == 'enable';
+
+  @override
+  Future<void> enable() async => calls.add('enable');
+
+  @override
+  Future<void> disable() async => calls.add('disable');
 }
