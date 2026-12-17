@@ -47,8 +47,9 @@ const privacyPoints = <(String, String)>[
   ),
   (
     'Who processes it',
-    'Groq (or OpenAI as a backup) turns your words into a log entry. We '
-        'never sell your data or use it for ads.',
+    'Groq (or OpenAI as a backup) turns your words into a log entry. Crash '
+        'reports (Sentry) carry no health data. We never sell your data or use '
+        'it for ads.',
   ),
   (
     'Your control',

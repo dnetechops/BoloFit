@@ -3,8 +3,7 @@
 Health tracking app: log meals, exercise, water and sleep in one spoken/typed sentence (parsed by Groq),
 plus steps/sleep from Apple Health / Health Connect and schedule reminders.
 "BoloFit" is a working name. Display name lives in ONE value per app:
-- API: `APP_NAME` in `apps/api/.env` (default in `config/app.php`)
-- Mobile: `APP_DISPLAY_NAME` in `apps/mobile/config/app.xcconfig` (iOS + Android launcher; in-app unless `--dart-define=APP_NAME`)
+- API: `APP_NAME` in `apps/api/.env` (default in `config/app.php`) · Mobile: `APP_DISPLAY_NAME` in `apps/mobile/config/app.xcconfig` (iOS + Android launcher; in-app unless `--dart-define=APP_NAME`)
 
 ## Layout
 - `apps/api` Laravel 13 (PHP 8.3+) · `apps/mobile` Flutter (stable, Dart 3) · `packages/contracts` shared contracts
@@ -31,7 +30,8 @@ plus steps/sleep from Apple Health / Health Connect and schedule reminders.
   Only `php artisan voicelog:eval` hits real Groq (manual, or CI on main). Every Groq call is metered in `groq_calls` (tokens, audio
   secs; no user/content) by `GroqUsageRecorder`; `costs:report` + admin = cost per log (`config/costs.php`). Load test: `docs/runbooks/load-test.md`.
   `LlmGateway` (bound as `GroqClient`): Groq keys → OpenAI on 401/403/429/5xx; `LlmBudget`. Prompt tokens: `docs/runbooks/prompt-tokens.md`.
-- Groq key only in `.env`. Never commit secrets. Never log transcripts at info level or above.
+- Groq key only in `.env`. Never commit secrets. Never log transcripts at info level or above. Sentry (M36, `SENTRY_DSN`): type + stack
+  only via `SentryScrubber` / `crash_reporting.dart`; never loosen (`docs/runbooks/sentry.md`).
 - App database is MySQL 8.4 (`.env.example`, `config/database.php` default, `infra/docker-compose.yml`). Tests use SQLite
   `:memory:` (`phpunit.xml`), so code must be DB-agnostic or document a MySQL requirement. CI runs `migrate:fresh` on MySQL.
 - Rate limiters live in `AppServiceProvider::boot()`: `voice-log` (10/min, 150/day per user), `login` (5/min per

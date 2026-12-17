@@ -40,6 +40,7 @@
     <tr><td>Reminders</td><td>Reminder type, days and times</td><td>Syncing your schedule; the phone fires the notifications</td></tr>
     <tr><td>Waitlist (website)</td><td>Email, which phone you use, which form you used</td><td>Telling you when {{ config('app.name') }} launches (see below)</td></tr>
     <tr><td>Technical</td><td>IP address, device type, app version, error and request logs</td><td>Security, rate limiting and fixing problems</td></tr>
+    <tr><td id="crash">Crash reports</td><td>When the app or our servers hit an error: the type of error, where in our code it happened, the app version, and the phone model and operating system. Never the error's text, what you logged, your health data, the screens you visited, your name, email or any account ID</td><td>Finding and fixing bugs</td></tr>
 </table>
 <p>We don't use advertising SDKs, and this website sets no cookies.</p>
 <p id="waitlist"><strong>Waitlist.</strong> If you join the waitlist on our website, we keep your email and the phone you picked, only to tell you when {{ config('app.name') }} launches. We don't add you to marketing lists and we don't share your email except with the provider we use to send the launch email. We delete waitlist emails once launch emails are sent, and in any case within 12 months, or sooner if you ask (section 10).</p>
@@ -93,6 +94,7 @@
     <tr><td>Groq, Inc. (USA)</td><td>Voice clips and the text of your logs</td><td>Speech-to-text, and turning sentences into structured entries</td></tr>
     <tr><td>OpenAI, L.L.C. (USA), backup only</td><td>The same, only when Groq is unavailable or at its limit</td><td>The same</td></tr>
     <tr><td><x-legal key="hosting" label="hosting provider" /></td><td>All data stored by the service</td><td>Servers and database</td></tr>
+    <tr><td>Functional Software, Inc. (Sentry, USA)</td><td>Crash reports only, with no health data or account details (section 2)</td><td>Error monitoring</td></tr>
 </table>
 <p>Some providers are outside India or Canada, so your data may be processed in other countries, including the United States, with the protections this policy describes. We may also disclose data if the law requires it, or to protect the rights and safety of our users.</p>
 
@@ -103,7 +105,7 @@
     <li>Lab results: until you delete them, turn lab results off, or delete your account. Each of these erases them straight away.</li>
     <li>Vitals: until you turn vitals off or delete your account, which erases them straight away.</li>
     <li>After you ask us to delete your account, we delete your personal data within 30 days, except what the law requires us to keep.</li>
-    <li>Technical logs: kept for a short period for security, then deleted.</li>
+    <li>Technical logs: kept for a short period for security, then deleted. Crash reports: up to 90 days.</li>
 </ul>
 
 <h2 id="security">9. Security</h2>
