@@ -25,6 +25,7 @@ class WeekResource extends JsonResource
             'days' => $w['days']->values(),
             'averages' => $w['averages'],
             'nutrient_averages' => $w['nutrient_averages'],
+            'macro_averages' => $w['macro_averages'],
         ];
     }
 

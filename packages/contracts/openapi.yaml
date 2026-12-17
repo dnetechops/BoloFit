@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Health App API
-  version: 0.23.0
+  version: 0.24.0
 servers:
   - url: http://localhost:8000/api/v1
 security:
@@ -189,6 +189,7 @@ components:
             exercise_min: { type: number, description: "Each workout once: entries with matched_to are left out (0.19.0)" }
             sleep_hours: { type: number }
         nutrients: { $ref: '#/components/schemas/NutrientTotals' }
+        macros: { $ref: '#/components/schemas/MacroTotals' }
         meals:
           type: array
           items:
@@ -282,6 +283,18 @@ components:
               name: { type: string, example: Vitamin D }
               unit: { type: string, example: µg }
               amount: { type: [number, "null"], example: 5.57 }
+              incomplete: { type: boolean }
+        macro_averages:
+          type: array
+          description: Protein, carbs and fat, averaged like nutrient_averages (0.24.0). Grams, never a target.
+          items:
+            type: object
+            required: [key, name, unit, amount, incomplete]
+            properties:
+              key: { type: string, enum: [protein, carbs, fat] }
+              name: { type: string, example: Protein }
+              unit: { type: string, example: g }
+              amount: { type: [number, "null"], example: 42.5 }
               incomplete: { type: boolean }
         days:
           type: array
@@ -377,6 +390,7 @@ components:
         water_ml: { type: integer }
         water_goal_ml: { type: integer }
         nutrients: { $ref: '#/components/schemas/NutrientTotals' }
+        macros: { $ref: '#/components/schemas/MacroTotals' }
         sleep:
           type: [object, "null"]
           required: [hours, started_at, ended_at, source]
@@ -481,6 +495,23 @@ components:
           unit: { type: string, example: µg }
           amount: { type: number, example: 11.14 }
           foods_counted: { type: integer, example: 1 }
+          foods_total: { type: integer, example: 3 }
+    MacroTotals:
+      type: array
+      description: >-
+        Protein, carbs (USDA "by difference", fibre included) and fat in the day's logged foods, in grams
+        (0.24.0). Same rules as NutrientTotals: USDA values (dishes from a typical home recipe), scaled so
+        they add up to each food's kcal; only known foods count (foods_counted of foods_total). Estimates,
+        never a target.
+      items:
+        type: object
+        required: [key, name, unit, amount, foods_counted, foods_total]
+        properties:
+          key: { type: string, enum: [protein, carbs, fat] }
+          name: { type: string, example: Protein }
+          unit: { type: string, example: g }
+          amount: { type: number, example: 17.96 }
+          foods_counted: { type: integer, example: 2 }
           foods_total: { type: integer, example: 3 }
     FoodSources:
       type: object

@@ -19,7 +19,7 @@ class ExtractUsdaNutrients extends Command
 {
     protected $signature = 'foods:usda-extract {dir : Unzipped SR Legacy CSV folder} {--out= : Output JSON path}';
 
-    protected $description = 'Extract micronutrients for our mapped foods and dish ingredients from USDA SR Legacy CSVs';
+    protected $description = 'Extract macro- and micronutrients for our mapped foods and dish ingredients from USDA SR Legacy CSVs';
 
     public function handle(): int
     {
@@ -41,7 +41,7 @@ class ExtractUsdaNutrients extends Command
         ], true);
 
         $wanted = [NutrientCatalog::USDA_KCAL => 'kcal'];
-        foreach (NutrientCatalog::NUTRIENTS as $n) {
+        foreach ([...NutrientCatalog::MACROS, ...NutrientCatalog::NUTRIENTS] as $n) {
             $wanted[$n['usda_id']] = $n['column'];
         }
 

@@ -215,6 +215,14 @@ class _WeekView extends StatelessWidget {
               ),
             ),
           ),
+        if (week.macros.any((n) => n.amount != null))
+          NutrientsCard(
+            key: const Key('week-macros'),
+            title: 'Protein, carbs & fat, daily average',
+            rows: [for (final n in week.macros) (n.name, n.label)],
+            partial: week.macros.any((n) => n.incomplete),
+            note: 'Estimates from USDA FoodData Central; dishes use a typical home recipe. Amounts only, not a target.',
+          ),
         if (week.nutrients.any((n) => n.amount != null))
           NutrientsCard(
             key: const Key('week-nutrients'),

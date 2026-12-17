@@ -74,6 +74,7 @@ class WeekService
             'days' => $days,
             'averages' => $this->averages($days),
             'nutrient_averages' => $this->nutrientAverages($meals),
+            'macro_averages' => $this->nutrientAverages($meals, NutrientCatalog::MACROS),
         ];
     }
 
@@ -101,11 +102,11 @@ class WeekService
      * Average per day over the days with meals. `incomplete` when any of those days had a food
      * we have no value for, so the real intake may be higher.
      */
-    private function nutrientAverages(Collection $mealsByDay): array
+    private function nutrientAverages(Collection $mealsByDay, array $catalog = NutrientCatalog::NUTRIENTS): array
     {
-        $perDay = $mealsByDay->filter(fn ($m) => $m->isNotEmpty())->map(fn ($m) => collect($this->nutrients->forMeals($m))->keyBy('key'));
+        $perDay = $mealsByDay->filter(fn ($m) => $m->isNotEmpty())->map(fn ($m) => collect($this->nutrients->forMeals($m, $catalog))->keyBy('key'));
 
-        return collect(NutrientCatalog::NUTRIENTS)->map(fn ($n, $key) => [
+        return collect($catalog)->map(fn ($n, $key) => [
             'key' => $key,
             'name' => $n['name'],
             'unit' => $n['unit'],

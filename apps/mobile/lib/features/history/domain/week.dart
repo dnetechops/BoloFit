@@ -11,6 +11,7 @@ class Week {
     required this.days,
     required this.averages,
     this.nutrients = const [],
+    this.macros = const [],
     this.kcalGoal,
     this.summary,
   });
@@ -42,6 +43,7 @@ class Week {
         restingHr: n('resting_hr'),
       ),
       nutrients: nutrientAverages(j['nutrient_averages']),
+      macros: nutrientAverages(j['macro_averages']),
     );
   }
 
@@ -60,6 +62,9 @@ class Week {
 
   /// Vitamins and minerals, average per day with meals.
   final List<NutrientAverage> nutrients;
+
+  /// Protein, carbs and fat, daily average (M32).
+  final List<NutrientAverage> macros;
 
   /// Chart top: the tallest kcal bar or the goal line, whichever is higher.
   double get maxKcal => days.fold(
