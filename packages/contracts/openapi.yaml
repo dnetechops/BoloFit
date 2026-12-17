@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Health App API
-  version: 0.22.0
+  version: 0.23.0
 servers:
   - url: http://localhost:8000/api/v1
 security:
@@ -764,6 +764,12 @@ paths:
               properties:
                 text: { type: string, minLength: 2, maxLength: 2000 }
                 timezone: { type: string, example: Asia/Kolkata }
+                said_at:
+                  type: string
+                  format: date-time
+                  description: >
+                    When the user said it, for a log queued offline (M29). Relative times ("this morning")
+                    resolve against this instead of the server clock. At most 7 days old, at most 5 min ahead.
           multipart/form-data:
             schema:
               type: object
@@ -778,6 +784,12 @@ paths:
                 text: { type: string, maxLength: 2000 }
                 timezone: { type: string, example: Asia/Kolkata }
                 language: { type: string, example: hi, description: Optional ISO-639-1 hint for Whisper }
+                said_at:
+                  type: string
+                  format: date-time
+                  description: >
+                    When the user said it, for a log queued offline (M29). Relative times ("this morning")
+                    resolve against this instead of the server clock. At most 7 days old, at most 5 min ahead.
       responses:
         "200":
           description: Draft for the confirmation card

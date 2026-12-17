@@ -11,6 +11,7 @@ import 'package:bolofit/features/health_sync/data/background_sync.dart';
 import 'package:bolofit/features/health_sync/data/health_source.dart';
 import 'package:bolofit/features/health_sync/data/health_sync_store.dart';
 import 'package:bolofit/features/schedule/data/reminder_scheduler.dart';
+import 'package:bolofit/features/voice_log/data/pending_log_store.dart';
 import 'package:bolofit/features/voice_log/data/voice_recorder.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -35,6 +36,7 @@ Future<void> pumpApp(
   FakeReportScanner? scanner,
   FakeIncomingFiles? incoming,
   FakeBackgroundSync? background,
+  MemoryPendingLogStore? pending,
   // Late in the day so no one-off "today" reminders are left to plan.
   DateTime? now,
 }) async {
@@ -93,6 +95,10 @@ Future<void> pumpApp(
         reportScannerProvider.overrideWithValue(scanner ?? FakeReportScanner()),
         incomingFilesProvider.overrideWithValue(
           incoming ?? FakeIncomingFiles(),
+        ),
+        // Offline logs (M29) never touch the real file system in tests.
+        pendingLogStoreProvider.overrideWithValue(
+          pending ?? MemoryPendingLogStore(),
         ),
       ],
       child: const App(),

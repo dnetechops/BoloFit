@@ -7,6 +7,7 @@ import '../../../core/api/api_client.dart';
 import '../../../core/auth/session_controller.dart';
 import '../../../core/config/device_timezone.dart';
 import '../domain/frequent_meal.dart';
+import '../domain/pending_log.dart';
 import '../domain/voice_log_draft.dart';
 import 'voice_recorder.dart';
 
@@ -48,6 +49,35 @@ class VoiceLogRepository {
         ))['data']
         as Map<String, dynamic>,
   );
+
+  /// POST /voice-logs for a log queued offline (M29), with `said_at`.
+  /// Returns the raw draft JSON so it can wait on the phone until reviewed.
+  Future<Map<String, dynamic>> sendPending(PendingLog log) async {
+    final saidAt = log.saidAt.toUtc().toIso8601String();
+    final audio = log.audioPath;
+    final res = audio != null
+        ? await _api.postForm(
+            '/voice-logs',
+            FormData.fromMap({
+              'audio': MultipartFile.fromBytes(
+                File(audio).readAsBytesSync(),
+                filename: 'voice.m4a',
+                contentType: DioMediaType('audio', 'mp4'),
+              ),
+              'timezone': log.timezone,
+              'said_at': saidAt,
+            }),
+          )
+        : await _api.postJson(
+            '/voice-logs',
+            data: {
+              'text': log.text,
+              'timezone': log.timezone,
+              'said_at': saidAt,
+            },
+          );
+    return res['data'] as Map<String, dynamic>;
+  }
 
   /// GET /meals/frequent: the user's usual meals, the current slot first.
   Future<List<FrequentMeal>> frequentMeals({required String timezone}) async {

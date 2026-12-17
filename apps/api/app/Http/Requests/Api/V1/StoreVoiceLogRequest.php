@@ -41,6 +41,8 @@ class StoreVoiceLogRequest extends FormRequest
             // Laravel's `timezone` rule rejects aliases phones still report (Asia/Calcutta): normalize + IanaTimezone.
             'timezone' => ['required', 'string', new IanaTimezone],
             'language' => ['nullable', 'string', 'size:2'],
+            // When the user said it (a log queued offline, M29). ISO 8601; up to 7 days old, a few minutes of clock skew.
+            'said_at' => ['nullable', 'date', 'after_or_equal:-7 days', 'before_or_equal:+5 minutes'],
         ];
     }
 }

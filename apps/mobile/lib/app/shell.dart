@@ -8,6 +8,7 @@ import '../features/health_profile/data/incoming_files.dart';
 import '../features/health_profile/presentation/scan_report.dart';
 import '../features/health_sync/presentation/health_sync_controller.dart';
 import '../features/schedule/presentation/schedule_controller.dart';
+import '../features/voice_log/presentation/offline_queue.dart';
 import 'router.dart';
 
 /// Bottom navigation for the signed-in app.
@@ -31,8 +32,11 @@ class _AppShellState extends ConsumerState<AppShell> {
     // Health sync on every return to the app (throttled in the controller),
     // which also covers coming back from the Health Connect install/permission screens.
     _lifecycle = AppLifecycleListener(
-      onResume: () =>
-          ref.read(healthSyncControllerProvider.notifier).onResume(),
+      onResume: () {
+        ref.read(healthSyncControllerProvider.notifier).onResume();
+        // Logs kept offline go out as soon as the app is back.
+        ref.read(offlineQueueProvider.notifier).flush();
+      },
     );
     // A lab PDF opened with the app (also one that arrived before sign-in).
     final incoming = ref.read(incomingFilesProvider);
@@ -71,6 +75,8 @@ class _AppShellState extends ConsumerState<AppShell> {
     ref.watch(scheduleControllerProvider);
     // Checks Health access and syncs on app open.
     ref.watch(healthSyncControllerProvider);
+    // Loads logs kept offline and sends them (M29).
+    ref.watch(offlineQueueProvider);
     return Scaffold(
       body: navigationShell,
       bottomNavigationBar: NavigationBar(
