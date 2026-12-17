@@ -33,6 +33,7 @@
         th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
         th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); background: #FAFBFA; }
         tr:last-child td { border-bottom: 0; }
+        tr.total td { font-weight: 700; background: #FAFBFA; }
         td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
         .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #EEF2F0; color: var(--muted); }
         .pill.ok { background: #E6F6EF; color: var(--brand); } .pill.bad { background: #FEE4E2; color: var(--bad); }
@@ -57,7 +58,7 @@
         <a class="brand" href="{{ route('admin.dashboard') }}"><img src="/favicon.svg" alt=""> {{ config('app.name') }} <small>admin</small></a>
         @auth('web')
         <nav>
-            @foreach (['dashboard' => 'Overview', 'users' => 'Users', 'waitlist' => 'Waitlist', 'foods' => 'Foods', 'api' => 'API console'] as $r => $label)
+            @foreach (['dashboard' => 'Overview', 'metrics' => 'Beta metrics', 'users' => 'Users', 'waitlist' => 'Waitlist', 'foods' => 'Foods', 'api' => 'API console'] as $r => $label)
                 <a href="{{ route('admin.'.$r) }}" @class(['on' => request()->routeIs('admin.'.$r.'*')])>{{ $label }}</a>
             @endforeach
         </nav>

@@ -4,6 +4,7 @@ use App\Http\Controllers\Web\Admin\ApiConsoleController as AdminApi;
 use App\Http\Controllers\Web\Admin\AuthController as AdminAuth;
 use App\Http\Controllers\Web\Admin\DashboardController as AdminDashboard;
 use App\Http\Controllers\Web\Admin\FoodController as AdminFoods;
+use App\Http\Controllers\Web\Admin\MetricsController as AdminMetrics;
 use App\Http\Controllers\Web\Admin\UserController as AdminUsers;
 use App\Http\Controllers\Web\Admin\WaitlistController as AdminWaitlist;
 use App\Http\Controllers\Web\WaitlistController;
@@ -44,6 +45,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
     Route::middleware(EnsureAdmin::class)->group(function () {
         Route::get('/', AdminDashboard::class)->name('dashboard');
+        Route::get('metrics', AdminMetrics::class)->name('metrics');
         Route::get('users', [AdminUsers::class, 'index'])->name('users');
         Route::get('waitlist', [AdminWaitlist::class, 'index'])->name('waitlist');
         Route::get('waitlist.csv', [AdminWaitlist::class, 'export'])->name('waitlist.export');
