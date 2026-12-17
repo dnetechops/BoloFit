@@ -8,7 +8,7 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <style>
         @font-face { font-family: "Jakarta"; src: url(/fonts/jakarta-latin.woff2) format("woff2"); font-weight: 200 800; font-display: swap; }
-        :root { --ink: #0B1B14; --muted: #5B6B64; --line: #E3E9E6; --bg: #F6F8F7; --card: #fff; --brand: #0A7F58; --brand2: #22C58B; --warn: #B54708; --bad: #B42318; }
+        :root { --ink: #153746; --muted: #647782; --line: #E2EAE7; --bg: #F6F8F4; --card: #fff; --brand: #153746; --brand2: #19B6A4; --tint: #E4F7F3; --warn: #B54708; --bad: #B42318; }
         * { box-sizing: border-box; }
         body { margin: 0; font: 15px/1.5 "Jakarta", system-ui, sans-serif; color: var(--ink); background: var(--bg); }
         a { color: var(--brand); }
@@ -19,7 +19,7 @@
         .brand small { font-weight: 600; color: var(--muted); }
         nav { display: flex; gap: 4px; flex: 1; flex-wrap: wrap; }
         nav a { padding: 6px 12px; border-radius: 999px; color: var(--muted); text-decoration: none; font-weight: 600; }
-        nav a.on, nav a:hover { background: #E6F6EF; color: var(--brand); }
+        nav a.on, nav a:hover { background: var(--tint); color: var(--brand); }
         .who { color: var(--muted); font-size: 13px; display: flex; gap: 10px; align-items: center; }
         main { max-width: 1180px; margin: 0 auto; padding: 24px 20px 64px; }
         h1 { font-size: 26px; margin: 0 0 4px; letter-spacing: -.02em; }
@@ -31,21 +31,21 @@
         .kpi span { color: var(--muted); font-size: 13px; }
         table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
         th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
-        th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); background: #FAFBFA; }
+        th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); background: #F6F8F4; }
         tr:last-child td { border-bottom: 0; }
-        tr.total td { font-weight: 700; background: #FAFBFA; }
+        tr.total td { font-weight: 700; background: #F6F8F4; }
         td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
-        .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #EEF2F0; color: var(--muted); }
-        .pill.ok { background: #E6F6EF; color: var(--brand); } .pill.bad { background: #FEE4E2; color: var(--bad); }
+        .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #EFF2F1; color: var(--muted); }
+        .pill.ok { background: var(--tint); color: var(--brand); } .pill.bad { background: #FFEAE5; color: var(--bad); }
         form.inline { display: inline; }
-        input, select { font: inherit; padding: 8px 10px; border: 1px solid #CBD5D0; border-radius: 10px; background: #fff; min-width: 0; }
+        input, select { font: inherit; padding: 8px 10px; border: 1px solid #CFDBD7; border-radius: 10px; background: #fff; min-width: 0; }
         input:focus, select:focus { outline: 2px solid var(--brand2); outline-offset: 1px; }
         button, .btn { font: inherit; font-weight: 700; padding: 8px 14px; border-radius: 10px; border: 0; background: var(--brand); color: #fff; cursor: pointer; text-decoration: none; display: inline-block; }
         button.ghost, .btn.ghost { background: transparent; color: var(--muted); border: 1px solid var(--line); }
         .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: end; margin-bottom: 12px; }
         .row label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
-        .flash { padding: 10px 14px; border-radius: 10px; background: #E6F6EF; color: var(--brand); margin-bottom: 16px; }
-        .errors { padding: 10px 14px; border-radius: 10px; background: #FEE4E2; color: var(--bad); margin-bottom: 16px; }
+        .flash { padding: 10px 14px; border-radius: 10px; background: var(--tint); color: var(--brand); margin-bottom: 16px; }
+        .errors { padding: 10px 14px; border-radius: 10px; background: #FFEAE5; color: var(--bad); margin-bottom: 16px; }
         .errors ul { margin: 0; padding-left: 18px; }
         .muted { color: var(--muted); } .small { font-size: 13px; }
         .pager { margin-top: 12px; display: flex; gap: 8px; align-items: center; }

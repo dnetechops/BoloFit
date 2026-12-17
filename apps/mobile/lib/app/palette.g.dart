@@ -3,30 +3,53 @@
 
 import 'dart:ui' show Color;
 
+abstract final class PaletteBrand {
+  static const navy = Color(0xFF153746);
+  static const darkNavy = Color(0xFF102B38);
+  static const teal = Color(0xFF19B6A4);
+  static const lime = Color(0xFFB9DE72);
+  static const coral = Color(0xFFFF806B);
+  static const offWhite = Color(0xFFF6F8F4);
+  static const white = Color(0xFFFFFFFF);
+  static const lightTeal = Color(0xFFE4F7F3);
+  static const paleGreen = Color(0xFFEFF7DF);
+  static const lightCoral = Color(0xFFFFEAE5);
+  static const textSecondary = Color(0xFF647782);
+  static const border = Color(0xFFE2EAE7);
+}
+
 abstract final class PaletteLight {
-  static const primary = Color(0xFF0E9F6E);
-  static const onPrimary = Color(0xFFFFFFFF);
-  static const secondary = Color(0xFFFF8A3D);
-  static const onSecondary = Color(0xFF1F1300);
-  static const success = Color(0xFF16A34A);
-  static const warning = Color(0xFFF59E0B);
-  static const error = Color(0xFFDC2626);
-  static const background = Color(0xFFF7F9F8);
+  static const primary = Color(0xFF19B6A4);
+  static const onPrimary = Color(0xFF153746);
+  static const primaryContainer = Color(0xFFE4F7F3);
+  static const secondary = Color(0xFFB9DE72);
+  static const onSecondary = Color(0xFF153746);
+  static const secondaryContainer = Color(0xFFEFF7DF);
+  static const tertiary = Color(0xFFFF806B);
+  static const tertiaryContainer = Color(0xFFFFEAE5);
+  static const error = Color(0xFFFF806B);
+  static const errorContainer = Color(0xFFFFEAE5);
+  static const background = Color(0xFFF6F8F4);
   static const surface = Color(0xFFFFFFFF);
-  static const onSurface = Color(0xFF111827);
-  static const neutral = Color(0xFF6B7280);
+  static const onSurface = Color(0xFF153746);
+  static const neutral = Color(0xFF647782);
+  static const border = Color(0xFFE2EAE7);
 }
 
 abstract final class PaletteDark {
-  static const primary = Color(0xFF34D399);
-  static const onPrimary = Color(0xFF003822);
-  static const secondary = Color(0xFFFFB27A);
-  static const onSecondary = Color(0xFF3A1C00);
-  static const success = Color(0xFF4ADE80);
-  static const warning = Color(0xFFFBBF24);
-  static const error = Color(0xFFF87171);
-  static const background = Color(0xFF0B1210);
-  static const surface = Color(0xFF121A17);
-  static const onSurface = Color(0xFFE5E7EB);
-  static const neutral = Color(0xFF9CA3AF);
+  static const primary = Color(0xFF19B6A4);
+  static const onPrimary = Color(0xFF102B38);
+  static const primaryContainer = Color(0xFF165D62);
+  static const secondary = Color(0xFFB9DE72);
+  static const onSecondary = Color(0xFF102B38);
+  static const secondaryContainer = Color(0xFF3E6151);
+  static const tertiary = Color(0xFFFF806B);
+  static const tertiaryContainer = Color(0xFF50494F);
+  static const error = Color(0xFFFF806B);
+  static const errorContainer = Color(0xFF50494F);
+  static const background = Color(0xFF102B38);
+  static const surface = Color(0xFF153746);
+  static const onSurface = Color(0xFFFFFFFF);
+  static const neutral = Color(0xFFE2EAE7);
+  static const border = Color(0xFF2E4C59);
 }

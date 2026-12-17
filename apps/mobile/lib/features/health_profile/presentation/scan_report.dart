@@ -12,6 +12,7 @@ import '../domain/health_profile.dart';
 import '../domain/report_parser.dart';
 import 'health_profile_controller.dart';
 import 'health_sheets.dart';
+import '../../../app/brand_icons.g.dart';
 
 /// Lab results -> Scan: camera, photo or PDF, read on the phone, then the
 /// review screen. Nothing is saved until the user checks it there.
@@ -585,7 +586,7 @@ class _Empty extends StatelessWidget {
         key: const Key('scan-empty'),
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.document_scanner_outlined, size: 48),
+          const Icon(BrandIcons.reportScan, size: 48),
           const SizedBox(height: 12),
           Text(
             readText

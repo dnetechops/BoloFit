@@ -10,6 +10,7 @@ import 'health_profile_controller.dart';
 import 'health_sheets.dart';
 import 'scan_report.dart';
 import 'trend_chart.dart';
+import '../../../app/brand_icons.g.dart';
 
 /// Profile → Health profile: weight history, and lab results behind consent.
 class HealthProfileScreen extends ConsumerWidget {
@@ -421,7 +422,7 @@ class _LabList extends ConsumerWidget {
             TextButton.icon(
               key: const Key('lab-scan'),
               onPressed: () => startReportScan(context, ref),
-              icon: const Icon(Icons.document_scanner_outlined),
+              icon: const Icon(BrandIcons.reportScan),
               label: const Text('Scan'),
             ),
             const SizedBox(width: 4),

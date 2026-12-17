@@ -54,6 +54,7 @@ dependencies:
   pdfrx: ^3.7.0
   file_picker: ^13.6.3
   workmanager: ^0.10.10
+  flutter_svg: ^2.2.3
 
 dev_dependencies:
   flutter_test:
@@ -95,6 +96,29 @@ flutter:
 
   # For details regarding adding assets from package dependencies, see
   # https://flutter.dev/to/asset-from-package
+
+  # Brand fonts (SIL OFL 1.1, licences in assets/fonts/): headings and UI labels in
+  # Plus Jakarta Sans, body and data in Inter. Static, latin + latin-ext subsets.
+  fonts:
+    - family: PlusJakartaSans
+      fonts:
+        - asset: assets/fonts/PlusJakartaSans-600.ttf
+          weight: 600
+        - asset: assets/fonts/PlusJakartaSans-700.ttf
+          weight: 700
+        - asset: assets/fonts/PlusJakartaSans-800.ttf
+          weight: 800
+    - family: BrandIcons
+      fonts:
+        - asset: assets/fonts/BrandIcons.ttf
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-400.ttf
+          weight: 400
+        - asset: assets/fonts/Inter-500.ttf
+          weight: 500
+        - asset: assets/fonts/Inter-600.ttf
+          weight: 600
 
   # To add custom fonts to your application, add a fonts section here,
   # in this "flutter" section. Each entry in this list should have a

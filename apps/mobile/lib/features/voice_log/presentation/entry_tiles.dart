@@ -6,6 +6,7 @@ import '../domain/draft_validators.dart';
 import '../domain/voice_log_draft.dart';
 import '../../my_foods/presentation/add_calories_sheet.dart';
 import 'log_controller.dart';
+import '../../../app/brand_icons.g.dart';
 
 /// Card shell shared by every entry type: icon, title, delete.
 class _EntryCard extends StatelessWidget {
@@ -112,7 +113,7 @@ class MealTile extends ConsumerWidget {
 
     return _EntryCard(
       entryId: id,
-      icon: Icons.restaurant,
+      icon: BrandIcons.nutrition,
       title: DropdownButton<String>(
         key: Key('meal-slot-$id'),
         value: meal.slot,
@@ -343,7 +344,7 @@ class ExerciseTile extends ConsumerWidget {
 
     return _EntryCard(
       entryId: id,
-      icon: Icons.directions_run,
+      icon: BrandIcons.activity,
       title: Text('Exercise', style: Theme.of(context).textTheme.titleMedium),
       children: [
         TextFormField(
@@ -440,7 +441,7 @@ class WaterTile extends ConsumerWidget {
     final c = ref.read(logControllerProvider.notifier);
     return _EntryCard(
       entryId: water.id,
-      icon: Icons.water_drop_outlined,
+      icon: BrandIcons.water,
       title: Text('Water', style: Theme.of(context).textTheme.titleMedium),
       children: [
         NumberField(
@@ -471,7 +472,7 @@ class SleepTile extends ConsumerWidget {
     final c = ref.read(logControllerProvider.notifier);
     return _EntryCard(
       entryId: sleep.id,
-      icon: Icons.bedtime_outlined,
+      icon: BrandIcons.sleep,
       title: Text('Sleep', style: Theme.of(context).textTheme.titleMedium),
       children: [
         NumberField(

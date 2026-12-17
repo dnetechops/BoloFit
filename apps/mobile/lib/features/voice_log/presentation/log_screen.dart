@@ -10,6 +10,7 @@ import '../domain/pending_log.dart';
 import 'log_controller.dart';
 import 'offline_queue.dart';
 import 'voice_button.dart';
+import '../../../app/brand_icons.g.dart';
 
 /// Log tab: speak or type -> confirmation card -> save.
 class LogScreen extends ConsumerStatefulWidget {
@@ -225,7 +226,7 @@ class _UsualMeals extends ConsumerWidget {
               for (final m in meals)
                 ActionChip(
                   key: Key('usual-${m.key}'),
-                  avatar: const Icon(Icons.restaurant, size: 18),
+                  avatar: const Icon(BrandIcons.nutrition, size: 18),
                   label: Text(m.chipText),
                   onPressed: () => controller.useUsual(m),
                 ),
@@ -281,7 +282,7 @@ class _PendingLogs extends ConsumerWidget {
                     : l.isFailed
                     ? Icons.edit_note
                     : l.isVoice
-                    ? Icons.mic_none
+                    ? BrandIcons.voiceFoodLog
                     : Icons.schedule_send,
               ),
               title: Text(

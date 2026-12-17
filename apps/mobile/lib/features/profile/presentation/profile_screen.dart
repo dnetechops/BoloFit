@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/auth/auth_user.dart';
 import '../../../core/auth/session_controller.dart';
 import '../domain/profile_update.dart';
+import '../../../app/brand_icons.g.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -104,7 +105,7 @@ class ProfileScreen extends ConsumerWidget {
           const Divider(),
           ListTile(
             key: const Key('profile-health'),
-            leading: const Icon(Icons.monitor_heart_outlined),
+            leading: const Icon(BrandIcons.heartRate),
             title: const Text('Health profile'),
             subtitle: const Text('Weight history and lab results'),
             trailing: const Icon(Icons.chevron_right),
@@ -112,7 +113,7 @@ class ProfileScreen extends ConsumerWidget {
           ),
           ListTile(
             key: const Key('profile-my-foods'),
-            leading: const Icon(Icons.restaurant_menu),
+            leading: const Icon(BrandIcons.nutrition),
             title: const Text('My foods'),
             subtitle: const Text('Calories you added for foods we don\'t know'),
             trailing: const Icon(Icons.chevron_right),

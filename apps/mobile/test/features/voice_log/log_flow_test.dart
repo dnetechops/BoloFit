@@ -34,6 +34,7 @@ void main() {
 
   Future<void> save(WidgetTester tester) async {
     await tester.ensureVisible(find.byKey(const Key('log-confirm')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('log-confirm')));
     await tester.pumpAndSettle();
   }
@@ -478,6 +479,8 @@ void main() {
     await pumpApp(tester, api: api, storage: storage);
 
     expect(find.byKey(const Key('today-empty')), findsOneWidget);
+    await tester.ensureVisible(find.text('Log a meal or workout'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Log a meal or workout'));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('log-text')), findsOneWidget);

@@ -69,12 +69,16 @@ Future<FakeApi> _boot(WidgetTester tester, {String source = 'manual'}) async {
   return api;
 }
 
-Future<void> _scrollTo(WidgetTester tester, Key key) =>
-    tester.scrollUntilVisible(
-      find.byKey(key),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
+Future<void> _scrollTo(WidgetTester tester, Key key) async {
+  await tester.scrollUntilVisible(
+    find.byKey(key),
+    200,
+    scrollable: find.byType(Scrollable).first,
+  );
+  // Built is not the same as on screen: bring it fully into view.
+  await tester.ensureVisible(find.byKey(key));
+  await tester.pumpAndSettle();
+}
 
 void main() {
   testWidgets('edit a meal: change slot and foods, then Today reloads', (

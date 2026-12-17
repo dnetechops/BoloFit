@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/voice_log_draft.dart';
 import 'entry_tiles.dart';
 import 'log_controller.dart';
+import '../../../app/brand_icons.g.dart';
 
 /// Everything the parser understood, editable before saving.
 class ConfirmationCard extends ConsumerWidget {
@@ -65,7 +66,7 @@ class ConfirmationCard extends ConsumerWidget {
             SwitchListTile(
               key: Key('schedule-toggle-$i'),
               contentPadding: EdgeInsets.zero,
-              secondary: const Icon(Icons.alarm),
+              secondary: const Icon(BrandIcons.notification),
               title: Text(c.summary),
               value: c.enabled,
               onChanged: (v) => ref

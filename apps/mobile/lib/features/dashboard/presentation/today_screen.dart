@@ -14,6 +14,11 @@ import 'api_health_controller.dart';
 import 'entry_editors.dart';
 import 'nutrients_card.dart';
 import 'today_controller.dart';
+import '../../../app/brand_icons.g.dart';
+import '../../../app/palette.g.dart';
+import '../../../app/theme.dart';
+import '../../../core/widgets/brand_logo.dart';
+import '../../../core/widgets/brand_widgets.dart';
 
 /// Today tab: steps and sleep from the phone, plus what was logged by voice/text.
 class TodayScreen extends ConsumerWidget {
@@ -33,13 +38,12 @@ class TodayScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final env = ref.watch(envProvider);
     final user = ref.watch(currentUserProvider);
     final day = ref.watch(todayProvider);
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text(env.appName)),
+      appBar: AppBar(title: const BrandLogo(size: 34)),
       body: RefreshIndicator(
         onRefresh: () => _refresh(ref),
         child: ListView(
@@ -50,6 +54,8 @@ class TodayScreen extends ConsumerWidget {
               style: theme.textTheme.headlineSmall,
             ),
             const _HealthStatus(),
+            const SizedBox(height: 12),
+            const _SpeakYourFood(),
             const SizedBox(height: 12),
             day.when(
               data: (d) => _DashboardView(d),
@@ -120,7 +126,10 @@ class _HealthStatus extends ConsumerWidget {
                   padding: const EdgeInsets.only(top: 6),
                   child: Text(
                     s.error!,
-                    style: small?.copyWith(color: theme.colorScheme.error),
+                    style: small?.copyWith(
+                      color: theme.colorScheme.onSurface,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               Align(
@@ -161,7 +170,10 @@ class _HealthStatus extends ConsumerWidget {
         text,
         key: const Key('health-sync-status'),
         style: s.error != null && !s.syncing
-            ? small?.copyWith(color: theme.colorScheme.error)
+            ? small?.copyWith(
+                color: theme.colorScheme.onSurface,
+                fontWeight: FontWeight.w600,
+              )
             : small,
       ),
     );
@@ -191,7 +203,7 @@ class _DashboardView extends StatelessWidget {
                 _Tile(
                   key: const Key('today-steps'),
                   width: w,
-                  icon: Icons.directions_walk,
+                  icon: BrandIcons.activity,
                   value: d.steps == null ? '—' : formatThousands(d.steps!),
                   label: 'of ${formatThousands(d.stepGoal)} steps',
                   progress: d.steps == null
@@ -201,7 +213,7 @@ class _DashboardView extends StatelessWidget {
                 _Tile(
                   key: const Key('today-kcal'),
                   width: w,
-                  icon: Icons.restaurant_outlined,
+                  icon: BrandIcons.nutrition,
                   value: d.kcalIncomplete ? '$kcal+' : kcal,
                   label: [
                     d.kcalGoal == null
@@ -217,7 +229,7 @@ class _DashboardView extends StatelessWidget {
                 _Tile(
                   key: const Key('today-water'),
                   width: w,
-                  icon: Icons.water_drop_outlined,
+                  icon: BrandIcons.water,
                   value: '${d.waterMl}',
                   label: 'of ${d.waterGoalMl} ml water',
                   progress: progress(d.waterMl, d.waterGoalMl),
@@ -228,7 +240,7 @@ class _DashboardView extends StatelessWidget {
                 _Tile(
                   key: const Key('today-sleep'),
                   width: w,
-                  icon: Icons.bedtime_outlined,
+                  icon: BrandIcons.sleep,
                   value: d.sleep == null ? '—' : formatHours(d.sleep!.hours),
                   label: d.sleep?.start == null
                       ? 'sleep last night'
@@ -263,7 +275,7 @@ class _DashboardView extends StatelessWidget {
             key: const Key('today-next-reminder'),
             margin: EdgeInsets.zero,
             child: ListTile(
-              leading: const Icon(Icons.alarm),
+              leading: const Icon(BrandIcons.notification),
               title: Text('Next: ${d.nextReminder!.label}'),
               trailing: Text(
                 whenLabel(DateTime.now(), d.nextReminder!.at),
@@ -282,7 +294,7 @@ class _DashboardView extends StatelessWidget {
               padding: const EdgeInsets.all(24),
               child: Column(
                 children: [
-                  const Icon(Icons.mic, size: 40),
+                  const Icon(BrandIcons.voiceFoodLog, size: 40),
                   const SizedBox(height: 8),
                   const Text(
                     'Nothing logged yet today.\nTap the mic and say what you '
@@ -292,7 +304,7 @@ class _DashboardView extends StatelessWidget {
                   const SizedBox(height: 12),
                   FilledButton.icon(
                     onPressed: () => context.go(Routes.log),
-                    icon: const Icon(Icons.mic),
+                    icon: const Icon(BrandIcons.voiceFoodLog),
                     label: const Text('Log a meal or workout'),
                   ),
                 ],
@@ -325,7 +337,7 @@ class _DashboardView extends StatelessWidget {
                       ListTile(
                         key: Key('today-meal-${m.id}'),
                         dense: true,
-                        leading: const Icon(Icons.restaurant),
+                        leading: const Icon(BrandIcons.nutrition),
                         title: Text(m.items.join(', ')),
                         onTap: () => showMealEditor(context, m),
                         trailing: slot.meals.length == 1
@@ -355,7 +367,7 @@ class _DashboardView extends StatelessWidget {
             Card(
               key: Key('today-exercise-${e.id}'),
               child: ListTile(
-                leading: Icon(e.synced ? Icons.watch : Icons.directions_run),
+                leading: Icon(e.synced ? Icons.watch : BrandIcons.activity),
                 title: Text(e.name),
                 subtitle: e.subtitle.isEmpty ? null : Text(e.subtitle),
                 onTap: () => e.synced
@@ -433,12 +445,11 @@ List<(IconData, String)> heartActivityLabels(HeartActivity h) => [
       Icons.stairs_outlined,
       '${h.floors} ${h.floors == 1 ? 'floor' : 'floors'}',
     ),
-  if (h.restingHr != null)
-    (Icons.favorite_border, '${h.restingHr} bpm resting'),
-  if (h.avgHr != null) (Icons.monitor_heart_outlined, '${h.avgHr} bpm average'),
+  if (h.restingHr != null) (BrandIcons.heartRate, '${h.restingHr} bpm resting'),
+  if (h.avgHr != null) (BrandIcons.heartRate, '${h.avgHr} bpm average'),
   if (h.hrvMs != null)
     (
-      Icons.timeline,
+      BrandIcons.healthInsights,
       '${h.hrvMs!.round()} ms HRV'
           '${h.hrvMethod == null ? '' : ' (${h.hrvMethod!.toUpperCase()})'}',
     ),
@@ -473,12 +484,12 @@ class _Tile extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(14),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(icon, color: theme.colorScheme.primary),
-                const SizedBox(height: 6),
+                IconBadge(icon, size: 36),
+                const SizedBox(height: 10),
                 Text(value, style: theme.textTheme.headlineSmall),
                 Text(
                   label,
@@ -488,12 +499,83 @@ class _Tile extends StatelessWidget {
                 ),
                 if (progress != null) ...[
                   const SizedBox(height: 8),
-                  LinearProgressIndicator(
-                    value: progress,
-                    borderRadius: BorderRadius.circular(4),
-                  ),
+                  BrandProgressBar(value: progress!),
                 ],
               ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The prominent "Speak your food" action (teal -> navy voice treatment).
+class _SpeakYourFood extends StatelessWidget {
+  const _SpeakYourFood();
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Semantics(
+      button: true,
+      label: 'Speak your food. Say what you ate or did.',
+      excludeSemantics: true,
+      child: Material(
+        key: const Key('today-speak'),
+        borderRadius: BorderRadius.circular(AppTheme.radius),
+        clipBehavior: Clip.antiAlias,
+        child: Ink(
+          decoration: const BoxDecoration(
+            // Navy under the text (white passes AA), teal towards the mic.
+            gradient: LinearGradient(
+              colors: [PaletteBrand.navy, PaletteBrand.teal],
+              stops: [0.45, 1],
+            ),
+          ),
+          child: InkWell(
+            onTap: () => context.go(Routes.log),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 18, 16, 18),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Speak your food',
+                          style: text.titleLarge?.copyWith(
+                            color: PaletteBrand.white,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Meals, workouts, water or sleep, in English, '
+                          'Hindi or Hinglish.',
+                          style: text.bodySmall?.copyWith(
+                            color: PaletteBrand.border,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Container(
+                    width: 56,
+                    height: 56,
+                    decoration: const BoxDecoration(
+                      color: PaletteBrand.white,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      BrandIcons.voiceFoodLog,
+                      color: PaletteBrand.navy,
+                      size: 28,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -510,7 +592,6 @@ class _ApiStatus extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final env = ref.watch(envProvider);
     final health = ref.watch(apiHealthProvider);
-    final theme = Theme.of(context);
     return ListTile(
       dense: true,
       leading: const Icon(Icons.cloud_outlined),
@@ -520,7 +601,7 @@ class _ApiStatus extends ConsumerWidget {
         error: (e, _) => Text(
           'API error: ${e is ApiException ? e.message : e}',
           key: const Key('api-status'),
-          style: TextStyle(color: theme.colorScheme.error),
+          style: const TextStyle(fontWeight: FontWeight.w600),
         ),
       ),
       subtitle: Text(env.apiBaseUrl),

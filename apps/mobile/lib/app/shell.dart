@@ -10,6 +10,7 @@ import '../features/health_sync/presentation/health_sync_controller.dart';
 import '../features/schedule/presentation/schedule_controller.dart';
 import '../features/voice_log/presentation/offline_queue.dart';
 import 'router.dart';
+import 'brand_icons.g.dart';
 
 /// Bottom navigation for the signed-in app.
 class AppShell extends ConsumerStatefulWidget {
@@ -86,29 +87,21 @@ class _AppShellState extends ConsumerState<AppShell> {
           initialLocation: i == navigationShell.currentIndex,
         ),
         destinations: const [
+          NavigationDestination(icon: Icon(BrandIcons.home), label: 'Today'),
           NavigationDestination(
-            icon: Icon(Icons.today_outlined),
-            selectedIcon: Icon(Icons.today),
-            label: 'Today',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.bar_chart_outlined),
-            selectedIcon: Icon(Icons.bar_chart),
+            icon: Icon(BrandIcons.healthInsights),
             label: 'Week',
           ),
           NavigationDestination(
-            icon: Icon(Icons.mic_none),
-            selectedIcon: Icon(Icons.mic),
+            icon: Icon(BrandIcons.voiceFoodLog),
             label: 'Log',
           ),
           NavigationDestination(
-            icon: Icon(Icons.alarm_outlined),
-            selectedIcon: Icon(Icons.alarm),
+            icon: Icon(BrandIcons.notification),
             label: 'Schedule',
           ),
           NavigationDestination(
-            icon: Icon(Icons.person_outline),
-            selectedIcon: Icon(Icons.person),
+            icon: Icon(BrandIcons.profile),
             label: 'Profile',
           ),
         ],

@@ -1,12 +1,12 @@
 # Regenerate after replacing assets/branding/splash_logo.png:  dart run flutter_native_splash:create
 # Source master lives in design/brand/splash/.
 flutter_native_splash:
-  color: "#0E9F6E"          # palette.json light.primary
-  color_dark: "#0B1210"     # palette.json dark.background
+  color: "#153746"          # palette.json brand.navy
+  color_dark: "#102B38"     # palette.json brand.darkNavy
   image: assets/branding/splash_logo.png
   android_12:
-    color: "#0E9F6E"
-    color_dark: "#0B1210"
+    color: "#153746"
+    color_dark: "#102B38"
     image: assets/branding/splash_logo.png
   android: true
   ios: true

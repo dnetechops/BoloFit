@@ -6,6 +6,7 @@ import '../domain/reminder_plan.dart';
 import '../domain/schedule.dart';
 import 'schedule_controller.dart';
 import 'schedule_editor.dart';
+import '../../../app/brand_icons.g.dart';
 
 class ScheduleScreen extends ConsumerWidget {
   const ScheduleScreen({super.key});
@@ -22,7 +23,7 @@ class ScheduleScreen extends ConsumerWidget {
           : FloatingActionButton.extended(
               key: const Key('schedule-add'),
               onPressed: () => showScheduleEditor(context),
-              icon: const Icon(Icons.add_alarm),
+              icon: const Icon(BrandIcons.notification),
               label: const Text('Add reminder'),
             ),
       body: switch (schedules) {
@@ -54,7 +55,7 @@ class _ScheduleList extends ConsumerWidget {
         padding: const EdgeInsets.all(32),
         children: const [
           SizedBox(height: 48),
-          Icon(Icons.alarm, size: 56),
+          Icon(BrandIcons.notification, size: 56),
           SizedBox(height: 16),
           Text(
             'No reminders yet',
@@ -85,7 +86,7 @@ class _ScheduleList extends ConsumerWidget {
             child: Text(
               'Your phone allows $maxPendingReminders reminders per app. '
               '$dropped are not scheduled. Turn some off or use "Every day".',
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
+              style: const TextStyle(fontWeight: FontWeight.w600),
             ),
           ),
         const Padding(
@@ -225,10 +226,10 @@ class _LoadError extends StatelessWidget {
 }
 
 IconData typeIcon(String type) => switch (type) {
-  'meal' => Icons.restaurant,
+  'meal' => BrandIcons.nutrition,
   'gym' => Icons.fitness_center,
-  'exercise' => Icons.directions_run,
-  'water' => Icons.water_drop_outlined,
-  'sleep' => Icons.bedtime_outlined,
-  _ => Icons.alarm,
+  'exercise' => BrandIcons.activity,
+  'water' => BrandIcons.water,
+  'sleep' => BrandIcons.sleep,
+  _ => BrandIcons.notification,
 };

@@ -207,9 +207,7 @@ class _ScheduleEditorState extends ConsumerState<ScheduleEditor> {
                     ? null
                     : Text(
                         serverFieldError(_error, 'time')!,
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.error,
-                        ),
+                        style: const TextStyle(fontWeight: FontWeight.w600),
                       ),
                 trailing: Text(
                   formatTime(_hour, _minute),
@@ -264,8 +262,8 @@ class _ScheduleEditorState extends ConsumerState<ScheduleEditor> {
                   padding: const EdgeInsets.only(top: 6),
                   child: Text(
                     (_daysError ?? serverFieldError(_error, 'days'))!,
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.error,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w600,
                       fontSize: 12,
                     ),
                   ),

@@ -25,7 +25,7 @@ String generatePalette(String json) {
     ..writeln()
     ..writeln("import 'dart:ui' show Color;")
     ..writeln();
-  for (final mode in ['light', 'dark']) {
+  for (final mode in ['brand', 'light', 'dark']) {
     final colors = (data[mode] as Map<String, dynamic>).cast<String, String>();
     final name = 'Palette${mode[0].toUpperCase()}${mode.substring(1)}';
     out
@@ -37,7 +37,7 @@ String generatePalette(String json) {
         }),
       )
       ..writeln('}');
-    if (mode == 'light') out.writeln();
+    if (mode != 'dark') out.writeln();
   }
   return out.toString();
 }
