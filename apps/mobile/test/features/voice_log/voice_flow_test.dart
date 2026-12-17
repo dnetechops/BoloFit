@@ -25,7 +25,7 @@ void main() {
 
   Future<void> openLog(WidgetTester tester) async {
     await pumpApp(tester, api: api, storage: storage, recorder: mic);
-    await tester.tap(find.text('Log'));
+    await tapTab(tester, 'Nutrition');
     await tester.pumpAndSettle();
   }
 

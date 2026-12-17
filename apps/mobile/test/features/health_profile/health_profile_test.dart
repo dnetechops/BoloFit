@@ -119,14 +119,7 @@ Future<FakeApi> _open(
       userJson: jsonEncode(userJson()),
     ),
   );
-  await tester.tap(find.text('Profile'));
-  await tester.pumpAndSettle();
-  await tester.scrollUntilVisible(
-    find.byKey(const Key('profile-health')),
-    200,
-    scrollable: find.byType(Scrollable).last,
-  );
-  await tester.tap(find.byKey(const Key('profile-health')));
+  await tapTab(tester, 'Health');
   await tester.pumpAndSettle();
   return api;
 }

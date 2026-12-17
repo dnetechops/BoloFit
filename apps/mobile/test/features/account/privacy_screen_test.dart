@@ -17,7 +17,7 @@ Future<(FakeApi, FakeDeviceActions, MemorySessionStorage)> _openPrivacy(
     userJson: jsonEncode(userJson()),
   );
   await pumpApp(tester, api: api, storage: storage, device: device);
-  await tester.tap(find.text('Profile'));
+  await tapTab(tester, 'Profile');
   await tester.pumpAndSettle();
   await tester.scrollUntilVisible(
     find.byKey(const Key('profile-privacy')),
@@ -130,7 +130,7 @@ void main() {
       userJson: jsonEncode(userJson()),
     );
     await pumpApp(tester, api: api, storage: storage, reminders: reminders);
-    await tester.tap(find.text('Profile'));
+    await tapTab(tester, 'Profile');
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
       find.byKey(const Key('profile-privacy')),

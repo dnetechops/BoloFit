@@ -221,7 +221,7 @@ void main() {
     await boot(tester);
     expect(background.calls, ['enable']);
 
-    await tester.tap(find.text('Profile'));
+    await tapTab(tester, 'Profile');
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
       find.byKey(const Key('logout')),

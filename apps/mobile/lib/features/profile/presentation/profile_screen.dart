@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/router.dart';
+
 import '../../../core/auth/auth_user.dart';
 import '../../../core/auth/session_controller.dart';
 import '../domain/profile_update.dart';
@@ -48,7 +50,7 @@ class ProfileScreen extends ConsumerWidget {
             key: const Key('profile-edit'),
             tooltip: 'Edit profile',
             icon: const Icon(Icons.edit_outlined),
-            onPressed: () => context.go('/profile/edit'),
+            onPressed: () => context.go(Routes.editProfile),
           ),
         ],
       ),
@@ -104,20 +106,12 @@ class ProfileScreen extends ConsumerWidget {
           ),
           const Divider(),
           ListTile(
-            key: const Key('profile-health'),
-            leading: const Icon(BrandIcons.heartRate),
-            title: const Text('Health profile'),
-            subtitle: const Text('Weight history and lab results'),
+            key: const Key('profile-reminders'),
+            leading: const Icon(BrandIcons.notification),
+            title: const Text('Reminders'),
+            subtitle: const Text('Meals, water, workouts and sleep'),
             trailing: const Icon(Icons.chevron_right),
-            onTap: () => context.go('/profile/health'),
-          ),
-          ListTile(
-            key: const Key('profile-my-foods'),
-            leading: const Icon(BrandIcons.nutrition),
-            title: const Text('My foods'),
-            subtitle: const Text('Calories you added for foods we don\'t know'),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => context.go('/profile/foods'),
+            onTap: () => context.go(Routes.schedule),
           ),
           ListTile(
             key: const Key('profile-privacy'),
@@ -125,7 +119,7 @@ class ProfileScreen extends ConsumerWidget {
             title: const Text('Privacy & data'),
             subtitle: const Text('Export your data or delete your account'),
             trailing: const Icon(Icons.chevron_right),
-            onTap: () => context.go('/profile/privacy'),
+            onTap: () => context.go(Routes.privacy),
           ),
           const Divider(),
           Padding(

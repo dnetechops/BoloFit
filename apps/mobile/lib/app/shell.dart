@@ -12,7 +12,7 @@ import '../features/voice_log/presentation/offline_queue.dart';
 import 'router.dart';
 import 'brand_icons.g.dart';
 
-/// Bottom navigation for the signed-in app.
+/// Bottom navigation for the signed-in app: Home, Nutrition, Health, Profile.
 class AppShell extends ConsumerStatefulWidget {
   const AppShell({required this.navigationShell, super.key});
 
@@ -87,18 +87,14 @@ class _AppShellState extends ConsumerState<AppShell> {
           initialLocation: i == navigationShell.currentIndex,
         ),
         destinations: const [
-          NavigationDestination(icon: Icon(BrandIcons.home), label: 'Today'),
+          NavigationDestination(icon: Icon(BrandIcons.home), label: 'Home'),
           NavigationDestination(
-            icon: Icon(BrandIcons.healthInsights),
-            label: 'Week',
+            icon: Icon(BrandIcons.nutrition),
+            label: 'Nutrition',
           ),
           NavigationDestination(
-            icon: Icon(BrandIcons.voiceFoodLog),
-            label: 'Log',
-          ),
-          NavigationDestination(
-            icon: Icon(BrandIcons.notification),
-            label: 'Schedule',
+            icon: Icon(BrandIcons.heartRate),
+            label: 'Health',
           ),
           NavigationDestination(
             icon: Icon(BrandIcons.profile),

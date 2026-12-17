@@ -21,7 +21,7 @@ void main() {
 
   Future<void> openLog(WidgetTester tester) async {
     await pumpApp(tester, api: api, storage: storage);
-    await tester.tap(find.text('Log'));
+    await tapTab(tester, 'Nutrition');
     await tester.pumpAndSettle();
   }
 
@@ -103,9 +103,9 @@ void main() {
     expect(find.text('Your usual meals'), findsNothing);
 
     api.on('GET /meals/frequent', 200, {'data': <Object>[]});
-    await tester.tap(find.text('Today'));
+    await tapTab(tester, 'Home');
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Log'));
+    await tapTab(tester, 'Nutrition');
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('usual-meals')), findsNothing);
   });
@@ -215,7 +215,7 @@ void main() {
     expect(api.calls('GET /dashboard/today'), hasLength(2));
 
     // Back on Log: a fresh, empty composer.
-    await tester.tap(find.text('Log'));
+    await tapTab(tester, 'Nutrition');
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('log-confirm')), findsNothing);
     final field = tester.widget<TextField>(find.byKey(const Key('log-text')));

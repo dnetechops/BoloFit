@@ -126,7 +126,7 @@ void main() {
         ),
       });
     await _open(tester, api);
-    await tester.tap(find.text('Week'));
+    await openWeek(tester);
     await tester.pumpAndSettle();
 
     await tester.scrollUntilVisible(
@@ -142,7 +142,7 @@ void main() {
   testWidgets('an empty week has no nutrients card', (tester) async {
     final api = FakeApi()..on('GET /weeks/today', 200, {'data': weekJson()});
     await _open(tester, api);
-    await tester.tap(find.text('Week'));
+    await openWeek(tester);
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('week-nutrients')), findsNothing);

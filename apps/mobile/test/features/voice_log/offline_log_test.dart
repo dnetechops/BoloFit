@@ -38,7 +38,7 @@ void main() {
       recorder: mic,
       now: now,
     );
-    await tester.tap(find.text('Log'));
+    await tapTab(tester, 'Nutrition');
     await tester.pumpAndSettle();
   }
 
@@ -245,7 +245,7 @@ void main() {
     await openLog(tester);
     expect(find.text('1 waiting to send'), findsOneWidget);
 
-    await tester.tap(find.text('Profile'));
+    await tapTab(tester, 'Profile');
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
       find.byKey(const Key('logout')),

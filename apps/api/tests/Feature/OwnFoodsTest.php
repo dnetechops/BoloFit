@@ -11,6 +11,8 @@ use Illuminate\Support\Facades\Http;
 /* M26: "Add calories for this food". The user's own numbers, used only for their own logs. */
 
 beforeEach(function () {
+    // Midday in India, so "an hour ago" is still today (failed in the hour after IST midnight).
+    $this->travelTo(now()->parse('2026-12-15 06:30:00', 'UTC'));
     $this->seed(FoodSeeder::class);
     $this->user = User::factory()->create(['timezone' => 'Asia/Kolkata']);
     $this->withToken($this->user->createToken('phone')->plainTextToken);

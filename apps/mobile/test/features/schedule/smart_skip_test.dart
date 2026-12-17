@@ -177,7 +177,7 @@ void main() {
       reminders: reminders,
       now: morning,
     );
-    await tester.tap(find.text('Schedule'));
+    await openReminders(tester);
     await tester.pumpAndSettle();
 
     // Repeating reminders (x0) start tomorrow; only dinner keeps a one-off

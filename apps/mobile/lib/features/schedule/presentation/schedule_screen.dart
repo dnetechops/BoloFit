@@ -17,7 +17,7 @@ class ScheduleScreen extends ConsumerWidget {
     final list = schedules.value;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Schedule')),
+      appBar: AppBar(title: const Text('Reminders')),
       floatingActionButton: list == null
           ? null
           : FloatingActionButton.extended(

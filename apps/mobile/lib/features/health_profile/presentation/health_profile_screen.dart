@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/router.dart';
+
 import '../../../core/api/api_exception.dart';
 import '../../dashboard/domain/day_summary.dart' show formatNumber;
 import '../domain/health_profile.dart';
@@ -12,7 +14,7 @@ import 'scan_report.dart';
 import 'trend_chart.dart';
 import '../../../app/brand_icons.g.dart';
 
-/// Profile → Health profile: weight history, and lab results behind consent.
+/// Health tab: weight history, vitals and lab results (each behind consent).
 class HealthProfileScreen extends ConsumerWidget {
   const HealthProfileScreen({super.key});
 
@@ -22,7 +24,7 @@ class HealthProfileScreen extends ConsumerWidget {
     final vitals = ref.watch(vitalsConsentProvider).value?.granted ?? false;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Health profile'),
+        title: const Text('Health'),
         actions: [
           if (labs || vitals)
             PopupMenuButton<String>(
@@ -203,8 +205,7 @@ class _VitalList extends ConsumerWidget {
                       formatVital(r, unit),
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
-                    onTap: () =>
-                        context.push('/profile/health/vital/${r.kind}'),
+                    onTap: () => context.push(Routes.vital(r.kind)),
                   ),
               ],
             );
@@ -474,8 +475,7 @@ class _LabList extends ConsumerWidget {
                         const Icon(Icons.chevron_right),
                       ],
                     ),
-                    onTap: () =>
-                        context.push('/profile/health/lab/${r.marker}'),
+                    onTap: () => context.push(Routes.lab(r.marker)),
                   ),
               ],
             );
