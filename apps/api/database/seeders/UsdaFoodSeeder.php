@@ -7,8 +7,8 @@ use App\Services\Nutrition\NutrientCatalog;
 use Illuminate\Database\Seeder;
 
 /**
- * Micronutrients from USDA FoodData Central (database/data/usda_foods.php + usda_nutrients.json).
- * Existing foods get micronutrients only (their kcal and servings stay as FoodSeeder set them);
+ * Macro- and micronutrients from USDA FoodData Central (database/data/usda_foods.php + usda_nutrients.json).
+ * Existing foods get nutrients only (their kcal and servings stay as FoodSeeder set them);
  * new foods come entirely from USDA. Idempotent; run after FoodSeeder.
  */
 class UsdaFoodSeeder extends Seeder
@@ -17,12 +17,16 @@ class UsdaFoodSeeder extends Seeder
     {
         $map = require database_path('data/usda_foods.php');
         $usda = json_decode(file_get_contents(database_path('data/usda_nutrients.json')), true, flags: JSON_THROW_ON_ERROR)['foods'];
-        $columns = array_column(NutrientCatalog::NUTRIENTS, 'column');
+        $columns = NutrientCatalog::columns();
 
         $micros = fn (int $fdc) => array_intersect_key($usda[$fdc], array_flip($columns)) + ['nutrient_ref' => "usda-sr:{$fdc}"];
 
         foreach ($map['existing'] as $name => $fdc) {
-            Food::where('name', $name)->update($micros($fdc));
+            $kcal = Food::where('name', $name)->value('kcal_per_100');
+            Food::where('name', $name)->update(
+                array_intersect_key(NutrientCatalog::scaleMacros($usda[$fdc], $kcal), array_flip($columns))
+                + ['nutrient_ref' => "usda-sr:{$fdc}"],
+            );
         }
 
         $now = now();

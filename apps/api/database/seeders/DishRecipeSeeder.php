@@ -9,7 +9,7 @@ use Illuminate\Database\Seeder;
 
 /**
  * Mixed dishes from typical home recipes (database/data/dish_recipes.php).
- * Existing dishes get micronutrients only (their kcal and servings stay as FoodSeeder set them);
+ * Existing dishes get nutrients only (their kcal and servings stay as FoodSeeder set them);
  * new dishes come entirely from the recipe (source = recipe). Idempotent; run after UsdaFoodSeeder.
  */
 class DishRecipeSeeder extends Seeder
@@ -18,13 +18,14 @@ class DishRecipeSeeder extends Seeder
     {
         $data = require database_path('data/dish_recipes.php');
         $dishes = DishRecipes::fromData();
-        $columns = array_column(NutrientCatalog::NUTRIENTS, 'column');
+        $columns = NutrientCatalog::columns();
 
         $micros = fn (string $name, array $per100) => array_intersect_key($per100, array_flip($columns))
             + ['nutrient_ref' => "recipe:{$name}"];
 
         foreach ($data['existing'] as $name => $recipe) {
-            Food::where('name', $name)->update($micros($name, $dishes->per100($recipe)));
+            $kcal = Food::where('name', $name)->value('kcal_per_100');
+            Food::where('name', $name)->update($micros($name, NutrientCatalog::scaleMacros($dishes->per100($recipe), $kcal)));
         }
 
         $now = now();

@@ -15,17 +15,24 @@ use Illuminate\Support\Collection;
  */
 class NutrientTotals
 {
+    /** Protein, carbs and fat in the same shape as forMeals(). */
+    public function macrosForMeals(Collection $meals): array
+    {
+        return $this->forMeals($meals, NutrientCatalog::MACROS);
+    }
+
     /**
      * @param  Collection  $meals  MealEntry models with `items` loaded
+     * @param  array<string, array{name: string, unit: string, column: string}>  $catalog
      * @return list<array{key: string, name: string, unit: string, amount: float, foods_counted: int, foods_total: int}>
      */
-    public function forMeals(Collection $meals): array
+    public function forMeals(Collection $meals, array $catalog = NutrientCatalog::NUTRIENTS): array
     {
         $items = $meals->flatMap(fn ($m) => $m->items);
         $foods = Food::whereIn('id', $items->pluck('food_id')->filter()->unique()->values())->get()->keyBy('id');
 
         $totals = [];
-        foreach (NutrientCatalog::NUTRIENTS as $key => $n) {
+        foreach ($catalog as $key => $n) {
             $amount = 0.0;
             $counted = 0;
             foreach ($items as $item) {

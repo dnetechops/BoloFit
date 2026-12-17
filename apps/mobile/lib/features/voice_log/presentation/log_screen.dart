@@ -11,6 +11,7 @@ import 'log_controller.dart';
 import 'offline_queue.dart';
 import 'voice_button.dart';
 import '../../dashboard/domain/dashboard.dart';
+import '../../dashboard/domain/nutrients.dart';
 import '../../dashboard/domain/day_summary.dart' show formatNumber;
 import '../../dashboard/presentation/today_controller.dart';
 import '../../../core/widgets/brand_widgets.dart';
@@ -267,6 +268,17 @@ class _TodaySoFar extends ConsumerWidget {
               const SizedBox(height: 8),
               BrandProgressBar(value: progress(d.kcalIn.round(), d.kcalGoal!)),
             ],
+            if (d.macros.any((m) => m.foodsTotal > 0)) ...[
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  for (final (i, m) in d.macros.indexed) ...[
+                    if (i > 0) const SizedBox(width: 8),
+                    Expanded(child: _MacroTile(m)),
+                  ],
+                ],
+              ),
+            ],
             const SizedBox(height: 8),
             for (final e in _slots.entries)
               _Line(e.value, switch (d.mealSlots.where(
@@ -279,12 +291,43 @@ class _TodaySoFar extends ConsumerWidget {
             _Line('Water', '${d.waterMl} of ${d.waterGoalMl} ml', muted),
             const SizedBox(height: 4),
             Text(
-              'Calories are estimates from our food database. '
-              'Edit any meal on Home.',
+              [
+                if (d.macros.any((m) => m.foodsCounted < m.foodsTotal))
+                  '+ some foods have no protein, carbs or fat data yet.',
+                'Calories, protein, carbs and fat are estimates from our food '
+                    'database. Edit any meal on Home.',
+              ].join(' '),
+              key: const Key('nutrition-note'),
               style: theme.textTheme.bodySmall,
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// One macro: "18 g" over "Protein". Amount only, no target.
+class _MacroTile extends StatelessWidget {
+  const _MacroTile(this.m);
+
+  final NutrientTotal m;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      key: Key('macro-${m.key}'),
+      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.primaryContainer,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(
+        children: [
+          Text(m.label, style: theme.textTheme.titleMedium),
+          Text(m.name, style: theme.textTheme.bodySmall),
+        ],
       ),
     );
   }

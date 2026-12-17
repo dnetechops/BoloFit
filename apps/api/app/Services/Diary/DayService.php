@@ -50,6 +50,7 @@ class DayService
             // A synced night wins over a voice-logged one, as on Today and in the week view.
             'sleep_hours' => (float) DashboardService::pickNight($sleep)->sum(fn ($s) => (float) $s->hours),
             'nutrients' => $this->nutrients->forMeals($meals),
+            'macros' => $this->nutrients->macrosForMeals($meals),
             'meals' => $meals,
             'exercises' => $exercises,
             'water' => $water,

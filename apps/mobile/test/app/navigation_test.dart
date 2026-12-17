@@ -18,6 +18,18 @@ void main() {
         'data': dashboardJson(
           kcalIn: 568,
           waterMl: 750,
+          macros: [
+            nutrientJson(
+              'protein',
+              'Protein',
+              'g',
+              17.96,
+              counted: 2,
+              total: 3,
+            ),
+            nutrientJson('carbs', 'Carbs', 'g', 57.46, counted: 2, total: 3),
+            nutrientJson('fat', 'Fat', 'g', 11.17, counted: 2, total: 3),
+          ],
           mealsBySlot: [
             {
               'slot': 'lunch',
@@ -51,6 +63,15 @@ void main() {
     expect(inCard('568 kcal'), findsOneWidget);
     expect(inCard('Not logged'), findsNWidgets(3));
     expect(inCard('750 of 2500 ml'), findsOneWidget);
+    // Macros: amounts with "+" because one food had no data; no targets.
+    expect(inCard('18+ g'), findsOneWidget);
+    expect(inCard('57.5+ g'), findsOneWidget);
+    expect(inCard('11.2+ g'), findsOneWidget);
+    expect(inCard('Protein'), findsOneWidget);
+    expect(
+      find.textContaining('some foods have no protein, carbs or fat data'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('Home opens This week', (tester) async {

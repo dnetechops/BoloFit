@@ -98,6 +98,14 @@ class _DayView extends StatelessWidget {
               onTap: () => showMealEditor(context, m),
             ),
           ),
+        if (d.macros.any((n) => n.foodsTotal > 0))
+          NutrientsCard(
+            key: const Key('day-macros'),
+            title: 'Protein, carbs & fat',
+            rows: [for (final n in d.macros) (n.name, n.label)],
+            partial: d.macros.any((n) => n.foodsCounted < n.foodsTotal),
+            note: 'Estimates from USDA FoodData Central; dishes use a typical home recipe. Amounts only, not a target.',
+          ),
         if (d.nutrients.any((n) => n.foodsTotal > 0))
           NutrientsCard(
             key: const Key('day-nutrients'),

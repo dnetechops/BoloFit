@@ -30,7 +30,7 @@ final class DishRecipes
      */
     public function per100(array $recipe): array
     {
-        $fields = ['kcal', ...array_column(NutrientCatalog::NUTRIENTS, 'column')];
+        $fields = ['kcal', ...NutrientCatalog::columns()];
         $totals = array_fill_keys($fields, 0.0);
         $weight = 0.0;
 

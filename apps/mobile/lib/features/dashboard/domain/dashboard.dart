@@ -19,6 +19,7 @@ class Dashboard {
     required this.healthSyncedAt,
     this.water = const [],
     this.nutrients = const [],
+    this.macros = const [],
     this.heart = const HeartActivity(),
     this.kcalGoal,
   });
@@ -52,6 +53,7 @@ class Dashboard {
           LoggedWater.fromJson(w as Map<String, dynamic>),
       ],
       nutrients: nutrientTotals(j['nutrients']),
+      macros: nutrientTotals(j['macros']),
       heart: HeartActivity.fromJson(j),
     );
   }
@@ -78,6 +80,9 @@ class Dashboard {
 
   /// Vitamins and minerals in today's meals.
   final List<NutrientTotal> nutrients;
+
+  /// Protein, carbs and fat in grams (M32, `MacroTotals`); same rules as [nutrients].
+  final List<NutrientTotal> macros;
 
   /// Distance, floors and heart numbers the phone or watch recorded.
   final HeartActivity heart;

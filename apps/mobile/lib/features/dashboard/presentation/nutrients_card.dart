@@ -1,14 +1,20 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Vitamins and minerals as plain amounts (Today, a day, a week's average).
+/// Vitamins and minerals, or protein/carbs/fat, as plain amounts (Today, a day, a week's average).
 /// No targets, colours or verdicts: the app is not a medical device.
 class NutrientsCard extends StatelessWidget {
   const NutrientsCard({
     required this.title,
     required this.rows,
     required this.partial,
+    this.note =
+        'From USDA FoodData Central; dishes use a typical home '
+        'recipe. Amounts only, not a target or advice.',
     super.key,
   });
+
+  /// Source line under the rows.
+  final String note;
 
   final String title;
 
@@ -44,8 +50,7 @@ class NutrientsCard extends StatelessWidget {
             Text(
               [
                 if (partial) '+ some foods have no data for this yet.',
-                'From USDA FoodData Central; dishes use a typical home '
-                    'recipe. Amounts only, not a target or advice.',
+                note,
               ].join(' '),
               key: const Key('nutrients-note'),
               style: theme.textTheme.bodySmall,

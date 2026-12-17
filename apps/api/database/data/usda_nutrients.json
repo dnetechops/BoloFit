@@ -5,6 +5,9 @@
         "167747": {
             "description": "Lemon juice, raw",
             "kcal": 22,
+            "protein_g": 0.35,
+            "carbs_g": 6.9,
+            "fat_g": 0.24,
             "vitamin_d_mcg": 0,
             "vitamin_b12_mcg": 0,
             "folate_mcg": 20,
@@ -14,6 +17,9 @@
         "167763": {
             "description": "Tamarinds, raw",
             "kcal": 239,
+            "protein_g": 2.8,
+            "carbs_g": 62.5,
+            "fat_g": 0.6,
             "vitamin_d_mcg": 0,
             "vitamin_b12_mcg": 0,
             "folate_mcg": 14,
@@ -23,6 +29,9 @@
         "168409": {
             "description": "Cucumber, with peel, raw",
             "kcal": 15,
+            "protein_g": 0.65,
+            "carbs_g": 3.63,
+            "fat_g": 0.11,
             "vitamin_d_mcg": 0,
             "vitamin_b12_mcg": 0,
             "folate_mcg": 7,
@@ -32,6 +41,9 @@
         "168463": {
             "description": "Spinach, cooked, boiled, drained, without salt",
             "kcal": 23,
+            "protein_g": 2.97,
+            "carbs_g": 3.75,
+            "fat_g": 0.26,
             "vitamin_d_mcg": 0,
             "vitamin_b12_mcg": 0,
             "folate_mcg": 146,
@@ -41,6 +53,9 @@
         "168893": {
             "description": "Wheat flour, whole-grain (Includes foods for USDA's Food Distribution Program)",
             "kcal": 340,
+            "protein_g": 13.21,
+            "carbs_g": 71.97,
+            "fat_g": 2.5,
             "vitamin_d_mcg": 0,
             "vitamin_b12_mcg": 0,
             "folate_mcg": 44,
@@ -50,6 +65,9 @@
         "168933": {
             "description": "Semolina, unenriched",
             "kcal": 360,
+            "protein_g": 12.68,
+            "carbs_g": 72.83,
+            "fat_g": 1.05,
             "vitamin_d_mcg": 0,
             "vitamin_b12_mcg": 0,
             "folate_mcg": 72,
@@ -59,6 +77,9 @@
         "169097": {
             "description": "Oranges, raw, all commercial varieties",
             "kcal": 47,
+            "protein_g": 0.94,
+            "carbs_g": 11.75,
+            "fat_g": 0.12,
             "vitamin_d_mcg": 0,
             "vitamin_b12_mcg": 0,
             "folate_mcg": 30,
@@ -68,6 +89,9 @@
         "169098": {
             "description": "Orange juice, raw (Includes foods for USDA's Food Distribution Program)",
             "kcal": 45,
+            "protein_g": 0.7,
+            "carbs_g": 10.4,
+            "fat_g": 0.2,
             "vitamin_d_mcg": 0,
             "vitamin_b12_mcg": 0,
             "folate_mcg": 30,
@@ -77,6 +101,9 @@
         "169141": {
             "description": "Beans, snap, green, cooked, boiled, drained, without salt",
             "kcal": 35,
+            "protein_g": 1.89,
+            "carbs_g": 7.88,
+            "fat_g": 0.28,
             "vitamin_d_mcg": 0,
             "vitamin_b12_mcg": 0,
             "folate_mcg": 33,
@@ -86,6 +113,9 @@
         "169229": {
             "description": "Eggplant, cooked, boiled, drained, without salt",
             "kcal": 35,
+            "protein_g": 0.83,
+            "carbs_g": 8.73,
+            "fat_g": 0.23,
             "vitamin_d_mcg": 0,
             "vitamin_b12_mcg": 0,
             "folate_mcg": 14,
@@ -95,6 +125,9 @@
         "169230": {
             "description": "Garlic, raw",
             "kcal": 149,
+            "protein_g": 6.36,
+            "carbs_g": 33.06,
+            "fat_g": 0.5,
             "vitamin_d_mcg": 0,
             "vitamin_b12_mcg": 0,
             "folate_mcg": 3,
@@ -104,6 +137,9 @@
         "169231": {
             "description": "Ginger root, raw",
             "kcal": 80,
+            "protein_g": 1.82,
+            "carbs_g": 17.77,
+            "fat_g": 0.75,
             "vitamin_d_mcg": 0,
             "vitamin_b12_mcg": 0,
             "folate_mcg": 11,
@@ -113,6 +149,9 @@
         "169252": {
             "description": "Mushrooms, white, cooked, boiled, drained, without salt",
             "kcal": 28,
+            "protein_g": 2.17,
+            "carbs_g": 5.29,
+            "fat_g": 0.47,
             "vitamin_d_mcg": 0.2,
             "vitamin_b12_mcg": 0,
             "folate_mcg": 18,
@@ -122,6 +161,9 @@
         "169261": {
             "description": "Okra, cooked, boiled, drained, without salt",
             "kcal": 22,
+            "protein_g": 1.87,
+            "carbs_g": 4.51,
+            "fat_g": 0.21,
             "vitamin_d_mcg": 0,
             "vitamin_b12_mcg": 0,
             "folate_mcg": 46,
@@ -131,6 +173,9 @@
         "169655": {
             "description": "Sugars, granulated",
             "kcal": 387,
+            "protein_g": 0,
+            "carbs_g": 99.98,
+            "fat_g": 0,
             "vitamin_d_mcg": 0,
             "vitamin_b12_mcg": 0,
             "folate_mcg": 0,
@@ -140,6 +185,9 @@
         "169704": {
             "description": "Rice, brown, long-grain, cooked (Includes foods for USDA's Food Distribution Program)",
             "kcal": 123,
+            "protein_g": 2.74,
+            "carbs_g": 25.58,
+            "fat_g": 0.97,
             "vitamin_d_mcg": 0,
             "vitamin_b12_mcg": 0,
             "folate_mcg": 9,
@@ -149,6 +197,9 @@
         "169756": {
             "description": "Rice, white, long-grain, regular, raw, unenriched",
             "kcal": 365,
+            "protein_g": 7.13,
+            "carbs_g": 79.95,
+            "fat_g": 0.66,
             "vitamin_d_mcg": 0,
             "vitamin_b12_mcg": 0,
             "folate_mcg": 8,
@@ -158,6 +209,9 @@
         "169757": {
             "description": "Rice, white, long-grain, regular, unenriched, cooked without salt",
             "kcal": 130,
+            "protein_g": 2.69,
+            "carbs_g": 28.17,
+            "fat_g": 0.28,
             "vitamin_d_mcg": 0,
             "vitamin_b12_mcg": 0,
             "folate_mcg": 3,
@@ -167,6 +221,9 @@
         "169761": {
             "description": "Wheat flour, white, all-purpose, unenriched",
             "kcal": 364,
+            "protein_g": 10.33,
+            "carbs_g": 76.31,
+            "fat_g": 0.98,
             "vitamin_d_mcg": 0,
             "vitamin_b12_mcg": 0,
             "folate_mcg": 26,
@@ -176,6 +233,9 @@
         "169910": {
             "description": "Mangos, raw",
             "kcal": 60,
+            "protein_g": 0.82,
+            "carbs_g": 14.98,
+            "fat_g": 0.38,
             "vitamin_d_mcg": 0,
             "vitamin_b12_mcg": 0,
             "folate_mcg": 43,
@@ -185,6 +245,9 @@
         "169926": {
             "description": "Papayas, raw",
             "kcal": 43,
+            "protein_g": 0.47,
+            "carbs_g": 10.82,
+            "fat_g": 0.26,
             "vitamin_d_mcg": 0,
             "vitamin_b12_mcg": 0,
             "folate_mcg": 37,
@@ -194,6 +257,9 @@
         "169967": {
             "description": "Broccoli, cooked, boiled, drained, without salt",
             "kcal": 35,
+            "protein_g": 2.38,
+            "carbs_g": 7.18,
+            "fat_g": 0.41,
             "vitamin_d_mcg": 0,
             "vitamin_b12_mcg": 0,
             "folate_mcg": 108,
@@ -203,6 +269,9 @@
         "169997": {
             "description": "Coriander (cilantro) leaves, raw",
             "kcal": 23,
+            "protein_g": 2.13,
+            "carbs_g": 3.67,
+            "fat_g": 0.52,
             "vitamin_d_mcg": 0,
             "vitamin_b12_mcg": 0,
             "folate_mcg": 62,
@@ -212,6 +281,9 @@
         "170000": {
             "description": "Onions, raw",
             "kcal": 40,
+            "protein_g": 1.1,
+            "carbs_g": 9.34,
+            "fat_g": 0.1,
             "vitamin_d_mcg": 0,
             "vitamin_b12_mcg": 0,
             "folate_mcg": 19,
@@ -221,6 +293,9 @@
         "170001": {
             "description": "Onions, cooked, boiled, drained, without salt",
             "kcal": 44,
+            "protein_g": 1.36,
+            "carbs_g": 10.15,
+            "fat_g": 0.19,
             "vitamin_d_mcg": 0,
             "vitamin_b12_mcg": 0,
             "folate_mcg": 15,
@@ -230,6 +305,9 @@
         "170017": {
             "description": "Peas, green, frozen, cooked, boiled, drained, without salt",
             "kcal": 78,
+            "protein_g": 5.15,
+            "carbs_g": 14.26,
+            "fat_g": 0.27,
             "vitamin_d_mcg": 0,
             "vitamin_b12_mcg": 0,
             "folate_mcg": 59,
@@ -239,6 +317,9 @@
         "170050": {
             "description": "Tomatoes, red, ripe, cooked",
             "kcal": 18,
+            "protein_g": 0.95,
+            "carbs_g": 4.01,
+            "fat_g": 0.11,
             "vitamin_d_mcg": 0,
             "vitamin_b12_mcg": 0,
             "folate_mcg": 13,
@@ -248,6 +329,9 @@
         "170150": {
             "description": "Seeds, sesame seeds, whole, dried",
             "kcal": 573,
+            "protein_g": 17.73,
+            "carbs_g": 23.45,
+            "fat_g": 49.67,
             "vitamin_d_mcg": 0,
             "vitamin_b12_mcg": 0,
             "folate_mcg": 97,
@@ -257,6 +341,9 @@
         "170169": {
             "description": "Nuts, coconut meat, raw",
             "kcal": 354,
+            "protein_g": 3.33,
+            "carbs_g": 15.23,
+            "fat_g": 33.49,
             "vitamin_d_mcg": 0,
             "vitamin_b12_mcg": 0,
             "folate_mcg": 26,
@@ -266,6 +353,9 @@
         "170172": {
             "description": "Nuts, coconut milk, raw (liquid expressed from grated meat and water)",
             "kcal": 230,
+            "protein_g": 2.29,
+            "carbs_g": 5.54,
+            "fat_g": 23.84,
             "vitamin_d_mcg": 0,
             "vitamin_b12_mcg": 0,
             "folate_mcg": 16,
@@ -275,6 +365,9 @@
         "170174": {
             "description": "Nuts, coconut water (liquid from coconuts)",
             "kcal": 19,
+            "protein_g": 0.72,
+            "carbs_g": 3.71,
+            "fat_g": 0.2,
             "vitamin_d_mcg": 0,
             "vitamin_b12_mcg": 0,
             "folate_mcg": 3,
@@ -284,6 +377,9 @@
         "170394": {
             "description": "Carrots, cooked, boiled, drained, without salt",
             "kcal": 35,
+            "protein_g": 0.76,
+            "carbs_g": 8.22,
+            "fat_g": 0.18,
             "vitamin_d_mcg": 0,
             "vitamin_b12_mcg": 0,
             "folate_mcg": 14,
@@ -293,6 +389,9 @@
         "170397": {
             "description": "Cauliflower, cooked, boiled, drained, without salt",
             "kcal": 23,
+            "protein_g": 1.84,
+            "carbs_g": 4.11,
+            "fat_g": 0.45,
             "vitamin_d_mcg": 0,
             "vitamin_b12_mcg": 0,
             "folate_mcg": 44,
@@ -302,6 +401,9 @@
         "170440": {
             "description": "Potatoes, boiled, cooked without skin, flesh, without salt",
             "kcal": 86,
+            "protein_g": 1.71,
+            "carbs_g": 20.01,
+            "fat_g": 0.1,
             "vitamin_d_mcg": 0,
             "vitamin_b12_mcg": 0,
             "folate_mcg": 9,
@@ -311,6 +413,9 @@
         "170457": {
             "description": "Tomatoes, red, ripe, raw, year round average",
             "kcal": 18,
+            "protein_g": 0.88,
+            "carbs_g": 3.89,
+            "fat_g": 0.2,
             "vitamin_d_mcg": 0,
             "vitamin_b12_mcg": 0,
             "folate_mcg": 15,
@@ -320,6 +425,9 @@
         "170497": {
             "description": "Peppers, hot chili, green, raw",
             "kcal": 40,
+            "protein_g": 2,
+            "carbs_g": 9.46,
+            "fat_g": 0.2,
             "vitamin_d_mcg": 0,
             "vitamin_b12_mcg": 0,
             "folate_mcg": 23,
@@ -329,6 +437,9 @@
         "170567": {
             "description": "Nuts, almonds",
             "kcal": 579,
+            "protein_g": 21.15,
+            "carbs_g": 21.55,
+            "fat_g": 49.93,
             "vitamin_d_mcg": 0,
             "vitamin_b12_mcg": 0,
             "folate_mcg": 44,
@@ -338,6 +449,9 @@
         "170851": {
             "description": "Cheese, ricotta, whole milk",
             "kcal": 150,
+            "protein_g": 7.54,
+            "carbs_g": 7.27,
+            "fat_g": 10.18,
             "vitamin_d_mcg": 0.2,
             "vitamin_b12_mcg": 0.85,
             "folate_mcg": 4,
@@ -347,6 +461,9 @@
         "170859": {
             "description": "Cream, fluid, heavy whipping",
             "kcal": 340,
+            "protein_g": 2.84,
+            "carbs_g": 2.84,
+            "fat_g": 36.08,
             "vitamin_d_mcg": 1.6,
             "vitamin_b12_mcg": 0.16,
             "folate_mcg": 4,
@@ -356,6 +473,9 @@
         "170923": {
             "description": "Spices, cumin seed",
             "kcal": 375,
+            "protein_g": 17.81,
+            "carbs_g": 44.24,
+            "fat_g": 22.27,
             "vitamin_d_mcg": 0,
             "vitamin_b12_mcg": 0,
             "folate_mcg": 10,
@@ -365,6 +485,9 @@
         "170924": {
             "description": "Spices, curry powder",
             "kcal": 325,
+            "protein_g": 14.29,
+            "carbs_g": 55.83,
+            "fat_g": 14.01,
             "vitamin_d_mcg": 0,
             "vitamin_b12_mcg": 0,
             "folate_mcg": 56,
@@ -374,6 +497,9 @@
         "170929": {
             "description": "Spices, mustard seed, ground",
             "kcal": 508,
+            "protein_g": 26.08,
+            "carbs_g": 28.09,
+            "fat_g": 36.24,
             "vitamin_d_mcg": 0,
             "vitamin_b12_mcg": 0,
             "folate_mcg": 162,
@@ -383,6 +509,9 @@
         "171061": {
             "description": "Chicken, liver, all classes, cooked, simmered",
             "kcal": 167,
+            "protein_g": 24.46,
+            "carbs_g": 0.87,
+            "fat_g": 6.51,
             "vitamin_d_mcg": 0,
             "vitamin_b12_mcg": 16.85,
             "folate_mcg": 578,
@@ -392,6 +521,9 @@
         "171267": {
             "description": "Milk, reduced fat, fluid, 2% milkfat, with added vitamin A and vitamin D",
             "kcal": 50,
+            "protein_g": 3.3,
+            "carbs_g": 4.8,
+            "fat_g": 1.98,
             "vitamin_d_mcg": 1.2,
             "vitamin_b12_mcg": 0.53,
             "folate_mcg": 5,
@@ -401,6 +533,9 @@
         "171284": {
             "description": "Yogurt, plain, whole milk",
             "kcal": 61,
+            "protein_g": 3.47,
+            "carbs_g": 4.66,
+            "fat_g": 3.25,
             "vitamin_d_mcg": 0.1,
             "vitamin_b12_mcg": 0.37,
             "folate_mcg": 7,
@@ -410,6 +545,9 @@
         "171287": {
             "description": "Egg, whole, raw, fresh",
             "kcal": 143,
+            "protein_g": 12.56,
+            "carbs_g": 0.72,
+            "fat_g": 9.51,
             "vitamin_d_mcg": 2,
             "vitamin_b12_mcg": 0.89,
             "folate_mcg": 47,
@@ -419,6 +557,9 @@
         "171319": {
             "description": "Spices, chili powder",
             "kcal": 282,
+            "protein_g": 13.46,
+            "carbs_g": 49.7,
+            "fat_g": 14.28,
             "vitamin_d_mcg": 0,
             "vitamin_b12_mcg": 0,
             "folate_mcg": 28,
@@ -428,6 +569,9 @@
         "171324": {
             "description": "Spices, fenugreek seed",
             "kcal": 323,
+            "protein_g": 23,
+            "carbs_g": 58.35,
+            "fat_g": 6.41,
             "vitamin_d_mcg": 0,
             "vitamin_b12_mcg": 0,
             "folate_mcg": 57,
@@ -437,6 +581,9 @@
         "171411": {
             "description": "Oil, soybean, salad or cooking",
             "kcal": 884,
+            "protein_g": 0,
+            "carbs_g": 0,
+            "fat_g": 100,
             "vitamin_d_mcg": 0,
             "vitamin_b12_mcg": 0,
             "folate_mcg": 0,
@@ -446,6 +593,9 @@
         "171477": {
             "description": "Chicken, broilers or fryers, breast, meat only, cooked, roasted",
             "kcal": 165,
+            "protein_g": 31.02,
+            "carbs_g": 0,
+            "fat_g": 3.57,
             "vitamin_d_mcg": 0.1,
             "vitamin_b12_mcg": 0.34,
             "folate_mcg": 4,
@@ -455,6 +605,9 @@
         "171688": {
             "description": "Apples, raw, with skin (Includes foods for USDA's Food Distribution Program)",
             "kcal": 52,
+            "protein_g": 0.26,
+            "carbs_g": 13.81,
+            "fat_g": 0.17,
             "vitamin_d_mcg": 0,
             "vitamin_b12_mcg": 0,
             "folate_mcg": 3,
@@ -464,6 +617,9 @@
         "171726": {
             "description": "Dates, deglet noor",
             "kcal": 282,
+            "protein_g": 2.45,
+            "carbs_g": 75.03,
+            "fat_g": 0.39,
             "vitamin_d_mcg": 0,
             "vitamin_b12_mcg": 0,
             "folate_mcg": 19,
@@ -473,6 +629,9 @@
         "171890": {
             "description": "Beverages, coffee, brewed, prepared with tap water",
             "kcal": 1,
+            "protein_g": 0.12,
+            "carbs_g": 0,
+            "fat_g": 0.02,
             "vitamin_d_mcg": 0,
             "vitamin_b12_mcg": 0,
             "folate_mcg": 2,
@@ -482,6 +641,9 @@
         "172217": {
             "description": "Milk, whole, 3.25% milkfat, without added vitamin A and vitamin D",
             "kcal": 61,
+            "protein_g": 3.15,
+            "carbs_g": 4.78,
+            "fat_g": 3.27,
             "vitamin_d_mcg": 0.1,
             "vitamin_b12_mcg": 0.45,
             "folate_mcg": 5,
@@ -491,6 +653,9 @@
         "172231": {
             "description": "Spices, turmeric, ground",
             "kcal": 312,
+            "protein_g": 9.68,
+            "carbs_g": 67.14,
+            "fat_g": 3.25,
             "vitamin_d_mcg": 0,
             "vitamin_b12_mcg": 0,
             "folate_mcg": 20,
@@ -500,6 +665,9 @@
         "172389": {
             "description": "Chicken, broilers or fryers, thigh, meat only, cooked, stewed",
             "kcal": 195,
+            "protein_g": 25,
+            "carbs_g": 0,
+            "fat_g": 9.79,
             "vitamin_d_mcg": 0.1,
             "vitamin_b12_mcg": 0.21,
             "folate_mcg": 7,
@@ -509,6 +677,9 @@
         "172421": {
             "description": "Lentils, mature seeds, cooked, boiled, without salt",
             "kcal": 116,
+            "protein_g": 9.02,
+            "carbs_g": 20.13,
+            "fat_g": 0.38,
             "vitamin_d_mcg": 0,
             "vitamin_b12_mcg": 0,
             "folate_mcg": 181,
@@ -518,6 +689,9 @@
         "172430": {
             "description": "Peanuts, all types, raw",
             "kcal": 567,
+            "protein_g": 25.8,
+            "carbs_g": 16.13,
+            "fat_g": 49.24,
             "vitamin_d_mcg": 0,
             "vitamin_b12_mcg": 0,
             "folate_mcg": 240,
@@ -527,6 +701,9 @@
         "172437": {
             "description": "Pigeon peas (red gram), mature seeds, cooked, boiled, without salt",
             "kcal": 121,
+            "protein_g": 6.76,
+            "carbs_g": 23.25,
+            "fat_g": 0.38,
             "vitamin_d_mcg": 0,
             "vitamin_b12_mcg": 0,
             "folate_mcg": 111,
@@ -536,6 +713,9 @@
         "172475": {
             "description": "Tofu, raw, firm, prepared with calcium sulfate",
             "kcal": 144,
+            "protein_g": 17.27,
+            "carbs_g": 2.78,
+            "fat_g": 8.72,
             "vitamin_d_mcg": 0,
             "vitamin_b12_mcg": 0,
             "folate_mcg": 29,
@@ -545,6 +725,9 @@
         "173227": {
             "description": "Beverages, tea, black, brewed, prepared with tap water",
             "kcal": 1,
+            "protein_g": 0,
+            "carbs_g": 0.3,
+            "fat_g": 0,
             "vitamin_d_mcg": 0,
             "vitamin_b12_mcg": 0,
             "folate_mcg": 5,
@@ -554,6 +737,9 @@
         "173412": {
             "description": "Butter oil, anhydrous",
             "kcal": 876,
+            "protein_g": 0.28,
+            "carbs_g": 0,
+            "fat_g": 99.48,
             "vitamin_d_mcg": 0,
             "vitamin_b12_mcg": 0.01,
             "folate_mcg": 0,
@@ -563,6 +749,9 @@
         "173414": {
             "description": "Cheese, cheddar (Includes foods for USDA's Food Distribution Program)",
             "kcal": 403,
+            "protein_g": 22.87,
+            "carbs_g": 3.37,
+            "fat_g": 33.31,
             "vitamin_d_mcg": 0.6,
             "vitamin_b12_mcg": 1.1,
             "folate_mcg": 27,
@@ -572,6 +761,9 @@
         "173424": {
             "description": "Egg, whole, cooked, hard-boiled",
             "kcal": 155,
+            "protein_g": 12.58,
+            "carbs_g": 1.12,
+            "fat_g": 10.61,
             "vitamin_d_mcg": 2.2,
             "vitamin_b12_mcg": 1.11,
             "folate_mcg": 44,
@@ -581,6 +773,9 @@
         "173430": {
             "description": "Butter, without salt",
             "kcal": 717,
+            "protein_g": 0.85,
+            "carbs_g": 0.06,
+            "fat_g": 81.11,
             "vitamin_d_mcg": 0,
             "vitamin_b12_mcg": 0.17,
             "folate_mcg": 3,
@@ -590,6 +785,9 @@
         "173709": {
             "description": "Fish, tuna, light, canned in water, drained solids (Includes foods for USDA's Food Distribution Program)",
             "kcal": 86,
+            "protein_g": 19.44,
+            "carbs_g": 0,
+            "fat_g": 0.96,
             "vitamin_d_mcg": 1.2,
             "vitamin_b12_mcg": 2.55,
             "folate_mcg": 4,
@@ -599,6 +797,9 @@
         "173757": {
             "description": "Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt",
             "kcal": 164,
+            "protein_g": 8.86,
+            "carbs_g": 27.42,
+            "fat_g": 2.59,
             "vitamin_d_mcg": 0,
             "vitamin_b12_mcg": 0,
             "folate_mcg": 172,
@@ -608,6 +809,9 @@
         "173806": {
             "description": "Peanuts, all types, dry-roasted, without salt",
             "kcal": 587,
+            "protein_g": 24.35,
+            "carbs_g": 21.26,
+            "fat_g": 49.66,
             "vitamin_d_mcg": 0,
             "vitamin_b12_mcg": 0,
             "folate_mcg": 97,
@@ -617,6 +821,9 @@
         "173905": {
             "description": "Cereals, oats, regular and quick, unenriched, cooked with water (includes boiling and microwaving), without salt",
             "kcal": 71,
+            "protein_g": 2.54,
+            "carbs_g": 12,
+            "fat_g": 1.52,
             "vitamin_d_mcg": 0,
             "vitamin_b12_mcg": 0,
             "folate_mcg": 6,
@@ -626,6 +833,9 @@
         "173944": {
             "description": "Bananas, raw",
             "kcal": 89,
+            "protein_g": 1.09,
+            "carbs_g": 22.84,
+            "fat_g": 0.33,
             "vitamin_d_mcg": 0,
             "vitamin_b12_mcg": 0,
             "folate_mcg": 20,
@@ -635,6 +845,9 @@
         "174075": {
             "description": "Bread, chapati or roti, whole wheat, commercially prepared, frozen",
             "kcal": 299,
+            "protein_g": 7.85,
+            "carbs_g": 46.13,
+            "fat_g": 9.2,
             "vitamin_d_mcg": 0,
             "vitamin_b12_mcg": 0,
             "folate_mcg": 45,
@@ -644,6 +857,9 @@
         "174256": {
             "description": "Mung beans, mature seeds, raw",
             "kcal": 347,
+            "protein_g": 23.86,
+            "carbs_g": 62.62,
+            "fat_g": 1.15,
             "vitamin_d_mcg": 0,
             "vitamin_b12_mcg": 0,
             "folate_mcg": 625,
@@ -653,6 +869,9 @@
         "174257": {
             "description": "Mung beans, mature seeds, cooked, boiled, without salt",
             "kcal": 105,
+            "protein_g": 7.02,
+            "carbs_g": 19.15,
+            "fat_g": 0.38,
             "vitamin_d_mcg": 0,
             "vitamin_b12_mcg": 0,
             "folate_mcg": 159,
@@ -662,6 +881,9 @@
         "174288": {
             "description": "Chickpea flour (besan)",
             "kcal": 387,
+            "protein_g": 22.39,
+            "carbs_g": 57.82,
+            "fat_g": 6.69,
             "vitamin_d_mcg": 0,
             "vitamin_b12_mcg": 0,
             "folate_mcg": 437,
@@ -671,6 +893,9 @@
         "175120": {
             "description": "Fish, mackerel, Atlantic, cooked, dry heat",
             "kcal": 262,
+            "protein_g": 23.85,
+            "carbs_g": 0,
+            "fat_g": 17.81,
             "vitamin_d_mcg": null,
             "vitamin_b12_mcg": 19,
             "folate_mcg": 2,
@@ -680,6 +905,9 @@
         "175139": {
             "description": "Fish, sardine, Atlantic, canned in oil, drained solids with bone",
             "kcal": 208,
+            "protein_g": 24.62,
+            "carbs_g": 0,
+            "fat_g": 11.45,
             "vitamin_d_mcg": 4.8,
             "vitamin_b12_mcg": 8.94,
             "folate_mcg": 10,
@@ -689,6 +917,9 @@
         "175168": {
             "description": "Fish, salmon, Atlantic, farmed, cooked, dry heat",
             "kcal": 206,
+            "protein_g": 22.1,
+            "carbs_g": 0,
+            "fat_g": 12.35,
             "vitamin_d_mcg": 13.1,
             "vitamin_b12_mcg": 2.8,
             "folate_mcg": 34,
@@ -698,6 +929,9 @@
         "175177": {
             "description": "Fish, tilapia, cooked, dry heat",
             "kcal": 128,
+            "protein_g": 26.15,
+            "carbs_g": 0,
+            "fat_g": 2.65,
             "vitamin_d_mcg": 3.7,
             "vitamin_b12_mcg": 1.86,
             "folate_mcg": 6,
@@ -707,6 +941,9 @@
         "175180": {
             "description": "Crustaceans, shrimp, cooked",
             "kcal": 99,
+            "protein_g": 23.98,
+            "carbs_g": 0.2,
+            "fat_g": 0.28,
             "vitamin_d_mcg": null,
             "vitamin_b12_mcg": null,
             "folate_mcg": null,
@@ -716,6 +953,9 @@
         "175194": {
             "description": "Beans, kidney, red, mature seeds, cooked, boiled, without salt",
             "kcal": 127,
+            "protein_g": 8.67,
+            "carbs_g": 22.8,
+            "fat_g": 0.5,
             "vitamin_d_mcg": 0,
             "vitamin_b12_mcg": 0,
             "folate_mcg": 130,
@@ -725,6 +965,9 @@
         "175304": {
             "description": "Game meat, goat, cooked, roasted",
             "kcal": 143,
+            "protein_g": 27.1,
+            "carbs_g": 0,
+            "fat_g": 3.03,
             "vitamin_d_mcg": 0,
             "vitamin_b12_mcg": 1.19,
             "folate_mcg": 5,

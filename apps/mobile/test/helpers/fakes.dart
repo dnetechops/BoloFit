@@ -173,6 +173,7 @@ Map<String, dynamic> dashboardJson({
   String? healthSyncedAt,
   List<Map<String, dynamic>> water = const [],
   List<Map<String, dynamic>> nutrients = const [],
+  List<Map<String, dynamic>> macros = const [],
   Map<String, dynamic> heart = const {},
 }) => {
   'date': '2026-12-15',
@@ -191,6 +192,7 @@ Map<String, dynamic> dashboardJson({
   'health_synced_at': healthSyncedAt,
   'water': water,
   'nutrients': nutrients,
+  'macros': macros,
   'distance_km': null,
   'floors': null,
   'resting_hr': null,
@@ -499,6 +501,7 @@ Map<String, dynamic> weekJson({
   Map<int, Map<String, dynamic>> days = const {},
   Map<String, dynamic>? averages,
   List<Map<String, dynamic>> nutrientAverages = const [],
+  List<Map<String, dynamic>> macroAverages = const [],
 }) {
   final s = DateTime.utc(
     int.parse(start.substring(0, 4)),
@@ -539,6 +542,7 @@ Map<String, dynamic> weekJson({
           'exercise_min': null,
         },
     'nutrient_averages': nutrientAverages,
+    'macro_averages': macroAverages,
   };
 }
 

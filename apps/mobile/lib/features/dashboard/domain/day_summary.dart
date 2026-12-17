@@ -16,6 +16,7 @@ class DaySummary {
     this.water = const [],
     this.sleep = const [],
     this.nutrients = const [],
+    this.macros = const [],
   });
 
   factory DaySummary.fromJson(Map<String, dynamic> json) {
@@ -45,6 +46,7 @@ class DaySummary {
           LoggedSleep.fromJson(s as Map<String, dynamic>),
       ],
       nutrients: nutrientTotals(json['nutrients']),
+      macros: nutrientTotals(json['macros']),
     );
   }
 
@@ -60,6 +62,9 @@ class DaySummary {
   final List<LoggedWater> water;
   final List<LoggedSleep> sleep;
   final List<NutrientTotal> nutrients;
+
+  /// Protein, carbs and fat in grams (M32, `MacroTotals`); same rules as [nutrients].
+  final List<NutrientTotal> macros;
 
   bool get isEmpty =>
       meals.isEmpty && exercises.isEmpty && waterMl == 0 && sleepHours == 0;

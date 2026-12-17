@@ -146,5 +146,45 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('week-nutrients')), findsNothing);
+    expect(find.byKey(const Key('week-macros')), findsNothing);
+  });
+
+  testWidgets('Week shows protein, carbs and fat per day (M32)', (
+    tester,
+  ) async {
+    Map<String, dynamic> avg(String key, String name, num v) => {
+      'key': key,
+      'name': name,
+      'unit': 'g',
+      'amount': v,
+      'incomplete': key == 'fat',
+    };
+    final api = FakeApi()
+      ..on('GET /weeks/today', 200, {
+        'data': weekJson(
+          days: {
+            0: {'kcal_in': 568, 'meals': 1},
+          },
+          macroAverages: [
+            avg('protein', 'Protein', 42.5),
+            avg('carbs', 'Carbs', 180.2),
+            avg('fat', 'Fat', 31),
+          ],
+        ),
+      });
+    await _open(tester, api);
+    await openWeek(tester);
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('week-macros')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Protein, carbs & fat, daily average'), findsOneWidget);
+    expect(find.text('42.5 g'), findsOneWidget);
+    expect(find.text('180 g'), findsOneWidget);
+    expect(find.text('31+ g'), findsOneWidget);
+    expect(find.textContaining('Amounts only, not a target'), findsWidgets);
   });
 }
