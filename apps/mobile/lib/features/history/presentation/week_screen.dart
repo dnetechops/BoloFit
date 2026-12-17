@@ -121,7 +121,13 @@ class _WeekView extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Calories in', style: theme.textTheme.titleSmall),
+                Text(
+                  week.kcalGoal == null
+                      ? 'Calories in'
+                      : 'Calories in · goal ${formatThousands(week.kcalGoal!)}',
+                  key: const Key('week-kcal-title'),
+                  style: theme.textTheme.titleSmall,
+                ),
                 const SizedBox(height: 12),
                 _KcalBars(week, onTap: (d) => _open(context, d)),
               ],
@@ -184,6 +190,30 @@ class _WeekView extends StatelessWidget {
             ),
           ),
         ),
+        if (week.summary != null &&
+            week.summary!.daysSoFar > 0 &&
+            !week.isEmpty)
+          Card(
+            key: const Key('week-summary'),
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    week.isCurrent ? 'This week so far' : 'That week',
+                    style: theme.textTheme.titleSmall,
+                  ),
+                  const SizedBox(height: 8),
+                  for (final l in week.summary!.lines)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 4),
+                      child: Text(l),
+                    ),
+                ],
+              ),
+            ),
+          ),
         if (week.nutrients.any((n) => n.amount != null))
           NutrientsCard(
             key: const Key('week-nutrients'),
@@ -253,7 +283,8 @@ class _KcalBars extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final max = week.maxKcal;
-    return SizedBox(
+    final goal = week.kcalGoal;
+    final bars = SizedBox(
       height: _height + 44,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
@@ -298,6 +329,26 @@ class _KcalBars extends StatelessWidget {
             ),
         ],
       ),
+    );
+    if (goal == null || max == 0) return bars;
+    // Goal line: bar bottoms sit 20 px (weekday label) above the box bottom.
+    final y = 20 + 2 + (_height - 2) * goal / max;
+    return Stack(
+      children: [
+        bars,
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: y,
+          child: IgnorePointer(
+            child: Container(
+              key: const Key('week-kcal-goal-line'),
+              height: 1.5,
+              color: theme.colorScheme.tertiary,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

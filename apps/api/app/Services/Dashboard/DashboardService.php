@@ -4,6 +4,7 @@ namespace App\Services\Dashboard;
 
 use App\Models\User;
 use App\Services\Diary\DayService;
+use App\Services\Profile\CalorieTarget;
 use App\Services\Schedule\ScheduleService;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
@@ -32,6 +33,7 @@ class DashboardService
             'day' => $day,
             ...self::mergeMetrics($metrics),
             'step_goal' => (int) $user->daily_step_goal,
+            'kcal_goal' => CalorieTarget::for($user)['value'],
             'synced_at' => $user->dailyMetrics()->max('updated_at'),
             'sleep' => $this->lastNight($day['sleep']),
             'meals_by_slot' => collect(self::SLOTS)

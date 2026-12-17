@@ -203,9 +203,16 @@ class _DashboardView extends StatelessWidget {
                   width: w,
                   icon: Icons.restaurant_outlined,
                   value: d.kcalIncomplete ? '$kcal+' : kcal,
-                  label: d.activeKcal == null
-                      ? 'kcal eaten'
-                      : 'kcal eaten · ${formatNumber(d.activeKcal!)} burned',
+                  label: [
+                    d.kcalGoal == null
+                        ? 'kcal eaten'
+                        : 'of ${formatThousands(d.kcalGoal!)} kcal',
+                    if (d.activeKcal != null)
+                      '${formatNumber(d.activeKcal!)} burned',
+                  ].join(' · '),
+                  progress: d.kcalGoal == null
+                      ? null
+                      : progress(d.kcalIn.round(), d.kcalGoal!),
                 ),
                 _Tile(
                   key: const Key('today-water'),

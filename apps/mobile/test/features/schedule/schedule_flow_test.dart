@@ -234,6 +234,11 @@ void main() {
 
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('logout')),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
     await tester.tap(find.byKey(const Key('logout')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('logout-confirm')));

@@ -74,7 +74,11 @@ void main() {
     api.on('POST /auth/logout', 204);
     await openProfile(tester);
 
-    await tester.ensureVisible(find.byKey(const Key('logout')));
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('logout')),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
     await tester.tap(find.byKey(const Key('logout')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('logout-confirm')));
@@ -92,7 +96,11 @@ void main() {
     api.on('POST /auth/logout', 503);
     await openProfile(tester);
 
-    await tester.ensureVisible(find.byKey(const Key('logout')));
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('logout')),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
     await tester.tap(find.byKey(const Key('logout')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('logout-confirm')));

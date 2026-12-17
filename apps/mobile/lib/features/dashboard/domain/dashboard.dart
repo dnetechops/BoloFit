@@ -20,6 +20,7 @@ class Dashboard {
     this.water = const [],
     this.nutrients = const [],
     this.heart = const HeartActivity(),
+    this.kcalGoal,
   });
 
   factory Dashboard.fromJson(Map<String, dynamic> j) {
@@ -29,6 +30,7 @@ class Dashboard {
       date: j['date'] as String,
       steps: (j['steps'] as num?)?.toInt(),
       stepGoal: (j['step_goal'] as num).toInt(),
+      kcalGoal: (j['kcal_goal'] as num?)?.toInt(),
       activeKcal: (j['active_kcal'] as num?)?.toDouble(),
       kcalIn: (j['kcal_in'] as num).toDouble(),
       kcalIncomplete: j['kcal_incomplete'] as bool,
@@ -57,6 +59,9 @@ class Dashboard {
   final String date;
   final int? steps;
   final int stepGoal;
+
+  /// The user's calorie goal (their own or the estimate); null when unknown.
+  final int? kcalGoal;
   final double? activeKcal;
   final double kcalIn;
   final bool kcalIncomplete;

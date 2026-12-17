@@ -50,6 +50,10 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
     text: '${widget.initial.dailyStepGoal}',
   );
   late TextEditingController _timezone;
+  late final _kcal = TextEditingController(
+    text: widget.initial.dailyKcalGoal?.toString() ?? '',
+  );
+  late String? _activity = widget.initial.activityLevel;
   late DateTime? _dob = widget.initial.dateOfBirth;
   late String? _sex = widget.initial.sex;
 
@@ -59,7 +63,7 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
 
   @override
   void dispose() {
-    for (final c in [_name, _height, _weight, _water, _steps]) {
+    for (final c in [_name, _height, _weight, _water, _steps, _kcal]) {
       c.dispose();
     }
     super.dispose();
@@ -88,6 +92,8 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
         sex: _sex,
         dailyWaterGoalMl: int.parse(_water.text.trim()),
         dailyStepGoal: int.parse(_steps.text.trim()),
+        dailyKcalGoal: int.tryParse(_kcal.text.trim()),
+        activityLevel: _activity,
       ),
     );
   }
@@ -211,6 +217,35 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
                 DropdownMenuItem(value: e.key, child: Text(e.value)),
             ],
             onChanged: (v) => setState(() => _sex = v),
+          ),
+          gap,
+          DropdownButtonFormField<String?>(
+            key: const Key('profile-activity'),
+            initialValue: _activity,
+            isExpanded: true,
+            decoration: InputDecoration(
+              labelText: 'How active is a typical day?',
+              errorText: server('activity_level'),
+            ),
+            items: [
+              for (final e in activityOptions.entries)
+                DropdownMenuItem(value: e.key, child: Text(e.value)),
+            ],
+            onChanged: (v) => setState(() => _activity = v),
+          ),
+          gap,
+          TextFormField(
+            key: const Key('profile-kcal'),
+            controller: _kcal,
+            decoration: InputDecoration(
+              labelText: 'Daily calorie goal',
+              suffixText: 'kcal',
+              helperText: kcalFieldHelper(widget.initial.kcalTarget),
+              helperMaxLines: 4,
+              errorText: server('daily_kcal_goal'),
+            ),
+            keyboardType: TextInputType.number,
+            validator: ProfileValidators.kcalGoal,
           ),
           gap,
           Row(
