@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Health App API
-  version: 0.21.0
+  version: 0.22.0
 servers:
   - url: http://localhost:8000/api/v1
 security:
@@ -64,7 +64,12 @@ components:
       properties:
         name: { type: string, description: Canonical lowercase name }
         qty: { type: [number, "null"] }
-        unit: { type: [string, "null"] }
+        unit:
+          type: [string, "null"]
+          description: >-
+            As the user said it. Since 0.22.0 the server reads household portions and their spellings
+            (katori/vati, bowl, plate, half plate, cup/mug, glass, tbsp, tsp, piece/pcs, slice, g/kg, ml/l, serving)
+            and converts between sized ones. A unit it can't size leaves kcal null (before 0.22.0 it counted as one serving).
         food_id: { type: [integer, "null"], description: "Server-set. null = not in the food DB" }
         kcal: { type: [number, "null"], description: "Server-set from the food DB. null = unknown (never guessed)" }
         kcal_source: { type: string, enum: [db, own, unmatched], description: "Server-set. Spelling variants (daal, panir) match too since 0.15.0. own (0.21.0) = the user's own number from /my-foods, used only when the food DB has none" }
@@ -585,7 +590,7 @@ components:
       properties:
         id: { type: integer }
         name: { type: string, example: thepla }
-        unit: { type: [string, "null"], description: "null = one serving", example: null }
+        unit: { type: [string, "null"], description: "null = one serving. Stored in one spelling since 0.22.0 (katoris -> katori; kg -> g, kcal per 100 g)", example: null }
         kcal: { type: number, description: "For 1 unit, or for 100 when per_100", example: 120 }
         per_100: { type: boolean, description: "true for g and ml" }
   responses:

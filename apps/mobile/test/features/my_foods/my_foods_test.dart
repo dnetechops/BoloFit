@@ -68,18 +68,20 @@ void main() {
       expect(kcalFieldLabel(''), 'Calories in one serving');
       expect(kcalFieldLabel('piece'), 'Calories in one piece');
       expect(kcalFieldLabel('ml'), 'Calories in 100 ml');
+      expect(kcalFieldLabel('Katoris'), 'Calories in one katori');
+      expect(amountLabel('pcs'), 'per piece');
       expect(
         OwnFood.fromJson(_own(unit: 'g', kcal: 350)).line,
         '350 kcal per 100 g',
       );
     });
 
-    test('a food fits the same name and unit, per 100 for g', () {
-      final thepla = OwnFood.fromJson(_own());
-      expect(thepla.fits(' Thepla ', null), isTrue);
-      expect(thepla.fits('thepla', ''), isTrue);
-      expect(thepla.fits('thepla', 'plate'), isFalse);
-      expect(OwnFood.fromJson(_own(unit: 'g', kcal: 350)).kcalPerQty, 3.5);
+    test('the card shows the number for the unit the user typed', () {
+      final f = OwnFood.fromJson(_own(unit: 'g', kcal: 350));
+      expect(OwnFoodSaved(f, 0, entered: 350).kcalPerQty('g'), 3.5);
+      expect(OwnFoodSaved(f, 0, entered: 3500).kcalPerQty('kg'), 3500);
+      expect(OwnFoodSaved(f, 0, entered: 150).kcalPerQty('katoris'), 150);
+      expect(OwnFoodSaved(f, 0).kcalPerQty('g'), isNull);
     });
 
     test('validation and the saved message', () {
@@ -182,6 +184,45 @@ void main() {
     await tester.tap(find.byKey(const Key('log-confirm')));
     await tester.pumpAndSettle();
     expect(api.calls('POST /voice-logs/7/confirm'), hasLength(1));
+  });
+
+  testWidgets('Log card: a plural unit still shows the typed number', (
+    tester,
+  ) async {
+    api
+      ..on(
+        'POST /voice-logs',
+        200,
+        voiceLogJson(
+          entries: [
+            entryJson({
+              'meal_slot': 'lunch',
+              'food_items': [item('thepla', 2, 'katoris')],
+            }),
+          ],
+        ),
+      )
+      // The server stores it as "katori".
+      ..on('POST /my-foods', 201, {
+        'data': _own(unit: 'katori', kcal: 150),
+        'meta': {'meals_updated': 0},
+      });
+    await pumpApp(tester, api: api, storage: storage);
+    await tester.tap(find.text('Log'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('log-text')), 'thepla');
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('log-send')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('item-add-kcal-0-0')));
+    await tester.pumpAndSettle();
+    expect(find.text('Calories in one katori'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('own-food-kcal')), '150');
+    await tester.tap(find.byKey(const Key('own-food-save')));
+    await tester.pumpAndSettle();
+
+    expect(api.lastBody('POST /my-foods')['unit'], 'katoris');
+    expect(find.text('300 kcal · your number'), findsOneWidget);
   });
 
   testWidgets('a server error shows on the field', (tester) async {

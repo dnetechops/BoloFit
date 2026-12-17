@@ -28,9 +28,9 @@ class PersonalFoodMatcher extends FoodMatcher
             return $shared;
         }
 
-        $food = $this->own->find((int) $userId, $name, $unit);
+        $kcal = $this->own->match((int) $userId, $name, $qty, $unit);
 
-        return $food === null ? $shared
-            : ['food_id' => null, 'kcal' => OwnFoods::kcal($food, $qty), 'source' => 'own', 'suggestion' => null];
+        return $kcal === null ? $shared
+            : ['food_id' => null, 'kcal' => $kcal, 'source' => 'own', 'suggestion' => null];
     }
 }

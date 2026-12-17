@@ -33,25 +33,29 @@ class OwnFood {
   final double kcal;
   final bool per100;
 
-  /// kcal for qty = 1 of [unit], as the server computes it.
-  double get kcalPerQty => per100 ? kcal / 100 : kcal;
-
   /// "120 kcal per serving", "350 kcal per 100 g".
   String get line => '${formatNumber(kcal)} kcal ${amountLabel(unit)}';
-
-  /// Whether this is the value for [name] + [unit] on a card (same rules as
-  /// the server, minus spelling variants: the server re-checks on save).
-  bool fits(String name, String? unit) =>
-      normalizeFoodName(name) == this.name &&
-      normalizeUnit(unit) == (this.unit ?? '');
 }
 
 /// The result of saving: the food and how many saved meals got calories.
 class OwnFoodSaved {
-  const OwnFoodSaved(this.food, this.mealsUpdated);
+  const OwnFoodSaved(this.food, this.mealsUpdated, {this.entered});
 
+  /// As stored: the server writes units one way ("katoris" -> katori, 1 kg
+  /// -> per 100 g).
   final OwnFood food;
   final int mealsUpdated;
+
+  /// The number the user typed, for the unit they typed.
+  final double? entered;
+
+  /// kcal for qty 1 of the unit as the user typed it, to show on the card
+  /// before saving (the server recomputes on save).
+  double? kcalPerQty(String? unit) {
+    final e = entered;
+    if (e == null) return null;
+    return per100Units.contains(normalizeUnit(unit)) ? e / 100 : e;
+  }
 }
 
 const per100Units = {'g', 'ml'};
@@ -61,18 +65,44 @@ String normalizeFoodName(String name) =>
 
 String normalizeUnit(String? unit) => (unit ?? '').trim().toLowerCase();
 
+/// Plurals and common spellings as one unit, for labels only (the server
+/// owns the full list: Portions.php).
+const _unitNames = {
+  'katoris': 'katori',
+  'vati': 'katori',
+  'vatis': 'katori',
+  'bowls': 'bowl',
+  'plates': 'plate',
+  'cups': 'cup',
+  'glasses': 'glass',
+  'pieces': 'piece',
+  'pcs': 'piece',
+  'pc': 'piece',
+  'slices': 'slice',
+  'tablespoon': 'tbsp',
+  'tablespoons': 'tbsp',
+  'teaspoon': 'tsp',
+  'teaspoons': 'tsp',
+  'grams': 'g',
+  'gram': 'g',
+};
+
+String _unitName(String u) => _unitNames[u] ?? u;
+
 /// "per serving", "per bowl", "per 100 g".
 String amountLabel(String? unit) {
   final u = normalizeUnit(unit);
   if (u.isEmpty) return 'per serving';
-  return per100Units.contains(u) ? 'per 100 $u' : 'per $u';
+  return per100Units.contains(u) ? 'per 100 $u' : 'per ${_unitName(u)}';
 }
 
 /// The field label in the add sheet: "Calories in one serving" etc.
 String kcalFieldLabel(String? unit) {
   final u = normalizeUnit(unit);
   if (u.isEmpty) return 'Calories in one serving';
-  return per100Units.contains(u) ? 'Calories in 100 $u' : 'Calories in one $u';
+  return per100Units.contains(u)
+      ? 'Calories in 100 $u'
+      : 'Calories in one ${_unitName(u)}';
 }
 
 /// Shown under the field, and the snackbar after saving.

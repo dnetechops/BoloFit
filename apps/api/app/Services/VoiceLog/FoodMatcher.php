@@ -3,6 +3,7 @@
 namespace App\Services\VoiceLog;
 
 use App\Models\Food;
+use App\Services\Nutrition\Portions;
 
 /**
  * Maps an extracted food name + quantity to the foods table.
@@ -41,34 +42,12 @@ class FoodMatcher
             : ['food_id' => $food->id, 'kcal' => $kcal, 'source' => 'db', 'suggestion' => null];
     }
 
+    /**
+     * M27: household portions (katori, bowl, plate, cup, tbsp, g, kg ...) via Portions. Replaces the old
+     * plate/bowl factor, which counted any other unit as one serving: a guess. Now unknown = null.
+     */
     private function kcal(Food $food, ?float $qty, ?string $unit): ?float
     {
-        $qty ??= 1;
-        $byWeight = in_array($unit, ['g', 'ml'], true);
-        $base = $byWeight ? $food->kcal_per_100 : $food->kcal_per_serving;
-
-        if ($base === null) {
-            return null;
-        }
-
-        $kcal = $byWeight
-            ? $base * $qty / 100
-            : $base * $qty * $this->unitFactor($unit, $food->serving_unit);
-
-        return round($kcal, 1);
-    }
-
-    /** Rough conversions between household units; refine with per-food serving data. */
-    private function unitFactor(?string $unit, ?string $servingUnit): float
-    {
-        if ($unit === null || $unit === $servingUnit) {
-            return 1.0;
-        }
-
-        return match ([$unit, $servingUnit]) {
-            ['plate', 'bowl'] => 1.5,
-            ['bowl', 'plate'] => 0.67,
-            default => 1.0,
-        };
+        return Portions::kcal($food, $qty, $unit);
     }
 }

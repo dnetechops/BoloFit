@@ -50,7 +50,7 @@ plus steps/sleep from Apple Health / Health Connect and schedule reminders.
 - Timezones: run input through `TimezoneNormalizer` (legacy aliases → canonical) and validate with
   `App\Rules\IanaTimezone`. Don't use Laravel's `timezone` rule: it rejects zones phones report.
 - Voice log: LLM extracts, `FoodMatcher` adds kcal (unknown = null, never guessed; `FoodSearch`: spelling variants, near misses only a
-  tap-to-accept `suggestion`; then the user's own `/my-foods` via `PersonalFoodMatcher`, bound in its place). Confirm: `VoiceLogConfirmer`
+  tap-to-accept `suggestion`; units via `Portions`, unsized = null; then the user's own `/my-foods` via `PersonalFoodMatcher`). Confirm: `VoiceLogConfirmer`
   (row lock → once, 409 after) + `DraftReconciler` (recomputes kcal, local `logged_at` → UTC via `voice_logs.timezone`). Store times in UTC;
   `DayService` converts the user's local day. Seed foods: `db:seed` (`FoodSeeder`, then `UsdaFoodSeeder`).
 - Health sync (`POST /health-sync/{daily-metrics,workouts,sleep,body}`, `HealthSyncService`): read-only, idempotent.
