@@ -26,6 +26,16 @@ abstract final class ProfileValidators {
   static final waterGoal = requiredInt(250, 10000, 'ml');
   static final stepGoal = requiredInt(500, 100000, 'steps');
 
+  /// Empty = use the estimate.
+  static String? kcalGoal(String? v) {
+    final s = v?.trim() ?? '';
+    if (s.isEmpty) return null;
+    final n = int.tryParse(s);
+    if (n == null) return 'Enter a whole number';
+    if (n < 800 || n > 6000) return 'Between 800 and 6000 kcal';
+    return null;
+  }
+
   static String? Function(String?) timezone(Set<String> known) => (v) {
     final s = v?.trim() ?? '';
     if (s.isEmpty) return 'Pick a timezone';

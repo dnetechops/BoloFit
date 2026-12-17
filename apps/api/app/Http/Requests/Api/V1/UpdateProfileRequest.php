@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Api\V1;
 
+use App\Enums\ActivityLevel;
 use App\Enums\Sex;
 use App\Rules\IanaTimezone;
 use App\Services\Timezone\TimezoneNormalizer;
@@ -35,6 +36,9 @@ class UpdateProfileRequest extends FormRequest
             'sex' => ['sometimes', 'nullable', Rule::enum(Sex::class)],
             'daily_water_goal_ml' => ['sometimes', 'required', 'integer', 'between:250,10000'],
             'daily_step_goal' => ['sometimes', 'required', 'integer', 'between:500,100000'],
+            // null = use the estimate. Bounds only catch typos; the number is the user's call.
+            'daily_kcal_goal' => ['sometimes', 'nullable', 'integer', 'between:800,6000'],
+            'activity_level' => ['sometimes', 'nullable', Rule::enum(ActivityLevel::class)],
         ];
     }
 }

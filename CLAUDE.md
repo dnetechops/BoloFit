@@ -61,7 +61,7 @@ plus steps/sleep from Apple Health / Health Connect and schedule reminders.
 - Edits: `PATCH`/`DELETE /{meals,exercises,water,sleep}/{id}` via `EntryEditor` (`app/Services/Diary`). Meal kcal is
   recomputed by `FoodMatcher`; synced workouts/sleep are read-only (409 `synced_entry_read_only`). Entry JSON shapes
   live in `{Meal,Exercise,Water,Sleep}EntryResource::shape()`, shared by Day and Dashboard.
-- Account (`AccountService`): `GET /me/export` (JSON, 10/h) and `DELETE /me` (password, tokens + FK cascade, 5/min).
+- `AccountService`: `GET /me/export` (10/h), `DELETE /me` (password, cascade, 5/min). `CalorieTarget`: own goal, else maintenance (none <18).
 - Health profile (`app/Services/HealthProfile`): weight/waist history (`body_measurements`, metric, 1/day, newest
   weight mirrors `users.weight_kg`). Lab results and vitals (`VitalService`) each need their own consent
   (`HealthConsentService` purpose `lab_results`|`vitals`, 403 `health_consent_required`); withdrawing erases them. `BiomarkerCatalog` has units only, NEVER normal ranges or
@@ -81,8 +81,8 @@ plus steps/sleep from Apple Health / Health Connect and schedule reminders.
 - Profile → Health profile (`features/health_profile`): weight (kg/lb by region), labs behind `ConsentSheet`, vitals tap → `VitalScreen` (30d/90d/1y, avg/min/max, no ranges). Scan: photo
   → ML Kit, or PDF (picked, or "Open with"/Share via native `incoming_file` channel → `AppShell`) → pdfrx text (`pdf_lines.dart`;
   OCR if image-only; password never stored); on the phone, file deleted → `report_parser.dart` → user checks every value.
-- Profile → Privacy & data (`features/account`): `privacyPoints` (must match the website), export, delete account.
-  Share sheet + browser sit behind `DeviceActions` (fake in `pumpApp`).
+- Profile → Privacy & data (`features/account`): `privacyPoints` (must match the website), export, delete account;
+  share sheet + browser behind `DeviceActions` (fake in `pumpApp`). Calorie goal field: empty = estimate (`kcalDisclaimer`).
 - Log tab: card edits via `LogController`; usual-meal chips (`GET /meals/frequent`, `FrequentMeals`: own meals ≥2× in 30 d) make a
   draft with no Groq (`origin: repeat`). After a confirm, invalidate `todayProvider`, `frequentMealsProvider`, history (+ schedules if changed).
 - Reminders are local (API stores schedules, phone fires them). `ScheduleController` re-plans ALL after every change or

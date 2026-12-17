@@ -11,6 +11,8 @@ class Week {
     required this.days,
     required this.averages,
     this.nutrients = const [],
+    this.kcalGoal,
+    this.summary,
   });
 
   factory Week.fromJson(Map<String, dynamic> j) {
@@ -22,6 +24,10 @@ class Week {
       isCurrent: j['is_current'] as bool,
       waterGoalMl: (j['water_goal_ml'] as num).toInt(),
       stepGoal: (j['step_goal'] as num).toInt(),
+      kcalGoal: (j['kcal_goal'] as num?)?.toInt(),
+      summary: j['summary'] == null
+          ? null
+          : WeekSummary.fromJson(j['summary'] as Map<String, dynamic>),
       days: [
         for (final d in j['days'] as List)
           WeekDay.fromJson(d as Map<String, dynamic>),
@@ -45,15 +51,21 @@ class Week {
   final bool isCurrent;
   final int waterGoalMl;
   final int stepGoal;
+
+  /// Calorie goal (own or estimate); a line on the chart. Null when unknown.
+  final int? kcalGoal;
+  final WeekSummary? summary;
   final List<WeekDay> days;
   final WeekAverages averages;
 
   /// Vitamins and minerals, average per day with meals.
   final List<NutrientAverage> nutrients;
 
-  /// Tallest kcal bar, so the chart scales to the week.
-  double get maxKcal =>
-      days.fold(0, (m, d) => d.kcalIn > m ? d.kcalIn.toDouble() : m);
+  /// Chart top: the tallest kcal bar or the goal line, whichever is higher.
+  double get maxKcal => days.fold(
+    (kcalGoal ?? 0).toDouble(),
+    (m, d) => d.kcalIn > m ? d.kcalIn.toDouble() : m,
+  );
 
   bool get isEmpty => days.every((d) => !d.hasData);
 }
@@ -168,3 +180,51 @@ String weekRange(String start, String end) {
 /// The date [weeks] weeks from [ymd] (negative = back).
 String shiftWeeks(String ymd, int weeks) =>
     _ymd(_parse(ymd).add(Duration(days: 7 * weeks)));
+
+/// Plain counts for the week so far (no scores).
+class WeekSummary {
+  const WeekSummary({
+    required this.daysSoFar,
+    required this.daysWithMeals,
+    required this.daysWithExercise,
+    required this.exerciseMinTotal,
+    this.stepsTotal,
+  });
+
+  factory WeekSummary.fromJson(Map<String, dynamic> j) => WeekSummary(
+    daysSoFar: (j['days_so_far'] as num).toInt(),
+    daysWithMeals: (j['days_with_meals'] as num).toInt(),
+    daysWithExercise: (j['days_with_exercise'] as num).toInt(),
+    exerciseMinTotal: (j['exercise_min_total'] as num).toDouble(),
+    stepsTotal: (j['steps_total'] as num?)?.toInt(),
+  );
+
+  final int daysSoFar;
+  final int daysWithMeals;
+  final int daysWithExercise;
+  final double exerciseMinTotal;
+  final int? stepsTotal;
+
+  /// One line per fact, e.g. "Meals logged 4 of 5 days".
+  List<String> get lines => [
+    'Meals logged $daysWithMeals of $daysSoFar '
+        '${daysSoFar == 1 ? 'day' : 'days'}',
+    'Exercised $daysWithExercise of $daysSoFar '
+        '${daysSoFar == 1 ? 'day' : 'days'}'
+        '${exerciseMinTotal > 0 ? ', ${_n(exerciseMinTotal)} min in all' : ''}',
+    if (stepsTotal != null) '${_k(stepsTotal!)} steps in all',
+  ];
+
+  static String _n(double v) =>
+      v == v.roundToDouble() ? '${v.round()}' : v.toStringAsFixed(1);
+
+  static String _k(int n) {
+    final s = '$n';
+    final b = StringBuffer();
+    for (var i = 0; i < s.length; i++) {
+      if (i > 0 && (s.length - i) % 3 == 0) b.write(',');
+      b.write(s[i]);
+    }
+    return b.toString();
+  }
+}

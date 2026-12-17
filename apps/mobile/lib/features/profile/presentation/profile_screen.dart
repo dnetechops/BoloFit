@@ -87,6 +87,20 @@ class ProfileScreen extends ConsumerWidget {
             title: const Text('Daily step goal'),
             trailing: Text(orDash(user.dailyStepGoal)),
           ),
+          ListTile(
+            key: const Key('profile-kcal-goal'),
+            title: const Text('Daily calorie goal'),
+            subtitle: Text(kcalTargetLine(user.kcalTarget)),
+            trailing: Text(
+              user.kcalTarget?.value == null
+                  ? '—'
+                  : '${formatKcal(user.kcalTarget!.value!)} kcal',
+            ),
+          ),
+          ListTile(
+            title: const Text('Activity'),
+            trailing: Text(activityLabel(user.activityLevel)),
+          ),
           const Divider(),
           ListTile(
             key: const Key('profile-health'),

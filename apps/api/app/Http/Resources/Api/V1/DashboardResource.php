@@ -25,6 +25,7 @@ class DashboardResource extends JsonResource
             'timezone' => $tz,
             'steps' => $d['steps'] === null ? null : (int) $d['steps'],
             'step_goal' => $d['step_goal'],
+            'kcal_goal' => $d['kcal_goal'],
             'active_kcal' => $d['active_kcal'] === null ? null : round((float) $d['active_kcal']),
             'distance_km' => $d['distance_km'],
             'floors' => $d['floors'],

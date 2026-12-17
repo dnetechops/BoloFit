@@ -16,6 +16,7 @@ use Laravel\Sanctum\HasApiTokens;
 #[Fillable([
     'name', 'email', 'password', 'timezone', 'height_cm', 'weight_kg',
     'date_of_birth', 'sex', 'daily_water_goal_ml', 'daily_step_goal',
+    'daily_kcal_goal', 'activity_level',
 ])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
@@ -39,6 +40,7 @@ class User extends Authenticatable
             'sex' => Sex::class,
             'daily_water_goal_ml' => 'integer',
             'daily_step_goal' => 'integer',
+            'daily_kcal_goal' => 'integer',
         ];
     }
 

@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Services\Dashboard\DashboardService;
 use App\Services\Nutrition\NutrientCatalog;
 use App\Services\Nutrition\NutrientTotals;
+use App\Services\Profile\CalorieTarget;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 
@@ -69,6 +70,7 @@ class WeekService
             'is_current' => $start->equalTo($today->startOfWeek(CarbonImmutable::MONDAY)),
             'water_goal_ml' => (int) $user->daily_water_goal_ml,
             'step_goal' => (int) $user->daily_step_goal,
+            'kcal_goal' => CalorieTarget::for($user)['value'],
             'days' => $days,
             'averages' => $this->averages($days),
             'nutrient_averages' => $this->nutrientAverages($meals),
