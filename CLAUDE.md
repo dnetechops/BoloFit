@@ -43,7 +43,7 @@ plus steps/sleep from Apple Health / Health Connect and schedule reminders.
   (`resources/views/site`), self-hosted font, no JS, no session/cookies.
   `POST /waitlist` (`WaitlistService`): no CSRF/session, honeypot + limit, redirects `/?waitlist=…`; `waitlist:export`.
   Admin `/admin` (session + CSRF, `EnsureAdmin`): accounts in `ADMIN_EMAILS` only. Counts + account details, never
-  users' logs (`AdminStats`); Foods editor; `/admin/api` = self-hosted Swagger UI over `openapi.yaml`.
+  users' logs (`AdminStats`; `/admin/metrics` = `BetaMetrics`, PRFAQ v1 metrics); Foods editor; `/admin/api` = Swagger UI over `openapi.yaml`.
   Legal details come from `config/legal.php` (`LEGAL_*` in `.env`); unset ones render as "[to confirm]".
   Laws covered: India DPDP, Canada PIPEDA + Quebec Law 25, US state health-data laws (`/consumer-health-privacy`).
 - Users only ever see their own data: scope by `$request->user()`, never by an id from the request.
