@@ -104,7 +104,7 @@ plus steps/sleep from Apple Health / Health Connect and schedule reminders.
 
 ## Checks (run before every commit)
 ```bash
-cd apps/api && ./vendor/bin/pint --test && ./vendor/bin/pest
+cd apps/api && composer audit --locked && ./vendor/bin/pint --test && ./vendor/bin/pest
 cd apps/mobile && flutter analyze && flutter test
 ```
 MySQL migration check: `docker compose -f infra/docker-compose.yml up -d mysql`, then `php artisan migrate:fresh --seed` in `apps/api` (`.env` already points at it).

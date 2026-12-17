@@ -31,6 +31,11 @@ jobs:
           paths:
             - apps/api/vendor
       - run:
+          # M37: fail on any known vulnerability in a PHP package (checks composer.lock).
+          name: Security audit (composer)
+          working_directory: apps/api
+          command: composer audit --locked --no-interaction
+      - run:
           name: Pint (style)
           working_directory: apps/api
           command: ./vendor/bin/pint --test
