@@ -21,6 +21,7 @@ class GroqCostReportCommand extends Command
             return self::SUCCESS;
         }
 
+        $b = $r['budget'];
         $usd = fn (?float $v, int $d = 4) => $v === null ? '—' : '$'.number_format($v, $d);
         $this->info("Groq usage, last {$r['days']} days (prices: {$r['prices_as_of']}; check groq.com/pricing)");
         $this->table(['', 'Value'], [
@@ -34,7 +35,12 @@ class GroqCostReportCommand extends Command
             ['Logs per person per day', $r['logs_per_user_day'] ?? '—'],
             ['Cost per person per month', $usd($r['per_user_month'])],
             ['Not counted: eval / console calls', $usd($r['console_cost'])],
+            ['Answered by: Groq / OpenAI backup', "{$r['by_provider']['groq']} / {$r['by_provider']['openai']}"],
+            ["Groq tokens in {$b['month']}", number_format($b['used']).($b['limit'] ? ' of '.number_format($b['limit']).' ('.round($b['share'] * 100, 1).' %)' : '')],
         ]);
+        if ($b['alert']) {
+            $this->warn('Groq token budget nearly used up: add keys, raise the plan, or set OPENAI_API_KEY as a backup.');
+        }
 
         return self::SUCCESS;
     }

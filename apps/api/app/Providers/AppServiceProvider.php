@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use App\Services\Costs\GroqUsageRecorder;
+use App\Services\Groq\GroqClient;
+use App\Services\Llm\LlmGateway;
 use App\Services\Nutrition\PersonalFoodMatcher;
 use App\Services\VoiceLog\FoodMatcher;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -18,6 +20,8 @@ class AppServiceProvider extends ServiceProvider
     {
         // M26: every FoodMatcher also knows the signed-in user's own calories (shared foods still win).
         $this->app->bind(FoodMatcher::class, PersonalFoodMatcher::class);
+        // M34: Groq key pool + OpenAI backup, in place of the single-key client (GroqClient unchanged).
+        $this->app->bind(GroqClient::class, LlmGateway::class);
     }
 
     public function boot(): void

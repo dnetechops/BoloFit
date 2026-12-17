@@ -7,7 +7,7 @@ use App\Models\VoiceLog;
 use Carbon\CarbonImmutable;
 
 /**
- * What Groq costs per log, from recorded usage (GroqCall) and list prices (config/costs.php).
+ * What Groq (and the OpenAI backup, M34) costs per log, from recorded usage (GroqCall) and list prices (config/costs.php).
  * Only calls made while serving the app count (source = app): the eval command is reported apart.
  * Failed calls (non-2xx) are not billed by Groq and are left out of the cost.
  */
@@ -18,8 +18,11 @@ class GroqCostReport
      *     tokens: array{prompt: int, completion: int, prompt_per_parse: int|null, completion_per_parse: int|null},
      *     audio_seconds: float, cost: array{stt: float, parse: float, total: float},
      *     per_log: float|null, per_user_month: float|null, logs_per_user_day: float|null, console_cost: float,
-     *     prices_as_of: string}
+     *     prices_as_of: string, by_provider: array{groq: int, openai: int},
+     *     budget: array{used: int, limit: int|null, share: float|null, alert: bool, month: string}}
      */
+    public function __construct(private LlmBudget $budget) {}
+
     public function forDays(int $days = 30, ?CarbonImmutable $now = null): array
     {
         $since = ($now ?? CarbonImmutable::now())->subDays($days);
@@ -59,20 +62,29 @@ class GroqCostReport
             'console_cost' => round($this->sttCost($ok->where('source', 'console')->where('kind', 'stt'))
                 + $this->parseCost($ok->where('source', 'console')->where('kind', 'parse')), 4),
             'prices_as_of' => (string) config('costs.groq.prices_as_of'),
+            // M34: who answered (backup use shows Groq limits being hit) and this month's Groq budget.
+            'by_provider' => ['groq' => $app->where('provider', 'groq')->count(), 'openai' => $app->where('provider', 'openai')->count()],
+            'budget' => $this->budget->groqThisMonth($now),
         ];
     }
 
     private function sttCost($calls): float
     {
-        $min = (float) config('costs.groq.stt_min_seconds');
-        $seconds = $calls->sum(fn (GroqCall $c) => max($min, (float) $c->audio_seconds));
+        return $calls->sum(function (GroqCall $c) {
+            $price = 'costs.'.($c->provider ?: 'groq');
+            $seconds = max((float) config("{$price}.stt_min_seconds"), (float) $c->audio_seconds);
 
-        return $seconds / 3600 * (float) config('costs.groq.stt_per_hour');
+            return $seconds / 3600 * (float) config("{$price}.stt_per_hour");
+        });
     }
 
     private function parseCost($calls): float
     {
-        return $calls->sum('prompt_tokens') / 1e6 * (float) config('costs.groq.parse_input_per_m')
-            + $calls->sum('completion_tokens') / 1e6 * (float) config('costs.groq.parse_output_per_m');
+        return $calls->sum(function (GroqCall $c) {
+            $price = 'costs.'.($c->provider ?: 'groq');
+
+            return $c->prompt_tokens / 1e6 * (float) config("{$price}.parse_input_per_m")
+                + $c->completion_tokens / 1e6 * (float) config("{$price}.parse_output_per_m");
+        });
     }
 }

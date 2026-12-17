@@ -57,7 +57,7 @@
 <p>You own your logs and data. You give us permission to store and process them only to run {{ config('app.name') }} for you, as described in the <a href="{{ route('privacy') }}">Privacy Policy</a>. We don't sell your data, and we never use health data for advertising.</p>
 
 <h2 id="third">7. Third-party services</h2>
-<p>{{ config('app.name') }} works with services we don't control, such as Apple Health, Health Connect, the App Store, Google Play, and our AI provider (Groq). Their own terms apply to your use of them, and we're not responsible for them.</p>
+<p>{{ config('app.name') }} works with services we don't control, such as Apple Health, Health Connect, the App Store, Google Play, and our AI providers (Groq, and OpenAI as a backup). Their own terms apply to your use of them, and we're not responsible for them.</p>
 
 <h2 id="beta">8. Testing, changes and fees</h2>
 <p>{{ config('app.name') }} is in private testing. Features may change, break or be removed, and data from testing could be reset after notice. The service is currently free. If we introduce paid features, we'll show the price and terms before you're charged anything.</p>
