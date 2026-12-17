@@ -55,6 +55,7 @@ dependencies:
   file_picker: ^13.6.3
   workmanager: ^0.10.10
   flutter_svg: ^2.2.3
+  sentry_flutter: ^10.8.0
 
 dev_dependencies:
   flutter_test:

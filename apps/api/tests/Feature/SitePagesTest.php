@@ -30,6 +30,8 @@ it('serves the privacy policy with DNE, Groq and both laws', function () {
         ->assertSee('DNE')
         ->assertSee('Groq, Inc.')
         ->assertSee('OpenAI, L.L.C. (USA), backup only') // M34
+        ->assertSee('Functional Software, Inc. (Sentry, USA)') // M36
+        ->assertSee('Never the error', false)
         ->assertSee('Digital Personal Data Protection Act')
         ->assertSee('PIPEDA')
         ->assertSee('Limited Use')
