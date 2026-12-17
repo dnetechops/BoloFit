@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Health App API
-  version: 0.18.0
+  version: 0.19.0
 servers:
   - url: http://localhost:8000/api/v1
 security:
@@ -165,7 +165,7 @@ components:
             kcal_incomplete: { type: boolean, description: Some food had no calorie data }
             water_ml: { type: integer }
             water_goal_ml: { type: integer }
-            exercise_min: { type: number }
+            exercise_min: { type: number, description: "Each workout once: entries with matched_to are left out (0.19.0)" }
             sleep_hours: { type: number }
         nutrients: { $ref: '#/components/schemas/NutrientTotals' }
         meals:
@@ -205,6 +205,9 @@ components:
               reps: { type: [integer, "null"] }
               weight_kg: { type: [number, "null"] }
               source: { type: string, enum: [manual, voice, healthkit, health_connect], description: "Added in 0.6.0" }
+              matched_to:
+                type: [integer, "null"]
+                description: "Added in 0.19.0. Id of the synced workout (same day) that this logged entry duplicates: same kind of activity, within an hour, similar length. Left out of exercise_min; null otherwise (always null in the export)."
         water:
           type: array
           items:

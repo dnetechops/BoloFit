@@ -350,7 +350,7 @@ class _DashboardView extends StatelessWidget {
               child: ListTile(
                 leading: Icon(e.synced ? Icons.watch : Icons.directions_run),
                 title: Text(e.name),
-                subtitle: e.detail.isEmpty ? null : Text(e.detail),
+                subtitle: e.subtitle.isEmpty ? null : Text(e.subtitle),
                 onTap: () => e.synced
                     ? ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(

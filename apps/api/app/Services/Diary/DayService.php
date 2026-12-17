@@ -44,7 +44,9 @@ class DayService
             'kcal_incomplete' => $meals->contains(fn ($m) => $m->kcal_incomplete),
             'water_ml' => (int) $water->sum('ml'),
             'water_goal_ml' => (int) $user->daily_water_goal_ml,
-            'exercise_min' => (float) $exercises->sum(fn ($e) => (float) $e->duration_min),
+            // A workout said aloud and also synced from the phone counts once (WorkoutMatcher).
+            'exercise_min' => WorkoutMatcher::minutes($exercises),
+            'exercise_matches' => WorkoutMatcher::matches($exercises),
             // A synced night wins over a voice-logged one, as on Today and in the week view.
             'sleep_hours' => (float) DashboardService::pickNight($sleep)->sum(fn ($s) => (float) $s->hours),
             'nutrients' => $this->nutrients->forMeals($meals),
