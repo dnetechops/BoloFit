@@ -139,5 +139,6 @@ it('serves the page to admins only, with no one\'s logs on it', function () {
 
     $this->actingAs($this->admin)->get('/admin/metrics')->assertOk()
         ->assertSee('Beta metrics')->assertSee('day-30 retention')->assertSee('of meals logged by voice')
+        ->assertSee('Groq cost (30 days)')->assertSee('per person per month')
         ->assertDontSee('secret snack')->assertDontSee('Asha Secret');
 });

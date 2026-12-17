@@ -2,10 +2,13 @@
 
 namespace App\Providers;
 
+use App\Services\Costs\GroqUsageRecorder;
 use App\Services\Nutrition\PersonalFoodMatcher;
 use App\Services\VoiceLog\FoodMatcher;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Client\Events\ResponseReceived;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
@@ -19,6 +22,9 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // M33: token counts and audio seconds of every Groq call, for cost per log (no content).
+        Event::listen(ResponseReceived::class, [GroqUsageRecorder::class, 'handle']);
+
         // Every voice/text log costs Groq tokens: 10/min and 150/day per user.
         RateLimiter::for('voice-log', function (Request $request) {
             $key = (string) ($request->user()?->id ?? $request->ip());
