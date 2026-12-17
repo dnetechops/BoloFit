@@ -23,7 +23,8 @@ const privacyPoints = <(String, String)>[
   (
     'Your voice',
     'Audio is sent once to be turned into text, then deleted from your '
-        'phone. We never store recordings.',
+        'phone. If you are offline, it waits privately on your phone until it '
+        'is sent. We never store recordings.',
   ),
   (
     'What you log',

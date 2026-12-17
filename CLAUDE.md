@@ -93,11 +93,11 @@ plus steps/sleep from Apple Health / Health Connect and schedule reminders.
   sleep, workouts; vitals only once consented, `HealthSyncMark.vitals`; manifest + Info.plist must match). `HealthSyncController` syncs on open, resume (5-min
   throttle), pull-to-refresh and `workmanager` hourly (`background_sync.dart`, same `HealthSyncRunner`; sign-out cancels).
   Tests get `FakeHealthSource` + `MemoryHealthSyncStore` from `pumpApp`. Today reads `todayProvider` (dashboard).
-- Voice: the mic is behind `VoiceRecorder` (`voice_log/data/voice_recorder.dart`, `record` package: AAC m4a,
-  mono 16 kHz, 64 kbps, max 60 s). Tests override `voiceRecorderProvider` with `FakeVoiceRecorder` (`pumpApp`
-  does it by default). Delete the clip after upload, success or failure. Audio is never stored, here or on the API.
-- Forms: server 422s via `InputDecoration.errorText` + `serverFieldError()`. Never `forceErrorText` (blocks resubmit).
-- `--dart-define`: `API_BASE_URL` (default emulator localhost `:8000/api/v1`), `APP_NAME`. M3 theme: `lib/app/theme.dart`.
+- Voice: `VoiceRecorder` (`record`: AAC m4a, mono 16 kHz, 64 kbps, max 60 s); tests: `FakeVoiceRecorder` (`pumpApp`).
+  Delete the clip after upload, success or failure. Audio is never stored, here or on the API.
+  Offline (M29): on `NetworkException` the log goes to `OfflineQueue` (`PendingLogStore`, app-private; clip deleted once
+  sent; sign-out clears), sent later with `said_at`, then a draft to review. Tests: `MemoryPendingLogStore`, `api.offline`.
+- Forms: 422s via `errorText` + `serverFieldError()`, never `forceErrorText`. `--dart-define`: `API_BASE_URL`, `APP_NAME`.
 - Icons/splash: replace PNGs in `assets/branding/`, run `dart run flutter_launcher_icons` + `flutter_native_splash:create`,
   then revert any `project.pbxproj` change (the tool clobbers a Swift asset-symbol setting).
 

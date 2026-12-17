@@ -31,7 +31,10 @@ it('serves the privacy policy with DNE, Groq and both laws', function () {
         ->assertSee('Groq, Inc.')
         ->assertSee('Digital Personal Data Protection Act')
         ->assertSee('PIPEDA')
-        ->assertSee('Limited Use');
+        ->assertSee('Limited Use')
+        // M29: offline logs wait privately on the phone; sign-out deletes them.
+        ->assertSee("waits in the app's private storage", false)
+        ->assertSee('Signing out deletes anything still waiting');
 });
 
 it('serves the terms of use', function () {

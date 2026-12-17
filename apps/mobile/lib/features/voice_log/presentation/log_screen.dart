@@ -6,7 +6,9 @@ import '../../../app/router.dart';
 import '../../../core/widgets/form_error_banner.dart';
 import 'confirmation_card.dart';
 import '../data/voice_log_repository.dart';
+import '../domain/pending_log.dart';
 import 'log_controller.dart';
+import 'offline_queue.dart';
 import 'voice_button.dart';
 
 /// Log tab: speak or type -> confirmation card -> save.
@@ -51,6 +53,8 @@ class _LogScreenState extends ConsumerState<LogScreen> {
       if (next is LogComposing && next.transcript != null) {
         _text.text = next.transcript!;
       }
+      // Kept offline: it's saved, so the box is free for the next one.
+      if (next is LogComposing && next.notice != null) _text.clear();
     });
     final state = ref.watch(logControllerProvider);
     final controller = ref.read(logControllerProvider.notifier);
@@ -114,9 +118,9 @@ class _Composer extends ConsumerWidget {
     final recording = state is LogRecording;
     final parsing = state is LogParsing;
     final busy = recording || parsing;
-    final error = switch (state) {
-      LogComposing(:final error) => error,
-      _ => null,
+    final (error, notice) = switch (state) {
+      LogComposing(:final error, :final notice) => (error, notice),
+      _ => (null, null),
     };
 
     return ListView(
@@ -131,6 +135,17 @@ class _Composer extends ConsumerWidget {
         ),
         const SizedBox(height: 24),
         if (error != null) FormErrorBanner(error),
+        // Gone once nothing is waiting any more (sent, or discarded).
+        if (notice != null &&
+            ref.watch(offlineQueueProvider).any((l) => l.isWaiting))
+          Card(
+            key: const Key('log-offline-notice'),
+            child: ListTile(
+              leading: const Icon(Icons.cloud_off),
+              title: Text(notice),
+            ),
+          ),
+        if (!busy) const _PendingLogs(),
         if (!busy) const _UsualMeals(),
         if (parsing) ...[
           const LinearProgressIndicator(key: Key('log-parsing')),
@@ -219,5 +234,85 @@ class _UsualMeals extends ConsumerWidget {
         ],
       ),
     );
+  }
+}
+
+/// Logs kept offline (M29): waiting to send, ready to check, or not readable.
+class _PendingLogs extends ConsumerWidget {
+  const _PendingLogs();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final logs = ref.watch(offlineQueueProvider);
+    if (logs.isEmpty) return const SizedBox.shrink();
+    final queue = ref.read(offlineQueueProvider.notifier);
+    final log = ref.read(logControllerProvider.notifier);
+    final waiting = logs.where((l) => l.isWaiting).length;
+    final ready = logs.where((l) => l.isReady).length;
+    final title = [
+      if (ready > 0) '$ready ready to check',
+      if (waiting > 0) '$waiting waiting to send',
+      if (logs.length > ready + waiting)
+        '${logs.length - ready - waiting} to fix',
+    ].join(' · ');
+
+    return Card(
+      key: const Key('pending-logs'),
+      margin: const EdgeInsets.only(bottom: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ListTile(
+            title: Text(title, key: const Key('pending-title')),
+            trailing: waiting > 0
+                ? TextButton(
+                    key: const Key('pending-send-now'),
+                    onPressed: queue.flush,
+                    child: const Text('Send now'),
+                  )
+                : null,
+          ),
+          for (final l in logs)
+            ListTile(
+              key: Key('pending-${l.id}'),
+              leading: Icon(
+                l.isReady
+                    ? Icons.fact_check_outlined
+                    : l.isFailed
+                    ? Icons.edit_note
+                    : l.isVoice
+                    ? Icons.mic_none
+                    : Icons.schedule_send,
+              ),
+              title: Text(
+                l.text ?? (l.isVoice ? 'Voice note' : 'Log'),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+              subtitle: Text('${_when(context, l)} · ${_status(l)}'),
+              onTap: l.isWaiting ? null : () => log.openPending(l.id),
+              trailing: IconButton(
+                key: Key('pending-discard-${l.id}'),
+                tooltip: 'Discard',
+                icon: const Icon(Icons.close),
+                onPressed: () => queue.take(l.id),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  static String _status(PendingLog l) => l.isReady
+      ? 'Tap to check and save'
+      : l.isFailed
+      ? (l.error ?? "Couldn't read it")
+      : 'Waiting for the network';
+
+  static String _when(BuildContext context, PendingLog l) {
+    final local = l.saidAt.toLocal();
+    final m = MaterialLocalizations.of(context);
+    return '${m.formatShortMonthDay(local)}, '
+        '${m.formatTimeOfDay(TimeOfDay.fromDateTime(local))}';
   }
 }

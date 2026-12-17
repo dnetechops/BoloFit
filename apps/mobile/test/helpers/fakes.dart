@@ -14,7 +14,9 @@ import 'package:bolofit/features/health_sync/data/health_sync_store.dart';
 import 'package:bolofit/features/health_sync/domain/health_records.dart';
 import 'package:bolofit/features/schedule/data/reminder_scheduler.dart';
 import 'package:bolofit/features/schedule/domain/reminder_plan.dart';
+import 'package:bolofit/features/voice_log/data/pending_log_store.dart';
 import 'package:bolofit/features/voice_log/data/voice_recorder.dart';
+import 'package:bolofit/features/voice_log/domain/pending_log.dart';
 import 'package:dio/dio.dart';
 
 class MemoryTokenStorage implements TokenStorage {
@@ -89,6 +91,9 @@ class FakeApi implements HttpClientAdapter {
   final routes = <String, FakeResponse Function(RequestOptions)>{};
   final requests = <RequestOptions>[];
 
+  /// True: every request fails as if the phone had no network.
+  bool offline = false;
+
   void on(String route, int status, [Object? body]) =>
       routes[route] = (_) => (status, body);
 
@@ -105,6 +110,12 @@ class FakeApi implements HttpClientAdapter {
     Future<void>? cancelFuture,
   ) async {
     requests.add(options);
+    if (offline) {
+      throw DioException.connectionError(
+        requestOptions: options,
+        reason: 'offline',
+      );
+    }
     final handler = routes['${options.method} ${options.path}'];
     if (handler == null) {
       return _json(599, {
@@ -541,4 +552,33 @@ class FakeBackgroundSync implements BackgroundSync {
 
   @override
   Future<void> disable() async => calls.add('disable');
+}
+
+/// Offline logs in memory. Clips stay where the recorder put them; deleting
+/// one deletes the file, so tests can check audio never lingers.
+class MemoryPendingLogStore implements PendingLogStore {
+  MemoryPendingLogStore([List<PendingLog>? logs]) : logs = [...?logs];
+
+  List<PendingLog> logs;
+  final kept = <String>[];
+  final deleted = <String>[];
+
+  @override
+  Future<List<PendingLog>> read() async => [...logs];
+
+  @override
+  Future<void> write(List<PendingLog> logs) async => this.logs = [...logs];
+
+  @override
+  Future<String> keepClip(String path, String id) async {
+    kept.add(path);
+    return path;
+  }
+
+  @override
+  Future<void> deleteClip(String path) async {
+    deleted.add(path);
+    final f = File(path);
+    if (f.existsSync()) f.deleteSync();
+  }
 }

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_exception.dart';
 import '../../../core/auth/session_controller.dart';
+import '../../../core/config/clock.dart';
 import '../../../core/config/device_timezone.dart';
 import '../../dashboard/presentation/today_controller.dart';
 import '../../schedule/presentation/schedule_controller.dart';
@@ -11,6 +12,7 @@ import '../../my_foods/domain/own_food.dart';
 import '../data/voice_log_repository.dart';
 import '../data/voice_recorder.dart';
 import '../domain/frequent_meal.dart';
+import 'offline_queue.dart';
 import '../domain/voice_log_draft.dart';
 import '../../history/presentation/history_controller.dart';
 
@@ -20,12 +22,18 @@ sealed class LogState {
 
 /// Text box visible. [error] = why the last send or save failed.
 /// [transcript] = what voice heard when the parse failed, to edit and resend as text.
+/// [notice] = a neutral message, e.g. the last log was kept to send later.
 class LogComposing extends LogState {
-  const LogComposing({this.error, this.transcript});
+  const LogComposing({this.error, this.transcript, this.notice});
 
   final String? error;
   final String? transcript;
+  final String? notice;
 }
+
+/// Shown when a log is kept on the phone to send later (M29).
+const offlineNotice =
+    "You're offline. Saved on this phone: it will be sent when you're back online, then wait here for you to check.";
 
 /// Mic is on. [level] 0..1 drives the pulse.
 class LogRecording extends LogState {
@@ -134,12 +142,21 @@ class LogController extends Notifier<LogState> {
       return;
     }
 
+    final saidAt = ref.read(clockProvider)();
+    final tz = await ref.read(deviceTimezoneProvider.future);
+    var kept = false;
     try {
-      final tz = await ref.read(deviceTimezoneProvider.future);
       final draft = await ref
           .read(voiceLogRepositoryProvider)
           .parseAudio(clip, timezone: tz);
       state = _review(draft);
+    } on NetworkException {
+      // Offline: the clip waits in app-private storage until it is sent.
+      await ref
+          .read(offlineQueueProvider.notifier)
+          .enqueue(timezone: tz, saidAt: saidAt, clipPath: clip.path);
+      kept = true;
+      state = const LogComposing(notice: offlineNotice);
     } on ValidationException catch (e) {
       final heard = e.body['transcript'];
       state = LogComposing(
@@ -149,7 +166,7 @@ class LogController extends Notifier<LogState> {
     } on ApiException catch (e) {
       state = LogComposing(error: e.message);
     } finally {
-      await deleteClip(clip);
+      if (!kept) await deleteClip(clip);
     }
   }
 
@@ -186,15 +203,33 @@ class LogController extends Notifier<LogState> {
     if (t.length < 2 || state is! LogComposing) return;
 
     state = const LogParsing();
+    final saidAt = ref.read(clockProvider)();
+    final tz = await ref.read(deviceTimezoneProvider.future);
     try {
-      final tz = await ref.read(deviceTimezoneProvider.future);
       final draft = await ref
           .read(voiceLogRepositoryProvider)
           .parseText(t, timezone: tz);
       state = _review(draft);
+    } on NetworkException {
+      await ref
+          .read(offlineQueueProvider.notifier)
+          .enqueue(timezone: tz, saidAt: saidAt, text: t);
+      state = const LogComposing(notice: offlineNotice);
     } on ApiException catch (e) {
       state = LogComposing(error: e.message);
     }
+  }
+
+  /// Opens a log that waited offline: its draft card, or (if the server
+  /// couldn't read it) its text in the box to fix and resend.
+  Future<void> openPending(String id) async {
+    if (state is! LogComposing) return;
+    final log = await ref.read(offlineQueueProvider.notifier).take(id);
+    if (log == null || state is! LogComposing) return;
+    final draft = log.draft;
+    state = draft != null
+        ? _review(VoiceLogDraft.fromJson(draft))
+        : LogComposing(error: log.error, transcript: log.text);
   }
 
   /// A usual-meal chip: a draft from the user's history (no Groq), then the

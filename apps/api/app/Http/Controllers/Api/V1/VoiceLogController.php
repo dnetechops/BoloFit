@@ -12,6 +12,7 @@ use App\Services\Groq\GroqClient;
 use App\Services\VoiceLog\TranscriptFilter;
 use App\Services\VoiceLog\VoiceLogConfirmer;
 use App\Services\VoiceLog\VoiceLogParser;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 
 /**
@@ -64,7 +65,11 @@ class VoiceLogController extends Controller
         ]);
 
         try {
-            $draft = $parser->parse($transcript, $data['timezone'], $schedule);
+            // M29: a log queued offline carries said_at, so "this morning" resolves against when it was said.
+            $now = isset($data['said_at'])
+                ? CarbonImmutable::parse($data['said_at'])->setTimezone($data['timezone'])
+                : null;
+            $draft = $parser->parse($transcript, $data['timezone'], $schedule, $now);
             $log->update(['parsed' => $draft, 'status' => 'draft']);
         } catch (\Throwable $e) {
             $log->update(['status' => 'failed', 'error' => $e->getMessage()]);
